@@ -54,7 +54,7 @@ button { font: inherit; color: inherit; }
   color: #8f8fa8; background: #14141c; border-bottom: 1px solid #23232f; min-height: 34px; }
 #listhead .grow { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #c9c9d9; }
 #listhead:empty { display: none; }
-.list { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.list { position: relative; flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; }
 .row { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-bottom: 1px solid #1a1a24; }
 .row:active { background: #1d2b1d; }
 .row.playing { background: #0a2a10; }

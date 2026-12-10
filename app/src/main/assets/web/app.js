@@ -190,7 +190,7 @@
     else setTimeout(syncVizButtons, 300);
     if (m !== "lib") $("#wa-wrap").style.height = "";
     layout();
-    requestAnimationFrame(layout);
+    requestAnimationFrame(() => { layout(); centerWinampPlaylist(); requestAnimationFrame(centerPlaying); });
   }
   $("#mode-player").onclick = () => setMode("player");
   $("#mode-lib").onclick = () => setMode("lib");
@@ -370,6 +370,7 @@
     if (key === lastTrackKey) return;
     lastTrackKey = key;
     markPlaying();
+    centerWinampPlaylist();
     notifyNative();
     radioWatch();
     if (t && t.title) showQuality(t);
@@ -466,15 +467,40 @@
       };
       frag.appendChild(row);
     });
-    if (!opts.append) list.innerHTML = "";
+    if (!opts.append) { list.innerHTML = ""; newList(); }
     list.appendChild(frag);
     markPlaying();
   }
+  // ---- играющий трек всегда виден: по центру списка медиатеки и плейлиста Winamp
+  // Если пользователь сам листает список — не мешаем 5 секунд.
+  let userScrollAt = 0;
+  // пользователя узнаём по свайпу/колесу (не по scroll — его вызывает и наша плавная прокрутка, и не по нажатию на трек)
+  const noteUser = () => { userScrollAt = Date.now(); };
+  ["touchmove", "wheel"].forEach(ev => list.addEventListener(ev, noteUser, { passive: true }));
+  function centerPlaying() {
+    const row = list.querySelector(".row.playing");
+    if (!row || Date.now() - userScrollAt < 5000) return;
+    const top = row.offsetTop - list.clientHeight / 2 + row.offsetHeight / 2;
+    if (Math.abs(list.scrollTop - top) < 4) return;
+    list.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+  }
+  function centerWinampPlaylist() {
+    const st = state(), idx = currentIndex();
+    const pl = st.windows.genWindows.playlist;
+    if (idx < 0 || !pl) return;
+    const visible = Math.floor((58 + 29 * pl.size[1]) / 13);
+    const overflow = Math.max(0, st.playlist.trackOrder.length - visible);
+    if (!overflow) return;
+    const offset = Math.min(overflow, Math.max(0, idx - Math.floor(visible / 2)));
+    wa.store.dispatch({ type: "SET_PLAYLIST_SCROLL_POSITION", position: offset / overflow * 100 });
+  }
+  const newList = () => { userScrollAt = 0; };
   function markPlaying() {
     const t = currentYm(), u = currentUrl();
     list.querySelectorAll(".row.playing").forEach(r => r.classList.remove("playing"));
     if (t && t.title) list.querySelectorAll(`.row[data-id="${CSS.escape(String(t.id))}"]`).forEach(r => r.classList.add("playing"));
     if (u) list.querySelectorAll(".row[data-url]").forEach(r => { if (r.dataset.url === u) r.classList.add("playing"); });
+    requestAnimationFrame(centerPlaying);
   }
   function headActions(title, tracks, extra = "") {
     setHead(`<span class="grow">${esc(title)}</span>${extra}<button class="btn" id="h-shuffle">⤮</button><button class="btn" id="h-play">▶ Всё</button><button class="btn" id="h-add">+ В очередь</button>`);
@@ -1107,6 +1133,7 @@
   }
   function showStations(title, items, back) {
     list.innerHTML = "";
+    newList();
     setHead(`${back ? `<button class="btn" id="h-back">‹</button>` : ""}<span class="grow">${esc(title)} · ${items.length}</span>`);
     if (back) $("#h-back").onclick = back;
     if (!items.length) list.innerHTML = `<div class="msg">Ничего нет</div>`;
@@ -1230,6 +1257,7 @@
       } catch (e) { toast(e.message); }
     };
     list.innerHTML = `<div class="crumbs">${crumbs.join(" › ")}</div>`;
+    newList();
     list.querySelectorAll(".crumbs a").forEach(a => a.onclick = e => { e.preventDefault(); nasBrowse(conn, a.dataset.p); });
     if (!r.dirs.length && !r.files.length) list.insertAdjacentHTML("beforeend", `<div class="msg">Здесь нет папок и аудиофайлов</div>`);
     r.dirs.forEach(d => {
