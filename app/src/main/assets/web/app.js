@@ -110,29 +110,52 @@
         main: { x: 0, y: 0 }, equalizer: { x: 0, y: 116 }, playlist: { x: 0, y: plTop }, milkdrop: { x: 0, y: AWAY } } });
       if (g.playlist && g.playlist.size[1] !== extra) wa.store.dispatch({ type: "WINDOW_SIZE_CHANGED", windowId: "playlist", size: [0, extra] });
     }
+    // Сворачивание окна в полоску (shade) на телефоне только мешает — разворачиваем обратно
+    for (const id of ["main", "playlist", "equalizer"]) {
+      const w = state().windows.genWindows[id];
+      if (w && w.shade) wa.store.dispatch({ type: "TOGGLE_WINDOW_SHADE_MODE", windowId: id });
+    }
     arranging = false;
+  }
+  // Высота контейнера Webamp = нижний край самого низкого открытого окна.
+  // Иначе Webamp при изменении размера экрана (клавиатура, поворот) решит, что окна «не влезают»,
+  // и сам перецентрирует их — главное окно уезжает вверх.
+  function coverAllWindows(el, minH) {
+    let bottom = minH;
+    el.querySelectorAll("#wa .window, #wa .gen-window, #wa [id$='-window']").forEach(w => {
+      const z = parseFloat(el.style.zoom) || 1;
+      const r = w.getBoundingClientRect(), base = el.getBoundingClientRect();
+      bottom = Math.max(bottom, (r.bottom - base.top) / z);
+    });
+    const g = state().windows.genWindows;
+    for (const id in g) if (g[id].open) bottom = Math.max(bottom, g[id].position.y + 116 + 29 * ((g[id].size && g[id].size[1]) || 0) + 30);
+    el.style.height = Math.ceil(bottom) + "px";
   }
   function layout() {
     const wrap = $("#wa-wrap"), el = $("#wa");
     const z = Math.min(window.innerWidth / 275, 3);
     el.style.zoom = z;
+    wrap.scrollTop = 0;
     if (S.mode === "player" || S.mode === "viz") {
       const avail = wrap.clientHeight / z;
-      el.style.height = avail + "px";
       arrange(avail);
+      coverAllWindows(el, avail);
     } else {
       wrap.style.height = Math.round(116 * z) + "px";
-      el.style.height = "116px";
       arrange(116 + 116 + 29 * 4);
+      coverAllWindows(el, 116);
     }
   }
   let lastEq = null;
   wa.store.subscribe(() => {
-    if (arranging) return;
+    if (arranging || !S.ready) return;
     const g = state().windows.genWindows;
     const eq = g.equalizer && g.equalizer.open;
-    if (lastEq !== null && eq !== lastEq) requestAnimationFrame(layout);
+    if (lastEq !== null && eq !== lastEq) relayout();
     lastEq = eq;
+    // окно сдвинул сам Webamp (или палец) — возвращаем на место
+    const mainY = S.mode === "viz" && S.immersive ? AWAY : 0;
+    if (g.main && (g.main.position.x !== 0 || g.main.position.y !== mainY || g.main.shade || (g.playlist && g.playlist.shade))) relayout();
   });
   function setMode(m) {
     S.mode = m;
@@ -213,7 +236,10 @@
     flashVizbar.t = setTimeout(() => bar.classList.remove("show"), 3000);
   }
   $("#wa-wrap").addEventListener("click", () => { if (S.immersive) flashVizbar(); });
-  window.addEventListener("resize", layout);
+  let relayoutT = null;
+  const relayout = () => { clearTimeout(relayoutT); relayoutT = setTimeout(layout, 80); };
+  window.addEventListener("resize", relayout);
+  $("#wa-wrap").addEventListener("scroll", () => { $("#wa-wrap").scrollTop = 0; });
 
   const state = () => wa.store.getState();
   function currentIndex() {
@@ -643,6 +669,7 @@
       if (skin.ok) wa.setSkinFromUrl("/skin.wsz");
     } catch (e) { }
     await wa.renderInto($("#wa"));
+    S.ready = true;
     installCyrillicFont().catch(() => { });
     layout();
     setMode("lib");

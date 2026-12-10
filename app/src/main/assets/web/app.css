@@ -6,7 +6,7 @@ button { font: inherit; color: inherit; }
 #app { display: flex; flex-direction: column; height: 100%; padding-top: env(safe-area-inset-top); }
 
 /* --- Webamp --- */
-#wa-wrap { position: relative; flex: none; overflow: hidden; background: #000;
+#wa-wrap { position: relative; flex: none; overflow: hidden; overflow: clip; background: #000;
   transition: height .2s ease; }
 #wa { position: relative; width: 275px; transform-origin: 0 0; }
 #app.mode-player #wa-wrap, #app.mode-viz #wa-wrap { flex: 1; }
