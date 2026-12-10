@@ -353,6 +353,28 @@ public class MainActivity extends Activity {
             });
         }
 
+        /** Скачать трек (свободная музыка Jamendo) в «Музыка/Qwidamp» через системный загрузчик. */
+        @JavascriptInterface
+        public void download(String url, String fileName, String title) {
+            a.runOnUiThread(() -> {
+                try {
+                    String name = fileName.replaceAll("[\\\\/:*?\"<>|]", "_");
+                    DownloadManager dm = a.getSystemService(DownloadManager.class);
+                    DownloadManager.Request req = new DownloadManager.Request(Uri.parse(url))
+                            .setTitle(title)
+                            .setDescription("Qwidamp · Jamendo")
+                            .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+                            .setDestinationInExternalPublicDir(Environment.DIRECTORY_MUSIC, "Qwidamp/" + name);
+                    req.allowScanningByMediaScanner();
+                    dm.enqueue(req);
+                    a.js("qwidamp.toast(" + jsStr("Скачиваю в «Музыка/Qwidamp»: " + name) + ")");
+                } catch (Exception e) {
+                    Diag.add(App.store(), "скачивание", fileName + ": " + e);
+                    a.js("qwidamp.toast(" + jsStr("Не удалось скачать: " + e.getMessage()) + ")");
+                }
+            });
+        }
+
         @JavascriptInterface
         public void copy(String text) {
             a.runOnUiThread(() -> {

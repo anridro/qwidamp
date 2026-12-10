@@ -349,7 +349,7 @@
     if (t && t.title) return native.onTrack(JSON.stringify({ title: titleOf(t), artist: artistsOf(t), cover: cover(t, "400x400") }));
     const st = state(), id = st.playlist.currentTrack, tr = id != null && st.tracks[id];
     if (!tr) return;
-    native.onTrack(JSON.stringify({ title: extraTitle || tr.title || tr.defaultName || "", artist: tr.artist || "", cover: S.nasCover || null }));
+    native.onTrack(JSON.stringify({ title: extraTitle || tr.title || tr.defaultName || "", artist: tr.artist || "", cover: (S.extCovers && S.extCovers[tr.url]) || S.nasCover || null }));
   }
   // Реальный формат трека Яндекса в окне Winamp: kbps (у FLAC — «14H», как в настоящем Winamp)
   function showQuality(t) {
@@ -403,6 +403,7 @@
     try { src = JSON.parse(localStorage.getItem("lastSource") || "null"); } catch (e) { }
     if (src && src.kind === "radio" && src.station) return playStation(src.station);
     if (src && src.kind === "nas" && src.files && src.files.length) return playNas(src.id, src.files, src.index || 0);
+    if (src && src.kind === "jamendo" && src.tracks && src.tracks.length) return playJamendo(src.tracks, src.index || 0);
     if (S.uid) return waveStart();
     toast("Выберите, что слушать");
   }
@@ -579,6 +580,11 @@
       msg("Введите запрос");
       setTimeout(() => $("#q").focus(), 50);
     },
+    async picks() {
+      if (!S.uid) { setHead(""); return msg("Подборки Яндекса доступны после входа (⚙ → Войти)"); }
+      await picksRoot();
+    },
+    async jamendo() { await jamendoRoot(); },
     async radio() {
       checkGen++;
       S.radioSearch = "";
@@ -1280,8 +1286,183 @@
     markPlaying();
   }
 
+  // ---------------------------------------------------------------- общие строки-разделы
+  function folderRow(title, sub, icon, onClick, img) {
+    const row = document.createElement("div");
+    row.className = "row";
+    row.innerHTML = (img ? `<img loading="lazy" src="${esc(img)}" alt="">` : `<div class="ico">${icon}</div>`) +
+      `<div class="meta"><div class="t">${esc(title)}</div><div class="a">${esc(sub || "")}</div></div><span class="d">›</span>`;
+    row.onclick = onClick;
+    list.appendChild(row);
+    return row;
+  }
+  const ymCover = (o, size = "100x100") => { const u = o && (o.coverUri || (o.cover && (o.cover.uri || (o.cover.itemsUri && o.cover.itemsUri[0]))) || o.ogImage); return u ? "https://" + u.replace("%%", size) : null; };
+
+  // ---------------------------------------------------------------- подборки Яндекса
+  async function playlistsByIds(ids) {
+    if (!ids.length) return [];
+    return (await api("playlists/list", { form: { "playlist-ids": ids.slice(0, 60).map(x => `${x.uid}:${x.kind}`).join(",") } })) || [];
+  }
+  async function openAlbum(al, back) {
+    msg("Загрузка альбома…");
+    const r = await api(`albums/${al.id}/with-tracks`);
+    const tracks = [].concat(...((r && r.volumes) || []));
+    renderTracks(tracks);
+    headActions((r && r.title) || al.title || "Альбом", tracks, `<button class="btn" id="h-back">‹</button>`);
+    $("#h-back").onclick = back;
+  }
+  function showPlaylists(title, pls, back) {
+    list.innerHTML = ""; newList();
+    setHead(`<button class="btn" id="h-back">‹</button><span class="grow">${esc(title)}</span>`);
+    $("#h-back").onclick = back;
+    if (!pls.length) return msg("Пусто");
+    pls.forEach(p => folderRow(p.title, (p.trackCount ? p.trackCount + " треков" : "") + (p.owner && p.owner.name && p.owner.login !== "yamusic-daily" ? " · " + p.owner.name : ""), "🎶",
+      () => openPlaylist(p).then(() => { $("#h-back").onclick = () => showPlaylists(title, pls, back); }), ymCover(p)));
+  }
+  function showAlbums(title, albums, back) {
+    list.innerHTML = ""; newList();
+    setHead(`<button class="btn" id="h-back">‹</button><span class="grow">${esc(title)}</span>`);
+    $("#h-back").onclick = back;
+    albums.forEach(al => folderRow(al.title, ((al.artists || []).map(a => a.name).join(", ")) + (al.year ? " · " + al.year : ""), "💿",
+      () => openAlbum(al, () => showAlbums(title, albums, back)).catch(e => msg(esc(e.message))), ymCover(al)));
+  }
+  async function picksRoot() {
+    setHead(`<span class="grow">Подборки Яндекс Музыки</span>`);
+    msg("Загрузка…");
+    const back = () => switchTab("picks");
+    const [feed, mixes] = await Promise.all([api("feed").catch(() => null), api("landing3?blocks=mixes").catch(() => null)]);
+    list.innerHTML = ""; newList();
+    const gen = ((feed && feed.generatedPlaylists) || []).filter(g => g.ready && g.data).map(g => g.data);
+    if (gen.length) {
+      list.insertAdjacentHTML("beforeend", `<div class="crumbs">Для вас</div>`);
+      gen.forEach(p => folderRow(p.title, p.description || (p.trackCount ? p.trackCount + " треков" : ""), "✨", () => openPlaylist(p).then(() => { $("#h-back").onclick = back; }), ymCover(p)));
+    }
+    list.insertAdjacentHTML("beforeend", `<div class="crumbs">Новое</div>`);
+    folderRow("Новые релизы", "свежие альбомы и синглы", "🆕", async () => {
+      msg("Загрузка…");
+      const r = await api("landing3/new-releases");
+      const ids = ((r && r.newReleases) || []).slice(0, 60);
+      const albums = ids.length ? await api("albums", { form: { "album-ids": ids.join(",") } }) : [];
+      showAlbums("Новые релизы", albums || [], back);
+    });
+    folderRow("Новые плейлисты", "от редакции Яндекс Музыки", "📝", async () => {
+      msg("Загрузка…");
+      const r = await api("landing3/new-playlists");
+      showPlaylists("Новые плейлисты", await playlistsByIds((r && r.newPlaylists) || []), back);
+    });
+    const ents = [].concat(...(((mixes && mixes.blocks) || []).map(b => b.entities || []))).map(e => e.data).filter(d => d && d.url);
+    if (ents.length) {
+      list.insertAdjacentHTML("beforeend", `<div class="crumbs">Настроения и жанры</div>`);
+      ents.forEach(d => {
+        const tag = (d.url.match(/\/tag\/([^/?]+)/) || [])[1];
+        if (!tag) return;
+        folderRow(d.title, "подборка плейлистов", "🎭", async () => {
+          msg("Загрузка…");
+          const r = await api(`tags/${encodeURIComponent(tag)}/playlist-ids`);
+          showPlaylists(d.title, await playlistsByIds((r && r.ids) || []), back);
+        }, d.backgroundImageUri ? "https://" + d.backgroundImageUri.replace("%%", "100x100") : null);
+      });
+    }
+  }
+
+  // ---------------------------------------------------------------- Jamendo (свободная музыка, Creative Commons)
+  const JGENRES = [["pop", "Поп"], ["rock", "Рок"], ["electronic", "Электроника"], ["hiphop", "Хип-хоп"], ["jazz", "Джаз"], ["classical", "Классика"],
+    ["ambient", "Эмбиент"], ["chillout", "Чилаут"], ["lounge", "Лаунж"], ["metal", "Метал"], ["soundtrack", "Саундтреки"], ["techno", "Техно"],
+    ["house", "Хаус"], ["trance", "Транс"], ["folk", "Фолк"], ["reggae", "Регги"], ["blues", "Блюз"], ["funk", "Фанк"], ["world", "Музыка мира"], ["relaxation", "Релакс"]];
+  async function jam(path, params) {
+    const r = await fetch("/api/jamendo/" + path + "?" + new URLSearchParams(params || {})).then(x => x.json());
+    if (!r.headers || r.headers.status !== "success") throw new Error((r.headers && r.headers.error_message) || "Jamendo не ответил");
+    return r.results || [];
+  }
+  const jTracks = params => jam("tracks", Object.assign({ limit: 100, audioformat: "mp32", imagesize: 100 }, params));
+  S.extCovers = {};
+  function playJamendo(tracks, start) {
+    if (!tracks.length) return;
+    S.queue = [];
+    S.source = { kind: "jamendo" };
+    S.nasCover = null;
+    const items = tracks.map(t => {
+      const url = "/ext?u=" + encodeURIComponent(t.audio);
+      S.extCovers[url] = t.image;
+      return { url, duration: +t.duration || undefined, metaData: { artist: t.artist_name, title: t.name, album: t.album_name || "Jamendo" } };
+    });
+    wa.setTracksToPlay(items);
+    if (start > 0) setTimeout(() => playIndex(start), 0);
+    remember({ kind: "jamendo", tracks: tracks.slice(0, 200).map(t => ({ name: t.name, artist_name: t.artist_name, album_name: t.album_name, audio: t.audio, image: t.image, duration: t.duration })), index: start || 0 });
+  }
+  function jamDownload(t) {
+    if (t.audiodownload_allowed === false) return toast("Автор запретил скачивание этого трека");
+    modal("Скачать трек", `<p>${esc(t.artist_name)} — ${esc(t.name)}</p><p class="muted">Свободная музыка, лицензия Creative Commons${t.license_ccurl ? ": " + esc(t.license_ccurl.replace(/^https?:\/\/creativecommons.org\/licenses\//, "CC ").replace(/\/$/, "")) : ""}. Файл сохранится в «Музыка/Qwidamp» на телефоне.</p>`, [
+      { text: "Отмена" },
+      { text: "MP3", onClick: () => saveJam(t, "mp32", "mp3") },
+      { text: "FLAC", cls: "primary", onClick: () => saveJam(t, "flac", "flac") }]);
+  }
+  function saveJam(t, fmt, ext) {
+    const url = `https://prod-1.storage.jamendo.com/download/track/${t.id}/${fmt}/`;
+    const name = `${t.artist_name} - ${t.name}.${ext}`;
+    if (native && native.download) native.download(url, name, `${t.artist_name} — ${t.name}`);
+    else openExternal(url);
+  }
+  function renderJamTracks(title, tracks, back) {
+    list.innerHTML = ""; newList();
+    setHead((back ? `<button class="btn" id="h-back">‹</button>` : "") + `<span class="grow">${esc(title)} · ${tracks.length}</span><button class="btn" id="h-play">▶ Всё</button><button class="btn" id="h-shuffle">⤮</button>`);
+    if (back) $("#h-back").onclick = back;
+    $("#h-play").onclick = () => playJamendo(tracks, 0);
+    $("#h-shuffle").onclick = () => { const a = tracks.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } playJamendo(a, 0); };
+    if (!tracks.length) return msg("Ничего не найдено");
+    tracks.forEach((t, i) => {
+      const row = document.createElement("div");
+      row.className = "row";
+      row.dataset.url = "/ext?u=" + encodeURIComponent(t.audio);
+      row.innerHTML = (t.image ? `<img loading="lazy" src="${esc(t.image)}" alt="">` : `<div class="ico">🎵</div>`) +
+        `<div class="meta"><div class="t">${esc(t.name)}</div><div class="a">${esc(t.artist_name)}</div></div><span class="d">${fmt((+t.duration || 0) * 1000)}</span>` +
+        `<button class="like" data-dl="1" aria-label="Скачать">⬇</button>`;
+      row.onclick = e => { if (e.target.dataset.dl) { e.stopPropagation(); return jamDownload(t); } playJamendo(tracks, i); };
+      list.appendChild(row);
+    });
+    markPlaying();
+  }
+  async function jamendoRoot() {
+    const back = () => switchTab("jamendo");
+    setHead(`<input id="jq" type="search" placeholder="Поиск: трек, исполнитель, жанр" enterkeyhint="search" style="flex:1;min-width:0;background:#000;color:#00ff3c;border:1px solid #3a3a52;padding:7px;font:inherit">`);
+    $("#jq").onkeydown = async e => {
+      if (e.key !== "Enter") return;
+      const q = e.target.value.trim();
+      if (!q) return;
+      e.target.blur();
+      msg("Ищу…");
+      try { renderJamTracks("«" + q + "»", await jTracks({ search: q, order: "relevance" }), back); } catch (err) { msg(esc(err.message)); }
+    };
+    list.innerHTML = ""; newList();
+    list.insertAdjacentHTML("beforeend", `<div class="crumbs">Свободная музыка — Creative Commons. Можно слушать и скачивать.</div>`);
+    const tracksFolder = (t, sub, icon, params) => folderRow(t, sub, icon, async () => {
+      msg("Загрузка…");
+      try { renderJamTracks(t, await jTracks(params), back); } catch (e) { msg(esc(e.message)); }
+    });
+    tracksFolder("Популярное за неделю", "что слушают сейчас", "🔥", { order: "popularity_week" });
+    tracksFolder("Популярное за месяц", "", "📈", { order: "popularity_month" });
+    tracksFolder("Новинки", "свежие треки", "🆕", { order: "releasedate_desc" });
+    folderRow("Радио Jamendo", "бесконечные потоки по жанрам", "📻", async () => {
+      msg("Загрузка…");
+      try {
+        const radios = await jam("radios", { limit: 50, imagesize: 100 });
+        list.innerHTML = ""; newList();
+        setHead(`<button class="btn" id="h-back">‹</button><span class="grow">Радио Jamendo</span>`);
+        $("#h-back").onclick = back;
+        radios.forEach(rd => folderRow(rd.dispname || rd.name, "в эфире", "📻", async () => {
+          const st = await jam("radios/stream", { name: rd.name });
+          if (st[0] && st[0].stream) playStation({ name: "Jamendo " + (rd.dispname || rd.name), url: st[0].stream });
+          else toast("Радио не отвечает");
+        }, rd.image));
+      } catch (e) { msg(esc(e.message)); }
+    });
+    list.insertAdjacentHTML("beforeend", `<div class="crumbs">Жанры</div>`);
+    JGENRES.forEach(([tag, name]) => tracksFolder(name, "популярное в жанре", "🎸", { fuzzytags: tag, order: "popularity_month" }));
+  }
+
   // ---------------------------------------------------------------- обновления
   let updInfo = null;
+  window.qwidamp.toast = t => toast(t, 3500);
   window.qwidamp.updateStatus = (text, isErr) => {
     toast(text, isErr ? 6000 : 3000);
     const el = document.getElementById("upd-status");

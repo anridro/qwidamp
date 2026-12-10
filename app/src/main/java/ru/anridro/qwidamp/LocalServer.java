@@ -66,6 +66,9 @@ public class LocalServer {
     public String apiBase = "https://api.music.yandex.net";
     public String oauthBase = "https://oauth.yandex.ru";
     public String githubApi = "https://api.github.com";
+    /** Jamendo — свободная музыка по лицензиям Creative Commons (client_id приложения Qwidamp). */
+    public String jamendoApi = "https://api.jamendo.com/v3.0";
+    static final String JAMENDO_ID = "1bec4f31";
     String cdnScheme = "https"; // меняется только в тестах
     /** Версия приложения для отчётов и проверки обновлений («1.2.0 (5)»). */
     public String appVersion = "dev";
@@ -234,11 +237,12 @@ public class LocalServer {
             return;
         }
         boolean authed = secret.equals(r.cookie("yk"));
-        if (p.startsWith("/api/") || p.startsWith("/stream/") || p.equals("/skin.wsz") || p.equals("/nas/file") || p.equals("/radio")) {
+        if (p.startsWith("/api/") || p.startsWith("/stream/") || p.equals("/skin.wsz") || p.equals("/nas/file") || p.equals("/radio") || p.equals("/ext")) {
             if (!authed) { send(out, 403, "text/plain", "forbidden".getBytes(), null); return; }
             if (p.startsWith("/stream/")) { stream(r, out, p.substring(8)); return; }
             if (p.equals("/nas/file")) { nasFile(r, out); return; }
             if (p.equals("/radio")) { radio(r, out); return; }
+            if (p.equals("/ext")) { extFile(r, out); return; }
             if (p.equals("/skin.wsz")) { serveSkin(out); return; }
             api(r, out);
             return;
@@ -393,6 +397,19 @@ public class LocalServer {
             }
         }
         if (p.startsWith("/api/nas/")) { nasApi(r, out); return; }
+        if (p.startsWith("/api/jamendo/")) {
+            String sub = p.substring(13);
+            if (!sub.matches("[a-z/]+")) { send(out, 400, json, "{}".getBytes(), null); return; }
+            String url = jamendoApi + "/" + sub + "/?client_id=" + JAMENDO_ID + "&format=json" + (r.query.isEmpty() ? "" : "&" + r.query);
+            try {
+                Resp res = http("GET", url, null, null, null, null);
+                send(out, res.code, json, res.body, null);
+            } catch (IOException e) {
+                Diag.add(store, "Jamendo", sub + ": " + errText(e));
+                send(out, 502, json, ("{\"headers\":{\"status\":\"failed\",\"error_message\":" + quote("Нет связи с Jamendo: " + errText(e)) + "}}").getBytes(StandardCharsets.UTF_8), null);
+            }
+            return;
+        }
         if (p.equals("/api/radio/check")) { send(out, 200, json, radioCheck(r.param("u")).getBytes(StandardCharsets.UTF_8), null); return; }
         if (p.equals("/api/fetch")) {
             // загрузка плейлиста .m3u по ссылке (для импорта станций)
@@ -792,6 +809,45 @@ public class LocalServer {
                 out.write(buf, 0, n);
                 left -= n;
             }
+        }
+        out.flush();
+    }
+
+    // ------------------------------------------------------------------ внешние файлы (Jamendo)
+
+    /** Файл с разрешённого сайта через локальный сервер, с перемоткой (Range) — нужно визуализатору Webamp. */
+    private void extFile(Req r, OutputStream out) throws IOException {
+        String url = nz(r.param("u"));
+        String host = url.replaceFirst("^(?i)https?://", "").replaceFirst("[/:?].*$", "").toLowerCase(Locale.ROOT);
+        boolean allowed = url.matches("(?i)^https?://\\S+") && (host.equals("jamendo.com") || host.endsWith(".jamendo.com") || (url.startsWith(jamendoApi.replaceFirst("/v3.0$", "")) && !jamendoApi.startsWith("https://api.jamendo.com")));
+        if (!allowed) { send(out, 403, "text/plain", "host not allowed".getBytes(), null); return; }
+        Map<String, String> h = new HashMap<>();
+        String range = r.headers.get("range");
+        if (range != null) h.put("Range", range);
+        HttpURLConnection c;
+        int code;
+        try {
+            c = open("GET", url, h);
+            code = c.getResponseCode();
+        } catch (IOException e) {
+            Diag.add(store, "Jamendo", "поток: " + errText(e));
+            send(out, 502, "text/plain; charset=utf-8", errText(e).getBytes(StandardCharsets.UTF_8), null);
+            return;
+        }
+        StringBuilder head = new StringBuilder("HTTP/1.1 ").append(code).append(code == 206 ? " Partial Content" : code < 400 ? " OK" : " Error").append("\r\n");
+        String type = c.getContentType();
+        head.append("Content-Type: ").append(type == null || type.startsWith("text/") && code < 400 ? "audio/mpeg" : type).append("\r\n");
+        for (String k : new String[]{"Content-Length", "Content-Range", "Accept-Ranges"}) {
+            String v = c.getHeaderField(k);
+            if (v != null) head.append(k).append(": ").append(v).append("\r\n");
+        }
+        head.append("Cache-Control: no-store\r\nConnection: close\r\n\r\n");
+        out.write(head.toString().getBytes(StandardCharsets.ISO_8859_1));
+        InputStream in = code >= 400 ? c.getErrorStream() : c.getInputStream();
+        if (in != null) {
+            byte[] buf = new byte[65536];
+            int n;
+            try { while ((n = in.read(buf)) > 0) out.write(buf, 0, n); } finally { in.close(); c.disconnect(); }
         }
         out.flush();
     }
