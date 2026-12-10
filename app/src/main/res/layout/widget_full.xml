@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Полный: обложка, название, исполнитель, источник и качество, время и прогресс, все кнопки -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="@drawable/widget_bg" android:padding="10dp">
+  <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal">
+    <ImageView android:id="@+id/w_cover" android:layout_width="wrap_content" android:layout_height="match_parent" android:adjustViewBounds="true"
+        android:minWidth="64dp" android:maxWidth="120dp" android:scaleType="centerCrop" android:src="@drawable/ic_launcher_fg"
+        android:background="#FF1B1B26" android:contentDescription="Обложка"/>
+    <LinearLayout android:id="@+id/w_text" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+        android:orientation="vertical" android:gravity="center_vertical" android:paddingStart="12dp">
+      <TextView android:id="@+id/w_title" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#FF00FF3C"
+          android:textSize="17sp" android:textStyle="bold" android:maxLines="2" android:ellipsize="end" android:text="Qwidamp"/>
+      <TextView android:id="@+id/w_artist" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#FFE0E0EA"
+          android:textSize="14sp" android:singleLine="true" android:ellipsize="end"/>
+      <TextView android:id="@+id/w_info" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#FF8A8AA0"
+          android:textSize="12sp" android:singleLine="true" android:ellipsize="end" android:layout_marginTop="2dp"/>
+      <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal"
+          android:gravity="center_vertical" android:layout_marginTop="6dp">
+        <Chronometer android:id="@+id/w_time" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#FF00FF3C"
+            android:textSize="12sp" android:fontFamily="monospace"/>
+        <ProgressBar android:id="@+id/w_progress" style="?android:attr/progressBarStyleHorizontal" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="4dp" android:layout_marginStart="8dp" android:layout_marginEnd="8dp" android:max="1000" android:progressDrawable="@drawable/widget_progress"/>
+        <TextView android:id="@+id/w_dur" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#FF8A8AA0"
+            android:textSize="12sp" android:fontFamily="monospace"/>
+      </LinearLayout>
+    </LinearLayout>
+  </LinearLayout>
+  <LinearLayout android:layout_width="match_parent" android:layout_height="56dp" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="6dp">
+    <ImageButton android:id="@+id/w_like" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp" android:src="@drawable/ic_like" android:background="@android:color/transparent" android:contentDescription="Нравится"/>
+    <ImageButton android:id="@+id/w_prev" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp" android:src="@drawable/ic_prev" android:background="@android:color/transparent" android:contentDescription="Назад"/>
+    <ImageButton android:id="@+id/w_play" android:layout_width="56dp" android:layout_height="56dp" android:src="@drawable/ic_play" android:background="@drawable/widget_play_bg" android:contentDescription="Играть или пауза"/>
+    <ImageButton android:id="@+id/w_stop" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp" android:src="@drawable/ic_stop" android:background="@android:color/transparent" android:contentDescription="Стоп"/>
+    <ImageButton android:id="@+id/w_next" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp" android:src="@drawable/ic_next" android:background="@android:color/transparent" android:contentDescription="Вперёд"/>
+    <ImageButton android:id="@+id/w_wave" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp" android:src="@drawable/ic_wave" android:background="@android:color/transparent" android:contentDescription="Моя волна"/>
+    <TextView android:id="@+id/w_quality" android:layout_width="wrap_content" android:layout_height="22dp" android:paddingStart="8dp" android:paddingEnd="8dp"
+        android:gravity="center" android:background="@drawable/widget_chip_bg" android:textColor="#FF00FF3C" android:textSize="11sp" android:text="320" android:contentDescription="Качество"/>
+  </LinearLayout>
+</LinearLayout>

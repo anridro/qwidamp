@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Минимальный: только кнопки -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="horizontal" android:gravity="center"
+    android:background="@drawable/widget_bg" android:paddingStart="6dp" android:paddingEnd="6dp">
+  <ImageButton android:id="@+id/w_like" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp" android:src="@drawable/ic_like" android:background="@android:color/transparent" android:contentDescription="Нравится"/>
+  <ImageButton android:id="@+id/w_prev" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp" android:src="@drawable/ic_prev" android:background="@android:color/transparent" android:contentDescription="Назад"/>
+  <ImageButton android:id="@+id/w_play" android:layout_width="52dp" android:layout_height="52dp" android:src="@drawable/ic_play" android:background="@drawable/widget_play_bg" android:contentDescription="Играть или пауза"/>
+  <ImageButton android:id="@+id/w_stop" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp" android:src="@drawable/ic_stop" android:background="@android:color/transparent" android:contentDescription="Стоп"/>
+  <ImageButton android:id="@+id/w_next" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp" android:src="@drawable/ic_next" android:background="@android:color/transparent" android:contentDescription="Вперёд"/>
+  <ImageButton android:id="@+id/w_wave" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp" android:src="@drawable/ic_wave" android:background="@android:color/transparent" android:contentDescription="Моя волна"/>
+</LinearLayout>

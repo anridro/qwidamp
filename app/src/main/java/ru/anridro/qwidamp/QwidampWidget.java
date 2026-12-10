@@ -7,14 +7,25 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Bitmap;
+import android.os.SystemClock;
 import android.widget.RemoteViews;
 
 /**
- * Виджет воспроизведения на рабочий стол (телефон, магнитола): обложка, название, ⏮ ⏯ ⏭.
+ * Виджеты на рабочий стол (телефон, магнитола). Пять вариантов — каждый отдельно в списке виджетов:
+ *  «Плеер» (этот класс)  — обложка, название, ⏮ ⏯ ⏭;
+ *  «Кнопки»  (Mini)      — только ♥ ⏮ ⏯ ⏹ ⏭ и «Моя волна»;
+ *  «Полный»  (Full)      — обложка, название, источник и качество, время, прогресс, все кнопки;
+ *  «Winamp»  (Classic)   — чёрное табло с зелёными цифрами и кнопками как в Winamp 2;
+ *  «Обложка» (Cover)     — обложка 2×2 с кнопкой ▶/⏸ посередине.
  * Если приложение закрыто, кнопки открывают его и сразу выполняют команду.
  */
 public class QwidampWidget extends AppWidgetProvider {
     static final String ACTION = "ru.anridro.qwidamp.WIDGET";
+
+    public static class Mini extends QwidampWidget { }
+    public static class Full extends QwidampWidget { }
+    public static class Classic extends QwidampWidget { }
+    public static class Cover extends QwidampWidget { }
 
     @Override
     public void onUpdate(Context c, AppWidgetManager m, int[] ids) {
@@ -30,7 +41,11 @@ public class QwidampWidget extends AppWidgetProvider {
         }
     }
 
-    private static PendingIntent button(Context c, String cmd, int code) {
+    private static final String[] CMDS = {"prev", "toggle", "next", "stop", "like", "wave", "quality", "play", "pause"};
+
+    private static PendingIntent button(Context c, String cmd) {
+        int code = 1;
+        for (int k = 0; k < CMDS.length; k++) if (CMDS[k].equals(cmd)) code = k + 1;
         if (MainActivity.alive()) {
             Intent i = new Intent(c, QwidampWidget.class).setAction(ACTION).putExtra("cmd", cmd);
             return PendingIntent.getBroadcast(c, code, i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
@@ -39,33 +54,104 @@ public class QwidampWidget extends AppWidgetProvider {
         return PendingIntent.getActivity(c, 100 + code, i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
     }
 
+    private static final Class<?>[] KINDS = {QwidampWidget.class, Mini.class, Full.class, Classic.class, Cover.class};
+
     static void updateAll(Context ctx) {
-        try {
-            Context c = ctx.getApplicationContext();
-            AppWidgetManager m = AppWidgetManager.getInstance(c);
-            int[] ids = m.getAppWidgetIds(new ComponentName(c, QwidampWidget.class));
-            if (ids == null || ids.length == 0) return;
-            RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget);
-            boolean running = MainActivity.alive();
-            v.setTextViewText(R.id.w_title, running ? PlaybackService.title : "Qwidamp");
-            v.setTextViewText(R.id.w_artist, running ? PlaybackService.artist : "Нажмите ▶, чтобы продолжить");
-            v.setImageViewResource(R.id.w_play, PlaybackService.playing && running ? R.drawable.ic_pause : R.drawable.ic_play);
-            Bitmap cover = running ? PlaybackService.cover : null;
-            if (cover != null) {
-                int w = cover.getWidth(), h = cover.getHeight();
-                if (w > 256 || h > 256) cover = Bitmap.createScaledBitmap(cover, 256, Math.max(1, 256 * h / Math.max(1, w)), true);
-                v.setImageViewBitmap(R.id.w_cover, cover);
+        updateKinds(ctx, KINDS);
+    }
+
+    /** Только виджеты со временем и прогрессом — их обновляем при смене позиции. */
+    static void updateProgress(Context ctx) {
+        updateKinds(ctx, new Class<?>[]{Full.class, Classic.class});
+    }
+
+    private static void updateKinds(Context ctx, Class<?>[] kinds) {
+        Context c = ctx.getApplicationContext();
+        AppWidgetManager m = AppWidgetManager.getInstance(c);
+        for (Class<?> k : kinds) {
+            try {
+                int[] ids = m.getAppWidgetIds(new ComponentName(c, k));
+                if (ids != null && ids.length > 0) m.updateAppWidget(ids, build(c, k));
+            } catch (Throwable ignored) { }
+        }
+    }
+
+    private static Bitmap scaledCover(int max) {
+        Bitmap cover = PlaybackService.cover;
+        if (cover == null) return null;
+        int w = cover.getWidth(), h = cover.getHeight();
+        if (w <= max && h <= max) return cover;
+        return Bitmap.createScaledBitmap(cover, max, Math.max(1, max * h / Math.max(1, w)), true);
+    }
+
+    static String fmt(long ms) {
+        long s = Math.max(0, ms / 1000);
+        return (s / 60) + ":" + (s % 60 < 10 ? "0" : "") + (s % 60);
+    }
+
+    private static RemoteViews build(Context c, Class<?> kind) {
+        boolean mini = kind == Mini.class, full = kind == Full.class, classic = kind == Classic.class, coverOnly = kind == Cover.class;
+        int layout = mini ? R.layout.widget_mini : full ? R.layout.widget_full : classic ? R.layout.widget_classic
+                : coverOnly ? R.layout.widget_cover : R.layout.widget;
+        RemoteViews v = new RemoteViews(c.getPackageName(), layout);
+        boolean running = MainActivity.alive();
+        boolean playing = running && PlaybackService.playing;
+        String title = running ? PlaybackService.title : "Qwidamp";
+        String artist = running ? PlaybackService.artist : "Нажмите ▶, чтобы продолжить";
+
+        PendingIntent open = PendingIntent.getActivity(c, 50, new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+
+        // кнопки
+        if (!classic) {
+            v.setImageViewResource(R.id.w_play, playing ? R.drawable.ic_pause : R.drawable.ic_play);
+            v.setOnClickPendingIntent(R.id.w_play, button(c, "toggle"));
+        }
+        if (!coverOnly) v.setOnClickPendingIntent(R.id.w_prev, button(c, "prev"));
+        v.setOnClickPendingIntent(R.id.w_next, button(c, "next"));
+        if (mini || full || classic) v.setOnClickPendingIntent(R.id.w_stop, button(c, "stop"));
+        if (mini || full) {
+            v.setOnClickPendingIntent(R.id.w_like, button(c, "like"));
+            v.setOnClickPendingIntent(R.id.w_wave, button(c, "wave"));
+            v.setInt(R.id.w_like, "setColorFilter", running && PlaybackService.liked ? 0xFF00FF3C : 0xFF6E6E86);
+        }
+        if (classic) {
+            v.setOnClickPendingIntent(R.id.w_playonly, button(c, "play"));
+            v.setOnClickPendingIntent(R.id.w_pause, button(c, "pause"));
+        }
+
+        // текст и обложка
+        if (!mini) {
+            v.setTextViewText(R.id.w_title, classic ? (title + (artist.isEmpty() || !running ? "" : " — " + artist)).toUpperCase() : title);
+            if (!classic) v.setTextViewText(R.id.w_artist, artist);
+            v.setOnClickPendingIntent(R.id.w_text, open);
+        }
+        if (!mini && !classic) {
+            Bitmap b = running ? scaledCover(coverOnly || full ? 400 : 256) : null;
+            if (b != null) v.setImageViewBitmap(R.id.w_cover, b);
+            else v.setImageViewResource(R.id.w_cover, R.drawable.ic_launcher_fg);
+            v.setOnClickPendingIntent(R.id.w_cover, coverOnly ? button(c, "toggle") : open);
+        }
+
+        // время, прогресс, качество
+        if (full || classic) {
+            long pos = PlaybackService.positionMs, dur = PlaybackService.durationMs;
+            if (!running || pos < 0) pos = 0;
+            else if (playing) pos += SystemClock.elapsedRealtime() - PlaybackService.positionAt;
+            v.setChronometer(R.id.w_time, SystemClock.elapsedRealtime() - pos, null, playing);
+            String q = running ? PlaybackService.quality : "";
+            String src = running ? PlaybackService.source : "";
+            if (full) {
+                v.setProgressBar(R.id.w_progress, 1000, dur > 0 ? (int) Math.min(1000, pos * 1000 / dur) : 0, false);
+                v.setTextViewText(R.id.w_dur, dur > 0 ? fmt(dur) : running && pos > 0 ? "∞" : "");
+                v.setTextViewText(R.id.w_info, src + (src.isEmpty() || q.isEmpty() ? "" : " · ") + q);
+                v.setTextViewText(R.id.w_quality, q.isEmpty() ? "HQ" : q.replace("MP3 ", ""));
+                v.setOnClickPendingIntent(R.id.w_quality, button(c, "quality"));
             } else {
-                v.setImageViewResource(R.id.w_cover, R.drawable.ic_launcher_fg);
+                v.setTextViewText(R.id.w_state, playing ? "▶" : running && pos > 0 ? "❚❚" : "■");
+                v.setTextViewText(R.id.w_info, (q.isEmpty() ? "" : q.toUpperCase()) + (dur > 0 ? "  " + fmt(dur) : "") + (src.isEmpty() ? "" : "  " + src.toUpperCase()));
             }
-            Intent open = new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            PendingIntent openPi = PendingIntent.getActivity(c, 50, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-            v.setOnClickPendingIntent(R.id.w_cover, openPi);
-            v.setOnClickPendingIntent(R.id.w_text, openPi);
-            v.setOnClickPendingIntent(R.id.w_prev, button(c, "prev", 1));
-            v.setOnClickPendingIntent(R.id.w_play, button(c, "toggle", 2));
-            v.setOnClickPendingIntent(R.id.w_next, button(c, "next", 3));
-            m.updateAppWidget(ids, v);
-        } catch (Throwable ignored) { }
+        }
+        return v;
     }
 }

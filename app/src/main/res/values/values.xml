@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="app_name">Qwidamp</string>
-  <string name="widget_desc">Плеер Qwidamp: что играет и кнопки управления</string>
+  <string name="widget_desc">Плеер: обложка, что играет, ⏮ ⏯ ⏭</string>
+  <string name="widget_desc_mini">Только кнопки: ♥ ⏮ ⏯ ⏹ ⏭ и «Моя волна»</string>
+  <string name="widget_desc_full">Полный: обложка, название, время, прогресс, качество и все кнопки</string>
+  <string name="widget_desc_classic">В стиле Winamp: зелёное табло со временем и кнопки ⏮ ▶ ⏸ ⏹ ⏭</string>
+  <string name="widget_desc_cover">Обложка 2×2 с кнопкой ▶/⏸</string>
   <color name="icon_bg">#FF1B1B26</color>
   <style name="AppTheme" parent="android:Theme.Material.NoActionBar">
     <item name="android:windowBackground">@color/icon_bg</item>

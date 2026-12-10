@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Обложка 2×2: вся площадь — обложка, по центру ▶/⏸, внизу название -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/widget_bg">
+  <ImageView android:id="@+id/w_cover" android:layout_width="match_parent" android:layout_height="match_parent"
+      android:scaleType="centerCrop" android:src="@drawable/ic_launcher_fg" android:contentDescription="Обложка"/>
+  <ImageButton android:id="@+id/w_play" android:layout_width="56dp" android:layout_height="56dp" android:layout_gravity="center"
+      android:src="@drawable/ic_play" android:background="@drawable/widget_round_bg" android:contentDescription="Играть или пауза"/>
+  <LinearLayout android:id="@+id/w_text" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="bottom"
+      android:orientation="vertical" android:background="@drawable/widget_shade" android:paddingStart="8dp" android:paddingEnd="8dp"
+      android:paddingTop="14dp" android:paddingBottom="6dp">
+    <TextView android:id="@+id/w_title" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#FFFFFFFF"
+        android:textSize="13sp" android:textStyle="bold" android:singleLine="true" android:ellipsize="end" android:text="Qwidamp"/>
+    <TextView android:id="@+id/w_artist" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#FFCFCFDA"
+        android:textSize="11sp" android:singleLine="true" android:ellipsize="end"/>
+  </LinearLayout>
+  <ImageButton android:id="@+id/w_next" android:layout_width="36dp" android:layout_height="36dp" android:layout_gravity="top|end"
+      android:layout_margin="4dp" android:src="@drawable/ic_next" android:background="@drawable/widget_round_bg" android:contentDescription="Вперёд"/>
+</FrameLayout>

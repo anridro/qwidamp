@@ -41,7 +41,8 @@ public class PlaybackService extends MediaBrowserService {
     // Текущее состояние (общее для процесса)
     static volatile String title = "Qwidamp", artist = "", coverUrl;
     static volatile Bitmap cover;
-    static volatile boolean playing;
+    static volatile boolean playing, liked;
+    static volatile String quality = "", source = "";  // для виджетов: «MP3 320» / «FLAC», «Моя волна» / «Радио» …
     static volatile long positionMs = PlaybackState.PLAYBACK_POSITION_UNKNOWN, durationMs = -1, positionAt;
     private static PlaybackService instance;
 
@@ -69,6 +70,14 @@ public class PlaybackService extends MediaBrowserService {
             }).start();
         }
         poke(c);
+    }
+
+    /** Дополнительно для виджетов: лайк, качество, источник. */
+    static void updateInfo(Context c, boolean like, String q, String src) {
+        liked = like;
+        quality = q == null ? "" : q;
+        source = src == null ? "" : src;
+        QwidampWidget.updateAll(c);
     }
 
     static void updateState(Context c, String state) {
@@ -99,6 +108,7 @@ public class PlaybackService extends MediaBrowserService {
         positionAt = android.os.SystemClock.elapsedRealtime();
         PlaybackService s = instance;
         if (s != null) s.main.post(s::updateSession);
+        QwidampWidget.updateProgress(c);
     }
 
     private static Bitmap download(String url) {

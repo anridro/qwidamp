@@ -312,6 +312,14 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void onInfo(String json) {
+            try {
+                JSONObject o = new JSONObject(json);
+                PlaybackService.updateInfo(a, o.optBoolean("liked"), o.optString("quality"), o.optString("source"));
+            } catch (Exception ignored) { }
+        }
+
+        @JavascriptInterface
         public void onState(String state) {
             PlaybackService.updateState(a, state);
         }

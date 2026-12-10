@@ -430,6 +430,12 @@ public class LocalServer {
             send(out, 200, json, (i == null ? "{}" : "{\"codec\":" + quote(i[3]) + ",\"bitrate\":" + nz(i[4], "0") + ",\"method\":" + quote(i[2]) + "}").getBytes(StandardCharsets.UTF_8), null);
             return;
         }
+        if (p.equals("/api/ai")) {
+            // метки «Использование ИИ» из карточки трека (/tracks/{id}/credits), с кешем
+            String[] ids = nz(r.param("ids")).split(",");
+            send(out, 200, json, aiLabels(ids).getBytes(StandardCharsets.UTF_8), null);
+            return;
+        }
         if (p.equals("/api/radio/now")) {
             String t = radioTitles.get(nz(r.param("u")));
             send(out, 200, json, ("{\"title\":" + (t == null ? "null" : quote(t)) + "}").getBytes(StandardCharsets.UTF_8), null);
@@ -454,6 +460,94 @@ public class LocalServer {
             return;
         }
         send(out, 404, json, "{\"error\":\"unknown\"}".getBytes(), null);
+    }
+
+    // ------------------------------------------------------------------ метки ИИ
+    // Значения: "full" — полностью ИИ, "partial" — частично, "maybe" — «возможно» (детектор Яндекса),
+    // "" — метки нет, "?" — узнать не удалось (не кешируем).
+    private final Map<String, String> aiCache = new ConcurrentHashMap<>();
+    private static final Pattern AI_RE = Pattern.compile("\\{[^{}]*\"title\"\\s*:\\s*\"(?:Использование ИИ|AI usage)\"[^{}]*\"value\"\\s*:\\s*\"([^\"]*)\"");
+
+    static String aiLevel(String credits) {
+        String body = unescapeJson(credits);
+        if (!body.contains("\"credits\"")) return "?";
+        Matcher m = AI_RE.matcher(body);
+        if (!m.find()) return "";
+        String v = m.group(1).toLowerCase(Locale.ROOT);
+        if (v.contains("возможно") || v.contains("maybe") || v.contains("possibly")) return "maybe";
+        if (v.contains("частично") || v.contains("partial")) return "partial";
+        return "full";
+    }
+
+    private static String unescapeJson(String s) {
+        if (s.indexOf("\\u") < 0) return s;
+        Matcher m = Pattern.compile("\\\\u([0-9a-fA-F]{4})").matcher(s);
+        StringBuffer sb = new StringBuffer();
+        while (m.find()) m.appendReplacement(sb, Matcher.quoteReplacement(String.valueOf((char) Integer.parseInt(m.group(1), 16))));
+        m.appendTail(sb);
+        return sb.toString();
+    }
+
+    private String aiLookup(String id) {
+        String c = aiCache.get(id);
+        if (c != null) return c;
+        String lvl;
+        try {
+            Resp res = http("GET", apiBase + "/tracks/" + URLEncoder.encode(id, "UTF-8") + "/credits", null, null, authHeaders(null), null);
+            lvl = res.code == 200 ? aiLevel(new String(res.body, StandardCharsets.UTF_8)) : "?";
+        } catch (IOException e) { lvl = "?"; }
+        if (!lvl.equals("?")) {
+            if (aiCache.size() > 20000) aiCache.clear();
+            aiCache.put(id, lvl);
+            aiDirty = true;
+        }
+        return lvl;
+    }
+    private volatile boolean aiDirty = false;
+
+    String aiLabels(String[] ids) {
+        if (aiCache.isEmpty()) loadAiCache();
+        java.util.LinkedHashMap<String, java.util.concurrent.Future<String>> jobs = new java.util.LinkedHashMap<>();
+        java.util.concurrent.Semaphore lim = new java.util.concurrent.Semaphore(8);
+        int n = 0;
+        for (String raw : ids) {
+            final String id = raw.trim();
+            if (!id.matches("\\d{1,15}") || jobs.containsKey(id) || ++n > 200) continue;
+            if (aiCache.containsKey(id)) { jobs.put(id, java.util.concurrent.CompletableFuture.completedFuture(aiCache.get(id))); continue; }
+            jobs.put(id, pool.submit(() -> {
+                lim.acquire();
+                try { return aiLookup(id); } finally { lim.release(); }
+            }));
+        }
+        StringBuilder sb = new StringBuilder("{");
+        for (Map.Entry<String, java.util.concurrent.Future<String>> e : jobs.entrySet()) {
+            String v;
+            try { v = e.getValue().get(15, java.util.concurrent.TimeUnit.SECONDS); } catch (Exception ex) { v = "?"; }
+            if (sb.length() > 1) sb.append(',');
+            sb.append(quote(e.getKey())).append(':').append(quote(v));
+        }
+        if (aiDirty) saveAiCache();
+        return sb.append('}').toString();
+    }
+
+    // кеш переживает перезапуск: «id=уровень;…» (только треки с меткой и без — уровни короткие)
+    private void loadAiCache() {
+        String s = store.get("aiCache");
+        if (s == null) return;
+        for (String part : s.split(";")) {
+            int i = part.indexOf('=');
+            if (i > 0) aiCache.put(part.substring(0, i), part.substring(i + 1));
+        }
+    }
+    private synchronized void saveAiCache() {
+        aiDirty = false;
+        StringBuilder sb = new StringBuilder();
+        int n = 0;
+        for (Map.Entry<String, String> e : aiCache.entrySet()) {
+            if (++n > 8000) break;
+            sb.append(e.getKey()).append('=').append(e.getValue()).append(';');
+        }
+        store.put("aiCache", sb.toString());
     }
 
     private Map<String, String> authHeaders(String client) {

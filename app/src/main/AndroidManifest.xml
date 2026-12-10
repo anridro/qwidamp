@@ -28,11 +28,35 @@
         <category android:name="android.intent.category.LAUNCHER"/>
       </intent-filter>
     </activity>
-    <receiver android:name=".QwidampWidget" android:exported="true" android:label="Qwidamp">
+    <receiver android:name=".QwidampWidget" android:exported="true" android:label="Qwidamp · Плеер">
       <intent-filter>
         <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
       </intent-filter>
       <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info"/>
+    </receiver>
+    <receiver android:name=".QwidampWidget$Mini" android:exported="true" android:label="Qwidamp · Кнопки">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_mini"/>
+    </receiver>
+    <receiver android:name=".QwidampWidget$Full" android:exported="true" android:label="Qwidamp · Полный">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_full"/>
+    </receiver>
+    <receiver android:name=".QwidampWidget$Classic" android:exported="true" android:label="Qwidamp · Winamp">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_classic"/>
+    </receiver>
+    <receiver android:name=".QwidampWidget$Cover" android:exported="true" android:label="Qwidamp · Обложка">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_cover"/>
     </receiver>
     <service
         android:name=".PlaybackService"

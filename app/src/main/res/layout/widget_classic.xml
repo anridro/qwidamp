@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Классический Winamp: чёрное табло с зелёными цифрами и прямоугольные кнопки ⏮ ▶ ⏸ ⏹ ⏭ -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="@drawable/widget_classic_bg" android:padding="6dp">
+  <LinearLayout android:id="@+id/w_text" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+      android:orientation="horizontal" android:background="@drawable/widget_lcd_bg" android:gravity="center_vertical" android:padding="4dp">
+    <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center_horizontal">
+      <TextView android:id="@+id/w_state" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#FF00FF3C"
+          android:textSize="10sp" android:fontFamily="monospace" android:text="■"/>
+    </LinearLayout>
+    <Chronometer android:id="@+id/w_time" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#FF00FF3C"
+        android:textSize="24sp" android:fontFamily="monospace" android:textStyle="bold" android:layout_marginStart="4dp" android:layout_marginEnd="8dp"/>
+    <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical">
+      <TextView android:id="@+id/w_title" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#FF00FF3C"
+          android:textSize="13sp" android:fontFamily="monospace" android:singleLine="true" android:ellipsize="marquee"
+          android:marqueeRepeatLimit="marquee_forever" android:focusable="true" android:focusableInTouchMode="true" android:text="QWIDAMP">
+        <requestFocus/>
+      </TextView>
+      <TextView android:id="@+id/w_info" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#FF00B82B"
+          android:textSize="11sp" android:fontFamily="monospace" android:singleLine="true" android:ellipsize="end"/>
+    </LinearLayout>
+  </LinearLayout>
+  <LinearLayout android:layout_width="match_parent" android:layout_height="34dp" android:orientation="horizontal" android:layout_marginTop="5dp">
+    <ImageButton android:id="@+id/w_prev" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:src="@drawable/ic_prev" android:background="@drawable/widget_btn_classic" android:contentDescription="Назад"/>
+    <ImageButton android:id="@+id/w_playonly" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_marginStart="2dp" android:src="@drawable/ic_play" android:background="@drawable/widget_btn_classic" android:contentDescription="Играть"/>
+    <ImageButton android:id="@+id/w_pause" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_marginStart="2dp" android:src="@drawable/ic_pause" android:background="@drawable/widget_btn_classic" android:contentDescription="Пауза"/>
+    <ImageButton android:id="@+id/w_stop" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_marginStart="2dp" android:src="@drawable/ic_stop" android:background="@drawable/widget_btn_classic" android:contentDescription="Стоп"/>
+    <ImageButton android:id="@+id/w_next" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_marginStart="2dp" android:src="@drawable/ic_next" android:background="@drawable/widget_btn_classic" android:contentDescription="Вперёд"/>
+  </LinearLayout>
+</LinearLayout>

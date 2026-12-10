@@ -14,6 +14,8 @@
     source: null,        // откуда текущая очередь: {kind:'wave'|'list', ...}
     wave: { batchId: null, loading: false, mood: localStorage.getItem("waveMood") || "all" },
     shown: [],           // треки текущего списка на экране
+    aiMode: localStorage.getItem("aiMode") || "skip", // off | mark | skipSure | skip
+    ai: new Map(),       // id трека → "full" | "partial" | "maybe" | "" (без метки)
   };
 
   // ---------------------------------------------------------------- сеть
@@ -322,17 +324,73 @@
     if (id != null) wa.store.dispatch({ type: "PLAY_TRACK", id });
   }
 
-  function playList(tracks, startAt, source) {
-    const ok = tracks.filter(playable);
-    if (!ok.length) return toast("Нет доступных треков");
-    const start = Math.max(0, ok.indexOf(tracks[startAt]));
+  // ---- метки ИИ Яндекса («О треке» → «Использование ИИ»)
+  const AI_NAME = { full: "полностью создан ИИ", partial: "частично создан ИИ", maybe: "возможно, создан ИИ" };
+  const aiSkipping = () => S.aiMode === "skip" || S.aiMode === "skipSure";
+  function aiBlocked(t) {
+    const l = t && S.ai.get(String(t.id));
+    if (!l || l === "?") return false;
+    return S.aiMode === "skip" || (S.aiMode === "skipSure" && l !== "maybe");
+  }
+  // узнать метки (кеш у сервера и здесь); waitMs — сколько готовы ждать ответа
+  async function aiCheck(tracks, waitMs) {
+    if (S.aiMode === "off") return;
+    const ids = [...new Set(tracks.filter(t => t && /^\d+$/.test(String(t.id))).map(t => String(t.id)))].filter(id => !S.ai.has(id));
+    if (!ids.length) return;
+    const job = (async () => {
+      for (let i = 0; i < ids.length; i += 40) {
+        const r = await fetch("/api/ai?ids=" + ids.slice(i, i + 40).join(",")).then(x => x.json()).catch(() => ({}));
+        for (const [id, l] of Object.entries(r)) if (l !== "?") S.ai.set(id, l);
+      }
+    })();
+    if (waitMs) await Promise.race([job, new Promise(r => setTimeout(r, waitMs))]);
+    else await job;
+  }
+  function paintAi(root) {
+    (root || list).querySelectorAll(".row[data-id]").forEach(row => {
+      const l = S.ai.get(row.dataset.id);
+      if (S.aiMode === "off" || !l || l === "?") return;
+      row.classList.toggle("aiblk", aiBlocked({ id: row.dataset.id }));
+      if (row.querySelector(".aitag")) return;
+      const tag = document.createElement("span");
+      tag.className = "aitag ai-" + l;
+      tag.textContent = l === "maybe" ? "ИИ?" : "ИИ";
+      tag.title = "Яндекс: " + AI_NAME[l];
+      row.querySelector(".t").prepend(tag);
+    });
+  }
+  // метки для строк, которые видно на экране (длинные списки не опрашиваем целиком)
+  const aiSeen = new Set();
+  let aiObsT = null;
+  const aiObs = "IntersectionObserver" in window ? new IntersectionObserver(es => {
+    es.forEach(e => { if (e.isIntersecting) { aiSeen.add(e.target.dataset.id); aiObs.unobserve(e.target); } });
+    clearTimeout(aiObsT);
+    aiObsT = setTimeout(async () => {
+      const ids = [...aiSeen]; aiSeen.clear();
+      await aiCheck(ids.map(id => ({ id })));
+      paintAi();
+    }, 250);
+  }, { root: null, rootMargin: "400px 0px" }) : null;
+
+  async function playList(tracks, startAt, source) {
+    const clicked = tracks[startAt];
+    if (aiSkipping()) {
+      // ждём метки для ближайших треков, остальные проверим по ходу
+      await aiCheck(tracks.slice(startAt || 0, (startAt || 0) + 25), 4000);
+      if (clicked && aiBlocked(clicked)) toast("«" + titleOf(clicked) + "» — " + AI_NAME[S.ai.get(String(clicked.id))] + ", пропускаю");
+    }
+    const ok = tracks.filter(t => playable(t) && !aiBlocked(t));
+    if (!ok.length) return toast(tracks.some(aiBlocked) ? "Все треки помечены как ИИ — не играю (⚙ → ИИ-музыка)" : "Нет доступных треков");
+    let start = ok.indexOf(clicked);
+    if (start < 0) { const after = tracks.slice(startAt || 0).find(t => ok.includes(t)); start = Math.max(0, ok.indexOf(after)); }
     S.queue = ok.slice();
     S.source = source || { kind: "list" };
     wa.setTracksToPlay(ok.map(toWebamp));
     if (start > 0) setTimeout(() => playIndex(start), 0);
   }
-  function appendToQueue(tracks) {
-    const ok = tracks.filter(playable);
+  async function appendToQueue(tracks) {
+    if (aiSkipping()) await aiCheck(tracks, 5000);
+    const ok = tracks.filter(t => playable(t) && !aiBlocked(t));
     S.queue.push(...ok);
     wa.appendTracks(ok.map(toWebamp));
   }
@@ -362,6 +420,15 @@
     if (!tr) return;
     native.onTrack(JSON.stringify({ title: extraTitle || tr.title || tr.defaultName || "", artist: tr.artist || "", cover: (S.extCovers && S.extCovers[tr.url]) || S.nasCover || null }));
   }
+  // Для виджетов: лайк, качество, откуда играет
+  function sendInfo(realQ) {
+    if (!native || !native.onInfo) return;
+    const t = currentYm(), k = S.source && S.source.kind;
+    const ym = !!(t && t.title);
+    const source = k === "wave" ? "Моя волна" : k === "radio" ? "Радио" : k === "nas" ? "NAS" : k === "jamendo" ? "Jamendo" : ym ? "Яндекс Музыка" : "";
+    const quality = ym ? (realQ || QLABEL[S.quality] || "") : k === "jamendo" ? "MP3" : "";
+    native.onInfo(JSON.stringify({ liked: ym && S.likes.has(String(t.id)), quality, source }));
+  }
   // Реальный формат трека Яндекса в окне Winamp: kbps (у FLAC — «14H», как в настоящем Winamp)
   function showQuality(t) {
     const id = state().playlist.currentTrack;
@@ -370,6 +437,8 @@
       if (!i.codec || state().playlist.currentTrack !== id) return;
       const flac = i.codec.startsWith("flac");
       const kbps = +i.bitrate > 0 ? +i.bitrate : flac ? 1411 : 192;
+      S.lastRealQ = flac ? "FLAC" : "MP3 " + kbps;
+      sendInfo(S.lastRealQ);
       wa.store.dispatch({ type: "SET_MEDIA_TAGS", id, artist: artistsOf(t), title: titleOf(t) + (flac ? " [FLAC]" : ""),
         album: t.albums && t.albums[0] ? t.albums[0].title : "", sampleRate: 44100, bitrate: kbps * 1000, numberOfChannels: 2 });
     }, 1800);
@@ -380,12 +449,28 @@
     const key = currentUrl();
     if (key === lastTrackKey) return;
     lastTrackKey = key;
+    S.lastRealQ = null;
     markPlaying();
     centerWinampPlaylist();
     notifyNative();
+    sendInfo();
     radioWatch();
     if (t && t.title) showQuality(t);
     refreshQuality();
+    if (t && t.title && aiSkipping()) {
+      const url = key;
+      aiCheck([t], 6000).then(() => {
+        if (aiBlocked(t) && currentUrl() === url) {
+          toast("Пропускаю: «" + titleOf(t) + "» — " + AI_NAME[S.ai.get(String(t.id))]);
+          if (currentIndex() < state().playlist.trackOrder.length - 1) wa.nextTrack();
+          else if (S.source && S.source.kind === "wave") waveMore().then(() => { if (currentUrl() === url) wa.nextTrack(); });
+          else wa.stop();
+        }
+      });
+      // заранее узнаём метки следующих треков
+      const i = S.queue.indexOf(t);
+      if (i >= 0) aiCheck(S.queue.slice(i + 1, i + 11));
+    }
     if (S.source && S.source.kind === "wave" && t) {
       waveFeedback("trackStarted", { trackId: waveTrackId(t) });
       if (currentIndex() >= S.queue.length - 2) waveMore();
@@ -432,7 +517,8 @@
       else if (c === "prev") wa.previousTrack();
       else if (c === "stop") wa.stop();
       else if (c === "wave") { if (S.uid) waveStart(); else resumeLast(); }
-      else if (c === "like") { const t = currentYm(); if (t) toggleLike(t); }
+      else if (c === "like") { const t = currentYm(); if (t && t.title && S.uid) toggleLike(t); else toast("♥ — только для треков Яндекса"); }
+      else if (c === "quality") setQuality(QNEXT[S.quality] || "hq");
     },
   };
 
@@ -449,6 +535,7 @@
     try {
       await api(`users/${S.uid}/likes/tracks/${on ? "remove" : "add-multiple"}`, { form: { "track-ids": id } });
       on ? S.likes.delete(id) : S.likes.add(id);
+      sendInfo(S.lastRealQ);
       if (btn) btn.classList.toggle("on", !on);
       document.querySelectorAll(`.like[data-id="${CSS.escape(id)}"]`).forEach(b => b.classList.toggle("on", !on));
       toast(on ? "Убрано из «Мне нравится»" : "Добавлено в «Мне нравится» ♥");
@@ -482,6 +569,11 @@
     if (!opts.append) { list.innerHTML = ""; newList(); }
     list.appendChild(frag);
     markPlaying();
+    if (S.aiMode !== "off") {
+      paintAi();
+      if (aiObs) list.querySelectorAll(".row[data-id]").forEach(r => { if (!S.ai.has(r.dataset.id)) aiObs.observe(r); });
+      else aiCheck(tracks.slice(0, 100)).then(() => paintAi());
+    }
   }
   // ---- играющий трек всегда виден: по центру списка медиатеки и плейлиста Winamp
   // Если пользователь сам листает список — не мешаем 5 секунд.
@@ -686,6 +778,12 @@
         <p class="muted" id="s-qnote"></p>
         <h3>ВОСПРОИЗВЕДЕНИЕ</h3>
         <label><input type="checkbox" id="s-autoplay"> Продолжать музыку при запуске приложения (удобно в машине)</label>
+        <h3>ИИ-МУЗЫКА</h3>
+        <p class="muted">Яндекс помечает треки: «полностью создан ИИ», «частично создан ИИ» (со слов правообладателя) и «возможно, создан ИИ» (по своему детектору).</p>
+        <label><input type="radio" name="ai" value="skip"> Не играть ничего с метками ИИ, включая «возможно»</label>
+        <label><input type="radio" name="ai" value="skipSure"> Не играть «полностью» и «частично» ИИ, «возможно» — только значок</label>
+        <label><input type="radio" name="ai" value="mark"> Играть всё, но показывать значок ИИ</label>
+        <label><input type="radio" name="ai" value="off"> Не проверять</label>
         <h3>ОБНОВЛЕНИЯ</h3>
         <p id="s-ver">Версия: …</p>
         <label><input type="checkbox" id="s-auto"> Проверять обновления автоматически (раз в сутки)</label>
@@ -720,6 +818,10 @@
         $("#s-journal").onclick = () => modal("Журнал ошибок (" + d.lines.length + ")", d.lines.length ? `<pre>${esc(d.lines.join("\n\n"))}</pre>` : "Ошибок нет 👍" +
           (d.lastCrash ? `<p>Последний сбой:</p><pre>${esc(d.lastCrash)}</pre>` : ""));
       }).catch(() => { });
+      document.querySelectorAll("input[name=ai]").forEach(r => {
+        r.checked = r.value === S.aiMode;
+        r.onchange = () => { S.aiMode = r.value; localStorage.setItem("aiMode", r.value); toast("ИИ-музыка: " + r.parentNode.textContent.trim()); };
+      });
       $("#s-autoplay").checked = localStorage.getItem("autoplay") === "1";
       $("#s-autoplay").onchange = e => localStorage.setItem("autoplay", e.target.checked ? "1" : "0");
       document.querySelectorAll("input[name=q]").forEach(r => r.onchange = () => setQuality(r.value));
@@ -797,9 +899,14 @@
       try {
         await api(`rotor/station/${WAVE}/settings3`, { json: { moodEnergy: S.wave.mood, diversity: "default", language: "any" } });
       } catch (e) { /* настройки не обязательны */ }
-      const tracks = await waveBatch();
+      let tracks = await waveBatch();
+      for (let tries = 0; aiSkipping() && tracks.length && tries < 3; tries++) {
+        await aiCheck(tracks, 5000);
+        if (tracks.some(t => !aiBlocked(t))) break;
+        tracks = await waveBatch(waveTrackId(tracks[tracks.length - 1]));
+      }
       if (!tracks.length) return toast("Волна не вернула треков");
-      playList(tracks, 0, { kind: "wave" });
+      await playList(tracks, 0, { kind: "wave" });
       remember({ kind: "wave" });
       waveFeedback("radioStarted", { from: "Qwidamp" });
       if (S.tab === "wave") { renderTracks(S.queue, { source: { kind: "wave" } }); headActions("Моя волна", S.queue); }
@@ -809,10 +916,15 @@
     if (S.wave.loading) return;
     S.wave.loading = true;
     try {
-      const last = S.queue[S.queue.length - 1];
-      const tracks = await waveBatch(last ? waveTrackId(last) : null);
-      const have = new Set(S.queue.map(t => String(t.id)));
-      appendToQueue(tracks.filter(t => !have.has(String(t.id))));
+      // если вся пачка оказалась ИИ-треками — берём следующую (до 3 раз)
+      let last = S.queue[S.queue.length - 1];
+      for (let tries = 0, before = S.queue.length; tries < 3 && S.queue.length === before; tries++) {
+        const tracks = await waveBatch(last ? waveTrackId(last) : null);
+        if (!tracks.length) break;
+        last = tracks[tracks.length - 1];
+        const have = new Set(S.queue.map(t => String(t.id)));
+        await appendToQueue(tracks.filter(t => !have.has(String(t.id))));
+      }
       if (S.tab === "wave") renderTracks(S.queue, { source: { kind: "wave" } });
     } catch (e) { /* попробуем на следующем треке */ }
     S.wave.loading = false;
