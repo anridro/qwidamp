@@ -167,6 +167,7 @@
     el.style.zoom = z;
     wrap.scrollTop = 0;
     if (S.mode === "player" || S.mode === "viz") {
+      wrap.style.height = "";
       const avail = wrap.clientHeight / z;
       arrange(avail);
       coverAllWindows(el, avail);

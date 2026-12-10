@@ -9,7 +9,7 @@ button { font: inherit; color: inherit; }
 #wa-wrap { position: relative; flex: none; overflow: hidden; overflow: clip; background: #000;
   transition: height .2s ease; }
 #wa { position: relative; width: 275px; transform-origin: 0 0; }
-#app.mode-player #wa-wrap, #app.mode-viz #wa-wrap { flex: 1; }
+#app.mode-player #wa-wrap, #app.mode-viz #wa-wrap { flex: 1 1 0; min-height: 0; height: auto !important; }
 #app.mode-player #lib, #app.mode-viz #lib { display: none; }
 #vizbar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 50; display: flex; justify-content: center; gap: 6px;
   padding: 8px; background: linear-gradient(transparent, #000c); }
