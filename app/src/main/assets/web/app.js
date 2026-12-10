@@ -82,6 +82,17 @@
   });
   window.webamp = wa;
 
+  // Крестик главного окна Winamp: не прятать плеер, а спросить и закрыть всё приложение
+  wa.onWillClose(cancel => {
+    cancel();
+    modal("Закрыть Qwidamp?", "Музыка остановится, приложение закроется полностью.", [
+      { text: "Отмена" },
+      { text: "Закрыть", cls: "danger", onClick: () => {
+        try { wa.stop(); } catch (e) { }
+        if (native && native.exitApp) native.exitApp(); else window.close();
+      } }]);
+  });
+
   // Окна Webamp складываем столбиком на ширину экрана: главное, эквалайзер (если открыт), плейлист до низа.
   let arranging = false;
   const AWAY = 5000; // окна, которые сейчас не нужны, уезжают за край

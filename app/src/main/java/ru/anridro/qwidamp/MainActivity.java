@@ -375,6 +375,16 @@ public class MainActivity extends Activity {
             });
         }
 
+        /** Полностью закрыть приложение (крестик окна Winamp → «Закрыть»). */
+        @JavascriptInterface
+        public void exitApp() {
+            a.runOnUiThread(() -> {
+                PlaybackService.stop(a);
+                a.finishAndRemoveTask();
+                a.ui.postDelayed(() -> android.os.Process.killProcess(android.os.Process.myPid()), 400);
+            });
+        }
+
         @JavascriptInterface
         public void copy(String text) {
             a.runOnUiThread(() -> {
