@@ -12,6 +12,9 @@ import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.view.Window;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
+import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -143,6 +146,38 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void onState(String state) {
             PlaybackService.updateState(a, state);
+        }
+
+        /** Визуализация на весь экран: прячем строку состояния и кнопки навигации. */
+        @JavascriptInterface
+        public void setImmersive(boolean on) {
+            a.runOnUiThread(() -> {
+                Window w = a.getWindow();
+                if (Build.VERSION.SDK_INT >= 30) {
+                    WindowInsetsController c = w.getInsetsController();
+                    if (c == null) return;
+                    if (on) {
+                        c.hide(WindowInsets.Type.systemBars());
+                        c.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+                    } else {
+                        c.show(WindowInsets.Type.systemBars());
+                    }
+                } else {
+                    //noinspection deprecation
+                    w.getDecorView().setSystemUiVisibility(on
+                            ? View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                            : 0);
+                }
+            });
+        }
+
+        /** Пока открыт «Визуал», экран не гаснет. */
+        @JavascriptInterface
+        public void keepScreenOn(boolean on) {
+            a.runOnUiThread(() -> {
+                if (on) a.getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                else a.getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            });
         }
 
         @JavascriptInterface

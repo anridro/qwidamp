@@ -9,8 +9,20 @@ button { font: inherit; color: inherit; }
 #wa-wrap { position: relative; flex: none; overflow: hidden; background: #000;
   transition: height .2s ease; }
 #wa { position: relative; width: 275px; transform-origin: 0 0; }
-#app.mode-player #wa-wrap { flex: 1; }
-#app.mode-player #lib { display: none; }
+#app.mode-player #wa-wrap, #app.mode-viz #wa-wrap { flex: 1; }
+#app.mode-player #lib, #app.mode-viz #lib { display: none; }
+#vizbar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 50; display: flex; justify-content: center; gap: 6px;
+  padding: 8px; background: linear-gradient(transparent, #000c); }
+#vizbar button { min-width: 44px; height: 40px; background: #1b1b26cc; border: 1px solid #3a3a52; color: #d7d7e0; font-size: 17px; border-radius: 4px; }
+#vizbar button.on { color: #00ff3c; border-color: #00ff3c; }
+#presets { position: absolute; inset: 0; z-index: 60; background: #0b0b10ee; display: flex; flex-direction: column; }
+#presets .ph-head { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; color: #00ff3c; border-bottom: 1px solid #2b2b3d; }
+#presets .ph-head button { background: none; border: 0; font-size: 20px; color: #d7d7e0; padding: 4px 8px; }
+#preset-list { position: relative; }
+#preset-list .row { padding: 11px 14px; font-size: 13px; }
+#app.immersive #modebar { display: none; }
+#app.immersive #vizbar { opacity: 0; transition: opacity .3s; }
+#app.immersive #vizbar.show { opacity: 1; }
 
 /* --- медиатека --- */
 #lib { flex: 1; display: flex; flex-direction: column; min-height: 0;

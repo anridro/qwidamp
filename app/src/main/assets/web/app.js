@@ -75,6 +75,7 @@
       main: { position: { top: 0, left: 0 } },
       equalizer: { position: { top: 116, left: 0 }, closed: true },
       playlist: { position: { top: 116, left: 0 }, size: { extraHeight: 4, extraWidth: 0 } },
+      milkdrop: { position: { top: 5000, left: 0 }, size: { extraHeight: 0, extraWidth: 0 } },
     },
     enableHotkeys: false,
     zIndex: 10,
@@ -83,21 +84,39 @@
 
   // Окна Webamp складываем столбиком на ширину экрана: главное, эквалайзер (если открыт), плейлист до низа.
   let arranging = false;
+  const AWAY = 5000; // окна, которые сейчас не нужны, уезжают за край
+  function setWindowOpen(id, open) {
+    const w = state().windows.genWindows[id];
+    if (w && w.open !== open) wa.store.dispatch({ type: "TOGGLE_WINDOW", windowId: id });
+  }
   function arrange(avail) {
     const g = state().windows.genWindows;
-    const eqOpen = g.equalizer && g.equalizer.open;
-    const plTop = eqOpen ? 232 : 116;
-    const extra = Math.max(0, Math.floor((avail - plTop - 116) / 29));
     arranging = true;
-    wa.store.dispatch({ type: "UPDATE_WINDOW_POSITIONS", positions: { main: { x: 0, y: 0 }, equalizer: { x: 0, y: 116 }, playlist: { x: 0, y: plTop } }, absolute: true });
-    if (g.playlist && g.playlist.size[1] !== extra) wa.store.dispatch({ type: "WINDOW_SIZE_CHANGED", windowId: "playlist", size: [0, extra] });
+    if (S.mode === "viz") {
+      // Milkdrop: под главным окном до низа экрана (или весь экран в режиме ⛶)
+      setWindowOpen("milkdrop", true);
+      const top = S.immersive ? 0 : 116;
+      const extra = Math.max(0, Math.floor((avail - top - 116) / 29));
+      wa.store.dispatch({ type: "UPDATE_WINDOW_POSITIONS", absolute: true, positions: {
+        main: { x: 0, y: S.immersive ? AWAY : 0 }, equalizer: { x: 0, y: AWAY }, playlist: { x: 0, y: AWAY }, milkdrop: { x: 0, y: top } } });
+      const m = state().windows.genWindows.milkdrop;
+      if (m && m.size[1] !== extra) wa.store.dispatch({ type: "WINDOW_SIZE_CHANGED", windowId: "milkdrop", size: [0, extra] });
+    } else {
+      setWindowOpen("milkdrop", false); // не тратим батарею на скрытую визуализацию
+      const eqOpen = g.equalizer && g.equalizer.open;
+      const plTop = eqOpen ? 232 : 116;
+      const extra = Math.max(0, Math.floor((avail - plTop - 116) / 29));
+      wa.store.dispatch({ type: "UPDATE_WINDOW_POSITIONS", absolute: true, positions: {
+        main: { x: 0, y: 0 }, equalizer: { x: 0, y: 116 }, playlist: { x: 0, y: plTop }, milkdrop: { x: 0, y: AWAY } } });
+      if (g.playlist && g.playlist.size[1] !== extra) wa.store.dispatch({ type: "WINDOW_SIZE_CHANGED", windowId: "playlist", size: [0, extra] });
+    }
     arranging = false;
   }
   function layout() {
     const wrap = $("#wa-wrap"), el = $("#wa");
     const z = Math.min(window.innerWidth / 275, 3);
     el.style.zoom = z;
-    if (S.mode === "player") {
+    if (S.mode === "player" || S.mode === "viz") {
       const avail = wrap.clientHeight / z;
       el.style.height = avail + "px";
       arrange(avail);
@@ -117,15 +136,83 @@
   });
   function setMode(m) {
     S.mode = m;
+    if (m !== "viz" && S.immersive) { S.immersive = false; if (native && native.setImmersive) native.setImmersive(false); }
+    if (native && native.keepScreenOn) native.keepScreenOn(m === "viz");
     app.classList.toggle("mode-player", m === "player");
+    app.classList.toggle("mode-viz", m === "viz");
+    app.classList.toggle("immersive", !!S.immersive);
     $("#mode-player").classList.toggle("on", m === "player");
+    $("#mode-viz").classList.toggle("on", m === "viz");
     $("#mode-lib").classList.toggle("on", m === "lib");
-    if (m === "player") $("#wa-wrap").style.height = "";
+    $("#vizbar").hidden = m !== "viz";
+    if (m !== "viz") $("#presets").hidden = true;
+    else setTimeout(syncVizButtons, 300);
+    if (m !== "lib") $("#wa-wrap").style.height = "";
     layout();
     requestAnimationFrame(layout);
   }
   $("#mode-player").onclick = () => setMode("player");
   $("#mode-lib").onclick = () => setMode("lib");
+  $("#mode-viz").onclick = () => setMode("viz");
+
+  // ---------------------------------------------------------------- Milkdrop
+  // Webamp управляет Milkdrop клавишами (пробел — следующий пресет, Backspace — предыдущий,
+  // R — случайный порядок, L — список, Scroll Lock — автосмена). Кнопки шлют те же клавиши.
+  function milkKey(code) {
+    const canvas = $("#wa canvas.milkdrop, #wa #milkdrop-window canvas") || [...document.querySelectorAll("#wa canvas")].find(c => c.closest("[tabindex]") && c.width > 0 && c.closest("#webamp-milkdrop, .gen-window"));
+    const target = canvas ? canvas.closest("[tabindex]") : null;
+    if (!target) return toast("Визуализация ещё загружается");
+    const e = new KeyboardEvent("keydown", { bubbles: true, cancelable: true });
+    Object.defineProperty(e, "keyCode", { get: () => code });
+    Object.defineProperty(e, "which", { get: () => code });
+    target.dispatchEvent(e);
+    setTimeout(syncVizButtons, 50);
+  }
+  function syncVizButtons() {
+    const md = state().milkdrop || {};
+    $("#viz-rand").classList.toggle("on", !!md.randomize);
+    $("#viz-cycle").classList.toggle("on", !!md.cycling);
+  }
+  document.querySelectorAll("#vizbar [data-k]").forEach(b => b.onclick = e => { e.stopPropagation(); milkKey(+b.dataset.k); });
+  $("#viz-list").onclick = e => {
+    e.stopPropagation();
+    const md = state().milkdrop;
+    const box = $("#preset-list");
+    box.innerHTML = "";
+    md.presets.forEach((p, i) => {
+      const r = document.createElement("div");
+      r.className = "row" + (i === md.currentPresetIndex ? " playing" : "");
+      r.innerHTML = `<div class="meta"><div class="t">${esc(p.name)}</div></div>`;
+      r.onclick = () => {
+        // базовые пресеты уже загружены, поэтому выбираем напрямую (плавный переход)
+        wa.store.dispatch({ type: "SELECT_PRESET_AT_INDEX", index: i, transitionType: 1 });
+        $("#presets").hidden = true;
+      };
+      box.appendChild(r);
+    });
+    $("#presets").hidden = false;
+    const cur = box.querySelector(".playing");
+    if (cur) box.scrollTop = cur.offsetTop - box.clientHeight / 2;
+    $("#wa-wrap").scrollTop = 0;
+  };
+  $("#presets-close").onclick = e => { e.stopPropagation(); $("#presets").hidden = true; };
+  $("#viz-rand").onclick = e => { e.stopPropagation(); milkKey(82); };
+  $("#viz-cycle").onclick = e => { e.stopPropagation(); milkKey(145); };
+  $("#viz-full").onclick = e => {
+    e.stopPropagation();
+    S.immersive = !S.immersive;
+    app.classList.toggle("immersive", S.immersive);
+    if (native && native.setImmersive) native.setImmersive(S.immersive);
+    requestAnimationFrame(layout);
+    flashVizbar();
+  };
+  function flashVizbar() {
+    const bar = $("#vizbar");
+    bar.classList.add("show");
+    clearTimeout(flashVizbar.t);
+    flashVizbar.t = setTimeout(() => bar.classList.remove("show"), 3000);
+  }
+  $("#wa-wrap").addEventListener("click", () => { if (S.immersive) flashVizbar(); });
   window.addEventListener("resize", layout);
 
   const state = () => wa.store.getState();
@@ -357,7 +444,7 @@
       $("#s-skin-reset").onclick = async () => { await fetch("/api/skin", { method: "DELETE" }); location.reload(); };
       $("#s-museum").onclick = () => openExternal("https://skins.webamp.org/");
       $("#s-eq").onclick = () => { wa.store.dispatch({ type: "TOGGLE_WINDOW", windowId: "equalizer" }); setMode("player"); };
-      $("#s-milk").onclick = () => toast("Milkdrop пока не встроен — будет в следующей версии");
+      $("#s-milk").onclick = () => setMode("viz");
     },
   };
 

@@ -9,7 +9,17 @@
 </head>
 <body>
 <div id="app">
-  <div id="wa-wrap"><div id="wa"></div></div>
+  <div id="wa-wrap"><div id="wa"></div>
+    <div id="vizbar" hidden>
+      <button data-k="8" title="Предыдущий пресет">◀</button>
+      <button data-k="32" title="Следующий пресет">▶</button>
+      <button id="viz-rand" title="Случайный порядок">⤮</button>
+      <button id="viz-cycle" title="Автосмена пресетов">⟳</button>
+      <button id="viz-list" title="Список пресетов">☰</button>
+      <button id="viz-full" title="На весь экран">⛶</button>
+    </div>
+    <div id="presets" hidden><div class="ph-head">Пресеты Milkdrop <button id="presets-close">✕</button></div><div id="preset-list" class="list"></div></div>
+  </div>
 
   <div id="lib">
     <nav id="tabs">
@@ -29,6 +39,7 @@
 
   <div id="modebar">
     <button id="mode-player">Плеер</button>
+    <button id="mode-viz">Визуал</button>
     <button id="mode-lib" class="on">Медиатека</button>
   </div>
 </div>
@@ -56,7 +67,13 @@
 
 <div id="toast" hidden></div>
 <input type="file" id="skinfile" accept=".wsz,.zip,application/zip,application/octet-stream" hidden>
-<script src="webamp.bundle.min.js"></script>
-<script src="app.js"></script>
+<script type="module">
+  // Webamp со встроенным Milkdrop (butterchurn + базовые пресеты)
+  import Webamp from "./webamp.mjs";
+  window.Webamp = Webamp;
+  const s = document.createElement("script");
+  s.src = "app.js";
+  document.body.appendChild(s);
+</script>
 </body>
 </html>
