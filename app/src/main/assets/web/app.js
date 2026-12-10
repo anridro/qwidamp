@@ -53,7 +53,7 @@
   const fmt = ms => { if (!ms) return ""; const s = Math.round(ms / 1000); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
   const playable = t => t && t.available !== false && t.id != null;
   const toWebamp = t => ({
-    url: "/stream/" + encodeURIComponent(t.id),
+    url: "/stream/" + encodeURIComponent(t.id) + "?q=" + (S.quality || "hq"), // качество в адресе — чтобы при смене плеер перезагрузил трек
     duration: t.durationMs ? t.durationMs / 1000 : undefined,
     metaData: { artist: artistsOf(t), title: titleOf(t), album: t.albums && t.albums[0] ? t.albums[0].title : "" },
   });
@@ -196,6 +196,48 @@
   $("#mode-lib").onclick = () => setMode("lib");
   $("#mode-viz").onclick = () => setMode("viz");
 
+  // ---- кнопка качества: MP3 192 → MP3 320 → FLAC, применяется сразу к текущему треку
+  const QLABEL = { nq: "MP3 192", hq: "MP3 320", lossless: "FLAC" };
+  const QNEXT = { nq: "hq", hq: "lossless", lossless: "nq" };
+  S.quality = "hq";
+  function paintQuality(metered, wifiOnly) {
+    const b = $("#qbtn");
+    const eff = S.quality === "lossless" && wifiOnly && metered ? "hq" : S.quality;
+    b.textContent = QLABEL[S.quality] + (eff !== S.quality ? "*" : "");
+    b.title = eff !== S.quality ? "FLAC включится на Wi-Fi, сейчас MP3 320" : "Качество звука Яндекса";
+    b.classList.toggle("flac", S.quality === "lossless");
+  }
+  async function refreshQuality() {
+    const d = await fetch("/api/diag/info").then(x => x.json()).catch(() => null);
+    if (d) { S.quality = d.quality; S.qInfo = d; paintQuality(d.metered, d.losslessWifiOnly); }
+  }
+  async function setQuality(q) {
+    S.quality = q;
+    await post("/api/pref", { k: "quality", v: q });
+    await refreshQuality();
+    const note = q === "lossless" ? "FLAC без потерь (нужен Плюс; если у трека нет FLAC — MP3 320)" : QLABEL[q];
+    toast("Качество: " + note, 3500);
+    // пересобираем плейлист Winamp с новым качеством и продолжаем текущий трек с того же места
+    const t = currentYm();
+    if (t && t.title && S.queue.length) {
+      const idx = currentIndex(), pos = state().media.timeElapsed || 0, playing = wa.getMediaStatus() === "PLAYING";
+      wa.setTracksToPlay(S.queue.map(toWebamp));
+      setTimeout(() => playIndex(idx), 0);
+      const seekWhenReady = n => setTimeout(() => {
+        const m = state().media;
+        const loaded = currentIndex() === idx && wa.getMediaStatus() === "PLAYING" && m.timeElapsed > 0.2; // новый файл начал играть
+        if (loaded || n > 40) {
+          if (pos > 1) wa.seekToTime(pos);
+          if (!playing) wa.pause();
+          lastTrackKey = currentUrl();
+          showQuality(t);
+        } else seekWhenReady(n + 1);
+      }, 250);
+      seekWhenReady(0);
+    }
+  }
+  $("#qbtn").onclick = () => setQuality(QNEXT[S.quality] || "hq");
+
   // ---------------------------------------------------------------- Milkdrop
   // Webamp управляет Milkdrop клавишами (пробел — следующий пресет, Backspace — предыдущий,
   // R — случайный порядок, L — список, Scroll Lock — автосмена). Кнопки шлют те же клавиши.
@@ -309,6 +351,18 @@
     if (!tr) return;
     native.onTrack(JSON.stringify({ title: extraTitle || tr.title || tr.defaultName || "", artist: tr.artist || "", cover: S.nasCover || null }));
   }
+  // Реальный формат трека Яндекса в окне Winamp: kbps (у FLAC — «14H», как в настоящем Winamp)
+  function showQuality(t) {
+    const id = state().playlist.currentTrack;
+    setTimeout(async () => {
+      const i = await fetch("/api/trackinfo?id=" + encodeURIComponent(t.id)).then(x => x.json()).catch(() => ({}));
+      if (!i.codec || state().playlist.currentTrack !== id) return;
+      const flac = i.codec.startsWith("flac");
+      const kbps = +i.bitrate > 0 ? +i.bitrate : flac ? 1411 : 192;
+      wa.store.dispatch({ type: "SET_MEDIA_TAGS", id, artist: artistsOf(t), title: titleOf(t) + (flac ? " [FLAC]" : ""),
+        album: t.albums && t.albums[0] ? t.albums[0].title : "", sampleRate: 44100, bitrate: kbps * 1000, numberOfChannels: 2 });
+    }, 1800);
+  }
   let lastTrackKey = null, lastStatus = null;
   wa.onTrackDidChange(() => {
     const t = currentYm();
@@ -318,6 +372,8 @@
     markPlaying();
     notifyNative();
     radioWatch();
+    if (t && t.title) showQuality(t);
+    refreshQuality();
     if (S.source && S.source.kind === "wave" && t) {
       waveFeedback("trackStarted", { trackId: waveTrackId(t) });
       if (currentIndex() >= S.queue.length - 2) waveMore();
@@ -579,6 +635,12 @@
         <p>${a ? esc(a.displayName || a.login || "") + (a.login ? " (" + esc(a.login) + ")" : "") : "—"}</p>
         <p>Плюс: ${acc && acc.plus && acc.plus.hasPlus ? "есть — полные треки" : "нет — Яндекс может отдавать только отрывки"}</p>
         <button class="btn" id="s-logout">${a ? "Выйти" : "Войти"}</button>
+        <h3>КАЧЕСТВО ЗВУКА (ЯНДЕКС)</h3>
+        <label><input type="radio" name="q" value="nq"> Обычное — MP3 до 192 кбит/с, экономит трафик</label>
+        <label><input type="radio" name="q" value="hq"> Высокое — MP3 320 кбит/с</label>
+        <label><input type="radio" name="q" value="lossless"> Без потерь — FLAC (нужен Плюс, ~30–40 МБ на трек)</label>
+        <label><input type="checkbox" id="s-lwifi"> FLAC только по Wi-Fi, на мобильном интернете — MP3 320</label>
+        <p class="muted" id="s-qnote"></p>
         <h3>ВОСПРОИЗВЕДЕНИЕ</h3>
         <label><input type="checkbox" id="s-autoplay"> Продолжать музыку при запуске приложения (удобно в машине)</label>
         <h3>ОБНОВЛЕНИЯ</h3>
@@ -608,12 +670,17 @@
         $("#s-ver").textContent = "Версия: " + d.version + (updInfo && updInfo.newer ? " · доступна " + updInfo.latest : "") +
           (+d.updateChecked ? " · проверено " + new Date(+d.updateChecked).toLocaleString("ru") : "");
         $("#s-auto").checked = d.autoUpdate;
+        document.querySelectorAll("input[name=q]").forEach(r => { r.checked = r.value === d.quality; });
+        $("#s-lwifi").checked = d.losslessWifiOnly;
+        $("#s-qnote").textContent = d.quality === "lossless" && d.losslessWifiOnly && d.metered ? "Сейчас мобильный интернет — играет MP3 320." : "Если у трека нет FLAC, играет MP3 320. Быстро переключать — кнопкой качества внизу экрана.";
         $("#s-log").textContent = "Журнал ошибок: " + d.log + (d.lastCrash ? " · был сбой приложения" : "");
         $("#s-journal").onclick = () => modal("Журнал ошибок (" + d.lines.length + ")", d.lines.length ? `<pre>${esc(d.lines.join("\n\n"))}</pre>` : "Ошибок нет 👍" +
           (d.lastCrash ? `<p>Последний сбой:</p><pre>${esc(d.lastCrash)}</pre>` : ""));
       }).catch(() => { });
       $("#s-autoplay").checked = localStorage.getItem("autoplay") === "1";
       $("#s-autoplay").onchange = e => localStorage.setItem("autoplay", e.target.checked ? "1" : "0");
+      document.querySelectorAll("input[name=q]").forEach(r => r.onchange = () => setQuality(r.value));
+      $("#s-lwifi").onchange = async e => { await post("/api/pref", { k: "losslessWifiOnly", v: e.target.checked ? "1" : "0" }); refreshQuality(); };
       $("#s-auto").onchange = e => post("/api/pref", { k: "autoUpdate", v: e.target.checked ? "1" : "0" });
       $("#s-upd").onclick = async () => {
         const r = await checkUpdate(true);
@@ -1278,6 +1345,7 @@
     } catch (e) { }
     await wa.renderInto($("#wa"));
     S.ready = true;
+    refreshQuality();
     installCyrillicFont().catch(() => { });
     layout();
     setMode("lib");

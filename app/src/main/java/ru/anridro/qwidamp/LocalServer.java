@@ -73,6 +73,8 @@ public class LocalServer {
     public java.util.concurrent.Callable<String> deviceInfo;
     /** Сетевая папка (на Android — SmbNas). */
     public Nas nas;
+    /** Мобильный (лимитный) интернет сейчас? — для «Без потерь только по Wi-Fi». */
+    public java.util.function.BooleanSupplier metered;
     private final Map<String, String> radioTitles = new ConcurrentHashMap<>();
 
     private final Store store;
@@ -343,6 +345,9 @@ public class LocalServer {
                         + ",\"autoUpdate\":" + !"0".equals(store.get("autoUpdate"))
                         + ",\"updateChecked\":" + nz(store.get("updateChecked"), "0")
                         + ",\"updateOffered\":" + quote(nz(store.get("updateOffered")))
+                        + ",\"quality\":" + quote(nz(store.get("quality"), "hq"))
+                        + ",\"losslessWifiOnly\":" + !"0".equals(store.get("losslessWifiOnly"))
+                        + ",\"metered\":" + (metered != null && metered.getAsBoolean())
                         + ",\"lines\":[";
                 StringBuilder sb = new StringBuilder(b);
                 int i = 0;
@@ -367,7 +372,7 @@ public class LocalServer {
             case "/api/pref": {
                 String body = new String(r.body, StandardCharsets.UTF_8);
                 String k = formParam(body, "k"), v = formParam(body, "v");
-                if ("autoUpdate".equals(k) || "updateOffered".equals(k)) store.put(k, v);
+                if (k != null && k.matches("autoUpdate|updateOffered|quality|losslessWifiOnly")) { store.put(k, v); linkCache.clear(); }
                 send(out, 200, json, "{\"ok\":true}".getBytes(), null);
                 return;
             }
@@ -401,6 +406,11 @@ public class LocalServer {
             } catch (Exception e) {
                 send(out, 502, "text/plain; charset=utf-8", errText(e).getBytes(StandardCharsets.UTF_8), null);
             }
+            return;
+        }
+        if (p.equals("/api/trackinfo")) {
+            String[] i = lastTrackInfo.get(nz(r.param("id")));
+            send(out, 200, json, (i == null ? "{}" : "{\"codec\":" + quote(i[3]) + ",\"bitrate\":" + nz(i[4], "0") + ",\"method\":" + quote(i[2]) + "}").getBytes(StandardCharsets.UTF_8), null);
             return;
         }
         if (p.equals("/api/radio/now")) {
@@ -441,23 +451,41 @@ public class LocalServer {
     // ------------------------------------------------------------------ аудио
 
     /** Получить прямую ссылку на трек: {url, mime}. */
+    /** Качество с учётом настройки «без потерь только по Wi-Fi»: nq / hq / lossless. */
+    String quality() {
+        String q = nz(store.get("quality"), "hq");
+        if ("lossless".equals(q) && !"0".equals(store.get("losslessWifiOnly")) && metered != null && metered.getAsBoolean()) return "hq";
+        return q.matches("nq|hq|lossless") ? q : "hq";
+    }
+
+    /** Ссылка на трек: {url, mime, способ, кодек, битрейт}. */
     String[] resolve(String trackId, boolean force) throws IOException {
-        String[] c = linkCache.get(trackId);
+        String q = quality();
+        String key = trackId + "|" + q;
+        String[] c = linkCache.get(key);
         if (!force && c != null && System.currentTimeMillis() - Long.parseLong(c[1]) < 10 * 60 * 1000) {
-            return new String[]{c[0], c[2], c[3]};
+            return new String[]{c[0], c[2], c[3], c[4], c[5]};
         }
         String[] link = null;
-        try {
-            link = resolveDownloadInfo(trackId);
-        } catch (IOException ignored) { }
-        if (link == null) link = resolveFileInfo(trackId);
+        if ("lossless".equals(q)) {
+            // FLAC без потерь (нужна подписка Плюс); только незашифрованный вариант raw
+            try { link = resolveFileInfo(trackId, "lossless", "flac,flac-mp4,aac-mp4,he-aac-mp4,aac,he-aac,mp3"); } catch (IOException ignored) { }
+            if (link == null) Diag.add(store, "качество", "трек " + trackId + ": FLAC недоступен, играю MP3");
+        }
+        if (link == null) {
+            try { link = resolveDownloadInfo(trackId, "nq".equals(q) ? 192 : 1000); } catch (IOException ignored) { }
+        }
+        if (link == null) link = resolveFileInfo(trackId, "nq".equals(q) ? "nq" : "hq", "mp3,aac,he-aac");
         if (link == null) throw new IOException("Трек недоступен");
-        linkCache.put(trackId, new String[]{link[0], String.valueOf(System.currentTimeMillis()), link[1], link[2]});
+        linkCache.put(key, new String[]{link[0], String.valueOf(System.currentTimeMillis()), link[1], link[2], link[3], link[4]});
+        lastTrackInfo.put(trackId, link);
         return link;
     }
 
+    private final Map<String, String[]> lastTrackInfo = new ConcurrentHashMap<>();
+
     /** Классический способ: /tracks/{id}/download-info → XML → подпись get-mp3 (как в MarshalX). */
-    private String[] resolveDownloadInfo(String trackId) throws IOException {
+    private String[] resolveDownloadInfo(String trackId, int maxRate) throws IOException {
         Resp res = http("GET", apiBase + "/tracks/" + enc(trackId) + "/download-info", null, null, authHeaders(null), null);
         if (res.code != 200) return null;
         String body = new String(res.body, StandardCharsets.UTF_8);
@@ -472,7 +500,9 @@ public class LocalServer {
             if ("true".equals(preview)) continue;
             String rate = jsonRaw(obj, "bitrateInKbps");
             int br = rate == null ? 0 : Integer.parseInt(rate);
-            if (br > bestRate) { bestRate = br; best = jsonStr(obj, "downloadInfoUrl"); }
+            // лучший битрейт не выше maxRate; если таких нет — самый низкий из доступных
+            boolean better = bestRate < 0 || (br <= maxRate ? (bestRate > maxRate || br > bestRate) : (bestRate > maxRate && br < bestRate));
+            if (better) { bestRate = br; best = jsonStr(obj, "downloadInfoUrl"); }
         }
         if (best == null) return null;
         Resp x = http("GET", best, null, null, authHeaders(null), null);
@@ -481,12 +511,12 @@ public class LocalServer {
         String host = xmlTag(xml, "host"), path = xmlTag(xml, "path"), ts = xmlTag(xml, "ts"), s = xmlTag(xml, "s");
         if (host == null || path == null || ts == null || s == null) return null;
         String sign = md5(SIGN_SALT + path.substring(1) + s);
-        return new String[]{cdnScheme + "://" + host + "/get-mp3/" + sign + "/" + ts + path, "audio/mpeg", "download-info mp3 " + bestRate + " кбит/с"};
+        return new String[]{cdnScheme + "://" + host + "/get-mp3/" + sign + "/" + ts + path, "audio/mpeg", "download-info", "mp3", String.valueOf(bestRate)};
     }
 
     /** Новый способ: /get-file-info с подписью десктопного клиента (raw — без шифрования). */
-    private String[] resolveFileInfo(String trackId) throws IOException {
-        String quality = "hq", codecs = "mp3,aac,he-aac", transport = "raw";
+    private String[] resolveFileInfo(String trackId, String quality, String codecs) throws IOException {
+        String transport = "raw";
         long ts = System.currentTimeMillis() / 1000;
         String sign = hmacB64(DESKTOP_SIGN_KEY, ts + trackId + quality + codecs.replace(",", "") + transport);
         sign = sign.substring(0, sign.length() - 1);
@@ -497,10 +527,12 @@ public class LocalServer {
         String body = new String(res.body, StandardCharsets.UTF_8);
         String u = jsonStr(body, "url");
         if (u == null) return null;
-        String codec = jsonStr(body, "codec");
-        String mime = codec != null && codec.contains("aac") ? "audio/aac" : "audio/mpeg";
-        if (codec != null && codec.endsWith("mp4")) mime = "audio/mp4";
-        return new String[]{u, mime, "get-file-info " + (codec == null ? "?" : codec)};
+        String tr = jsonStr(body, "transport");
+        if (tr != null && !"raw".equals(tr)) return null; // зашифрованный вариант не используем
+        String codec = nz(jsonStr(body, "codec"), "?");
+        String mime = codec.equals("flac") ? "audio/flac" : codec.endsWith("mp4") ? "audio/mp4" : codec.contains("aac") ? "audio/aac" : "audio/mpeg";
+        String br = nz(jsonRaw(body, "bitrate"), "0");
+        return new String[]{u, mime, "get-file-info " + quality, codec, br};
     }
 
     private void stream(Req r, OutputStream out, String trackId) throws IOException {
@@ -1077,7 +1109,9 @@ public class LocalServer {
             try {
                 String[] link = resolve(trackId, true);
                 String host = link[0].replaceFirst("^https?://", "").replaceFirst("/.*$", "");
-                sb.append("Трек ").append(trackId).append(": ссылка получена (").append(link[2]).append(", ").append(link[1])
+                sb.append("Качество: выбрано ").append(nz(store.get("quality"), "hq")).append(", сейчас ").append(quality())
+                        .append(metered != null && metered.getAsBoolean() ? " (мобильный интернет)" : "").append('\n');
+                sb.append("Трек ").append(trackId).append(": ссылка получена (").append(link[2]).append(", ").append(link[3]).append(' ').append(link[4]).append(" кбит/с, ").append(link[1])
                         .append(", сервер ").append(host).append("), ").append(System.currentTimeMillis() - t).append(" мс\n");
                 Map<String, String> h = new HashMap<>();
                 h.put("Range", "bytes=0-1023");

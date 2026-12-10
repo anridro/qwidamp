@@ -53,6 +53,10 @@ public class App extends Application {
         server = new LocalServer(store, assets, getFilesDir());
         server.appVersion = version;
         server.deviceInfo = this::deviceInfo;
+        server.metered = () -> {
+            ConnectivityManager cm = getSystemService(ConnectivityManager.class);
+            return cm != null && cm.isActiveNetworkMetered();
+        };
         try {
             server.nas = new SmbNas();
         } catch (Throwable e) {

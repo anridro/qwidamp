@@ -87,6 +87,9 @@ button { font: inherit; color: inherit; }
   padding-bottom: env(safe-area-inset-bottom); }
 #modebar button { flex: 1; background: none; border: 0; padding: 11px; color: #9a9ab0; }
 #modebar button.on { color: #00ff3c; }
+#modebar #qbtn { flex: none; min-width: 64px; margin: 6px 8px 6px 0; padding: 4px 8px; border: 1px solid #3a3a52; border-radius: 4px;
+  font: bold 12px monospace; color: #ffcc00; background: #14141c; }
+#modebar #qbtn.flac { color: #00ff3c; border-color: #00ff3c; box-shadow: 0 0 6px #00ff3c55; }
 
 /* --- вход --- */
 #login { position: fixed; inset: 0; background: #0b0b10ee; display: flex; align-items: center; justify-content: center; z-index: 100; padding: 16px; }
