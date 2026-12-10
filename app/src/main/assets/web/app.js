@@ -763,14 +763,13 @@
     },
     async settings() {
       setHead("");
-      let acc = null;
-      try { acc = await api("account/status"); } catch (e) { }
-      const a = acc && acc.account;
+      // страницу рисуем сразу, данные аккаунта подставляем, когда ответит Яндекс
+      let a = null;
       list.innerHTML = `<div class="settings">
         <h3>АККАУНТ</h3>
-        <p>${a ? esc(a.displayName || a.login || "") + (a.login ? " (" + esc(a.login) + ")" : "") : "—"}</p>
-        <p>Плюс: ${acc && acc.plus && acc.plus.hasPlus ? "есть — полные треки" : "нет — Яндекс может отдавать только отрывки"}</p>
-        <button class="btn" id="s-logout">${a ? "Выйти" : "Войти"}</button>
+        <p id="s-acc">${S.uid ? "Загрузка…" : "Вход не выполнен"}</p>
+        <p id="s-plus"></p>
+        <button class="btn" id="s-logout">${S.uid ? "Выйти" : "Войти"}</button>
         <h3>КАЧЕСТВО ЗВУКА (ЯНДЕКС)</h3>
         <label><input type="radio" name="q" value="nq"> Обычное — MP3 до 192 кбит/с, экономит трафик</label>
         <label><input type="radio" name="q" value="hq"> Высокое — MP3 320 кбит/с</label>
@@ -807,7 +806,15 @@
         <p>Qwidamp — неофициальный клиент Яндекс Музыки. Интерфейс — Webamp (captbaritone/webamp, MIT).
         Протокол API — по MarshalX/yandex-music-api и acherkashin/yandex-music-open-api. Не связан с Яндексом.</p>
       </div>`;
-      $("#s-logout").onclick = async () => { if (a) { await post("/api/logout"); location.reload(); } else { S.guest = false; showLogin(); } };
+      if (S.uid) {
+        Promise.race([api("account/status"), new Promise((_, rej) => setTimeout(() => rej(new Error("Яндекс не ответил")), 10000))]).then(acc => {
+          if (S.tab !== "settings" || !$("#s-acc")) return;
+          a = acc && acc.account;
+          $("#s-acc").textContent = a ? (a.displayName || a.login || "") + (a.login ? " (" + a.login + ")" : "") : "—";
+          $("#s-plus").textContent = "Плюс: " + (acc && acc.plus && acc.plus.hasPlus ? "есть — полные треки" : "нет — Яндекс может отдавать только отрывки");
+        }).catch(e => { if ($("#s-acc")) $("#s-acc").textContent = "Не удалось узнать данные аккаунта: " + e.message; });
+      }
+      $("#s-logout").onclick = async () => { if (S.uid) { await post("/api/logout"); location.reload(); } else { S.guest = false; showLogin(); } };
       fetch("/api/diag/info").then(x => x.json()).then(d => {
         $("#s-ver").textContent = "Версия: " + d.version + (updInfo && updInfo.newer ? " · доступна " + updInfo.latest : "") +
           (+d.updateChecked ? " · проверено " + new Date(+d.updateChecked).toLocaleString("ru") : "");
@@ -874,7 +881,9 @@
     S.tab = name;
     document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === name));
     $("#searchbar").hidden = name !== "search";
-    try { await tabs[name](); } catch (e) { msg("Ошибка: " + esc(e.message)); }
+    const btn = document.querySelector(`#tabs button[data-tab="${name}"]`);
+    if (btn && btn.scrollIntoView) btn.scrollIntoView({ block: "nearest", inline: "nearest" });
+    try { await tabs[name](); } catch (e) { logError("вкладка " + name, e && (e.stack || e.message)); msg("Ошибка: " + esc(e.message)); }
   }
   document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => switchTab(b.dataset.tab));
 

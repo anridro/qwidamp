@@ -136,3 +136,7 @@ button { font: inherit; color: inherit; }
 .aitag.ai-maybe { background: #8a8a99; }
 .row.aiblk { opacity: .4; }
 .row.aiblk .t { text-decoration: line-through; }
+/* ⚙ всегда видна справа на полосе вкладок и крупнее — по ней легко попасть пальцем */
+#tabs button[data-tab=settings] { position: sticky; right: 0; z-index: 2; flex: none; min-width: 52px; padding-left: 14px; padding-right: 14px;
+  font-size: 19px; background: linear-gradient(#45455f, #2a2a38); box-shadow: -6px 0 8px #14141ccc; }
+#tabs button[data-tab=settings].on { background: #0f0f15; }
