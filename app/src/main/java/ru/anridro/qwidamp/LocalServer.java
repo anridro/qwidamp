@@ -65,7 +65,15 @@ public class LocalServer {
 
     public String apiBase = "https://api.music.yandex.net";
     public String oauthBase = "https://oauth.yandex.ru";
+    public String githubApi = "https://api.github.com";
     String cdnScheme = "https"; // меняется только в тестах
+    /** Версия приложения для отчётов и проверки обновлений («1.2.0 (5)»). */
+    public String appVersion = "dev";
+    /** Сведения об устройстве, разрешениях и сети (на Android — из App). */
+    public java.util.concurrent.Callable<String> deviceInfo;
+    /** Сетевая папка (на Android — SmbNas). */
+    public Nas nas;
+    private final Map<String, String> radioTitles = new ConcurrentHashMap<>();
 
     private final Store store;
     private final Assets assets;
@@ -224,9 +232,11 @@ public class LocalServer {
             return;
         }
         boolean authed = secret.equals(r.cookie("yk"));
-        if (p.startsWith("/api/") || p.startsWith("/stream/") || p.equals("/skin.wsz")) {
+        if (p.startsWith("/api/") || p.startsWith("/stream/") || p.equals("/skin.wsz") || p.equals("/nas/file") || p.equals("/radio")) {
             if (!authed) { send(out, 403, "text/plain", "forbidden".getBytes(), null); return; }
             if (p.startsWith("/stream/")) { stream(r, out, p.substring(8)); return; }
+            if (p.equals("/nas/file")) { nasFile(r, out); return; }
+            if (p.equals("/radio")) { radio(r, out); return; }
             if (p.equals("/skin.wsz")) { serveSkin(out); return; }
             api(r, out);
             return;
@@ -301,6 +311,7 @@ public class LocalServer {
                 } else if (body.contains("authorization_pending")) {
                     send(out, 200, json, "{\"pending\":true}".getBytes(), null);
                 } else {
+                    Diag.add(store, "вход", body.length() > 300 ? body.substring(0, 300) : body);
                     send(out, 200, json, ("{\"error\":" + quote(jsonStr(body, "error_description") != null ? jsonStr(body, "error_description") : body) + "}").getBytes(StandardCharsets.UTF_8), null);
                 }
                 return;
@@ -318,6 +329,52 @@ public class LocalServer {
                 send(out, 200, json, "{\"ok\":true}".getBytes(), null);
                 return;
             }
+            case "/api/diag/log": {
+                String body = new String(r.body, StandardCharsets.UTF_8);
+                Diag.add(store, "интерфейс: " + nz(formParam(body, "src")), formParam(body, "msg"));
+                send(out, 200, json, "{\"ok\":true}".getBytes(), null);
+                return;
+            }
+            case "/api/diag/info": {
+                String crash = Diag.lastCrash(store);
+                String b = "{\"version\":" + quote(appVersion) + ",\"log\":" + Diag.count(store)
+                        + ",\"crashUnseen\":" + "1".equals(store.get("crashUnseen"))
+                        + ",\"lastCrash\":" + quote(crash)
+                        + ",\"autoUpdate\":" + !"0".equals(store.get("autoUpdate"))
+                        + ",\"updateChecked\":" + nz(store.get("updateChecked"), "0")
+                        + ",\"updateOffered\":" + quote(nz(store.get("updateOffered")))
+                        + ",\"lines\":[";
+                StringBuilder sb = new StringBuilder(b);
+                int i = 0;
+                for (String l : Diag.lines(store)) { if (i++ > 0) sb.append(','); sb.append(quote(l)); }
+                send(out, 200, json, sb.append("]}").toString().getBytes(StandardCharsets.UTF_8), null);
+                return;
+            }
+            case "/api/diag/seen": {
+                store.put("crashUnseen", "");
+                send(out, 200, json, "{\"ok\":true}".getBytes(), null);
+                return;
+            }
+            case "/api/diag/clear": {
+                Diag.clear(store);
+                send(out, 200, json, "{\"ok\":true}".getBytes(), null);
+                return;
+            }
+            case "/api/diag/selftest": {
+                send(out, 200, "text/plain; charset=utf-8", selfTest(r.param("track")).getBytes(StandardCharsets.UTF_8), null);
+                return;
+            }
+            case "/api/pref": {
+                String body = new String(r.body, StandardCharsets.UTF_8);
+                String k = formParam(body, "k"), v = formParam(body, "v");
+                if ("autoUpdate".equals(k) || "updateOffered".equals(k)) store.put(k, v);
+                send(out, 200, json, "{\"ok\":true}".getBytes(), null);
+                return;
+            }
+            case "/api/update/check": {
+                send(out, 200, json, checkUpdate().getBytes(StandardCharsets.UTF_8), null);
+                return;
+            }
             case "/api/skin": {
                 File f = new File(dataDir, "skin.wsz");
                 if ("DELETE".equals(r.method)) {
@@ -330,10 +387,28 @@ public class LocalServer {
                 return;
             }
         }
+        if (p.startsWith("/api/nas/")) { nasApi(r, out); return; }
+        if (p.equals("/api/radio/check")) { send(out, 200, json, radioCheck(r.param("u")).getBytes(StandardCharsets.UTF_8), null); return; }
+        if (p.equals("/api/radio/now")) {
+            String t = radioTitles.get(nz(r.param("u")));
+            send(out, 200, json, ("{\"title\":" + (t == null ? "null" : quote(t)) + "}").getBytes(StandardCharsets.UTF_8), null);
+            return;
+        }
         if (p.startsWith("/api/ym/")) {
             String url = apiBase + "/" + p.substring(8) + (r.query.isEmpty() ? "" : "?" + r.query);
             String ct = r.headers.get("content-type");
-            Resp res = http(r.method, url, r.method.equals("GET") ? null : r.body, ct, authHeaders(null), null);
+            Resp res;
+            try {
+                res = http(r.method, url, r.method.equals("GET") ? null : r.body, ct, authHeaders(null), null);
+            } catch (IOException e) {
+                Diag.add(store, "API", r.method + " /" + p.substring(8) + ": нет связи — " + e);
+                send(out, 502, json, ("{\"error\":{\"message\":" + quote("Нет связи с Яндекс Музыкой: " + e.getMessage()) + "}}").getBytes(StandardCharsets.UTF_8), null);
+                return;
+            }
+            if (res.code >= 400 && !p.contains("/feedback")) {
+                String b = new String(res.body, StandardCharsets.UTF_8);
+                Diag.add(store, "API", r.method + " /" + p.substring(8) + ": HTTP " + res.code + " " + (b.length() > 300 ? b.substring(0, 300) : b));
+            }
             send(out, res.code, res.type != null ? res.type : json, res.body, null);
             return;
         }
@@ -355,7 +430,7 @@ public class LocalServer {
     String[] resolve(String trackId, boolean force) throws IOException {
         String[] c = linkCache.get(trackId);
         if (!force && c != null && System.currentTimeMillis() - Long.parseLong(c[1]) < 10 * 60 * 1000) {
-            return new String[]{c[0], c[2]};
+            return new String[]{c[0], c[2], c[3]};
         }
         String[] link = null;
         try {
@@ -363,7 +438,7 @@ public class LocalServer {
         } catch (IOException ignored) { }
         if (link == null) link = resolveFileInfo(trackId);
         if (link == null) throw new IOException("Трек недоступен");
-        linkCache.put(trackId, new String[]{link[0], String.valueOf(System.currentTimeMillis()), link[1]});
+        linkCache.put(trackId, new String[]{link[0], String.valueOf(System.currentTimeMillis()), link[1], link[2]});
         return link;
     }
 
@@ -392,7 +467,7 @@ public class LocalServer {
         String host = xmlTag(xml, "host"), path = xmlTag(xml, "path"), ts = xmlTag(xml, "ts"), s = xmlTag(xml, "s");
         if (host == null || path == null || ts == null || s == null) return null;
         String sign = md5(SIGN_SALT + path.substring(1) + s);
-        return new String[]{cdnScheme + "://" + host + "/get-mp3/" + sign + "/" + ts + path, "audio/mpeg"};
+        return new String[]{cdnScheme + "://" + host + "/get-mp3/" + sign + "/" + ts + path, "audio/mpeg", "download-info mp3 " + bestRate + " кбит/с"};
     }
 
     /** Новый способ: /get-file-info с подписью десктопного клиента (raw — без шифрования). */
@@ -411,7 +486,7 @@ public class LocalServer {
         String codec = jsonStr(body, "codec");
         String mime = codec != null && codec.contains("aac") ? "audio/aac" : "audio/mpeg";
         if (codec != null && codec.endsWith("mp4")) mime = "audio/mp4";
-        return new String[]{u, mime};
+        return new String[]{u, mime, "get-file-info " + (codec == null ? "?" : codec)};
     }
 
     private void stream(Req r, OutputStream out, String trackId) throws IOException {
@@ -421,7 +496,8 @@ public class LocalServer {
         try {
             link = resolve(trackId, false);
         } catch (IOException e) {
-            send(out, 404, "text/plain; charset=utf-8", e.getMessage().getBytes(StandardCharsets.UTF_8), null);
+            Diag.add(store, "поток", "трек " + trackId + ": " + e.getMessage());
+            send(out, 404, "text/plain; charset=utf-8", String.valueOf(e.getMessage()).getBytes(StandardCharsets.UTF_8), null);
             return;
         }
         for (int attempt = 0; attempt < 2; attempt++) {
@@ -459,7 +535,479 @@ public class LocalServer {
             out.flush();
             return;
         }
+        Diag.add(store, "поток", "трек " + trackId + ": сервер Яндекса не отдал файл");
         send(out, 502, "text/plain", "stream failed".getBytes(), null);
+    }
+
+    // ------------------------------------------------------------------ NAS (сетевая папка)
+
+    static final Pattern AUDIO = Pattern.compile("(?i).*\\.(mp3|flac|m4a|aac|ogg|oga|opus|wav|wma|mp4|webm)$");
+    static final Pattern IMAGE = Pattern.compile("(?i)^(cover|folder|front|album|albumart.*)\\.(jpe?g|png)$");
+
+    private Nas.Conn nasConn(String id) throws IOException {
+        if (id == null || !id.matches("[a-z0-9]+")) throw new IOException("Нет такого подключения");
+        String raw = store.get("nas." + id);
+        if (raw == null || raw.isEmpty()) throw new IOException("Нет такого подключения");
+        Nas.Conn c = Nas.Conn.parse(formParam(raw, "addr"));
+        c.user = nz(formParam(raw, "user"));
+        c.pass = nz(formParam(raw, "pass"));
+        c.domain = nz(formParam(raw, "domain"));
+        return c;
+    }
+
+    private java.util.List<String> nasIds() {
+        java.util.List<String> ids = new java.util.ArrayList<>();
+        for (String x : nz(store.get("nas.ids")).split(",")) if (!x.isEmpty()) ids.add(x);
+        return ids;
+    }
+
+    private static String errText(Throwable e) {
+        String m = e.getMessage();
+        Throwable c = e.getCause();
+        if (c != null && c.getMessage() != null && (m == null || !m.contains(c.getMessage()))) m = (m == null ? "" : m + ": ") + c.getMessage();
+        return m == null ? e.getClass().getSimpleName() : m;
+    }
+
+    private void nasApi(Req r, OutputStream out) throws IOException {
+        String json = "application/json; charset=utf-8";
+        String body = new String(r.body, StandardCharsets.UTF_8);
+        try {
+            if (nas == null) throw new IOException("Сетевые папки недоступны в этой сборке");
+            switch (r.path) {
+                case "/api/nas/list": {
+                    StringBuilder b = new StringBuilder("[");
+                    int i = 0;
+                    for (String id : nasIds()) {
+                        String raw = nz(store.get("nas." + id));
+                        if (i++ > 0) b.append(',');
+                        b.append("{\"id\":").append(quote(id)).append(",\"name\":").append(quote(nz(formParam(raw, "name"))))
+                                .append(",\"addr\":").append(quote(nz(formParam(raw, "addr"))))
+                                .append(",\"user\":").append(quote(nz(formParam(raw, "user")))).append('}');
+                    }
+                    send(out, 200, json, b.append(']').toString().getBytes(StandardCharsets.UTF_8), null);
+                    return;
+                }
+                case "/api/nas/save": {
+                    String id = formParam(body, "id");
+                    String old = id != null && id.matches("[a-z0-9]+") ? nz(store.get("nas." + id)) : "";
+                    String pass = formParam(body, "pass");
+                    if ((pass == null || pass.isEmpty()) && !old.isEmpty()) pass = formParam(old, "pass"); // пароль не меняли
+                    String addr = nz(formParam(body, "addr")).trim();
+                    Nas.Conn c = Nas.Conn.parse(addr);
+                    c.user = nz(formParam(body, "user")).trim();
+                    c.pass = nz(pass);
+                    c.domain = nz(formParam(body, "domain")).trim();
+                    nas.list(c, ""); // проверка: открывается ли папка
+                    if (old.isEmpty()) {
+                        id = Long.toString(System.currentTimeMillis(), 36);
+                        java.util.List<String> ids = nasIds();
+                        ids.add(id);
+                        store.put("nas.ids", String.join(",", ids));
+                    }
+                    String name = nz(formParam(body, "name")).trim();
+                    if (name.isEmpty()) name = c.host + " · " + c.share + (c.base.isEmpty() ? "" : "/" + c.base);
+                    store.put("nas." + id, "name=" + enc(name) + "&addr=" + enc(addr) + "&user=" + enc(c.user)
+                            + "&pass=" + enc(c.pass) + "&domain=" + enc(c.domain));
+                    send(out, 200, json, ("{\"ok\":true,\"id\":" + quote(id) + "}").getBytes(StandardCharsets.UTF_8), null);
+                    return;
+                }
+                case "/api/nas/delete": {
+                    String id = nz(formParam(body, "id"));
+                    java.util.List<String> ids = nasIds();
+                    ids.remove(id);
+                    store.put("nas.ids", String.join(",", ids));
+                    store.put("nas." + id, "");
+                    send(out, 200, json, "{\"ok\":true}".getBytes(), null);
+                    return;
+                }
+                case "/api/nas/browse": {
+                    Nas.Conn c = nasConn(r.param("id"));
+                    String path = nz(r.param("p"));
+                    java.util.List<Nas.Entry> list = nas.list(c, path);
+                    java.util.List<Nas.Entry> dirs = new java.util.ArrayList<>(), files = new java.util.ArrayList<>();
+                    String cover = null;
+                    for (Nas.Entry e : list) {
+                        if (e.dir) dirs.add(e);
+                        else if (AUDIO.matcher(e.name).matches()) files.add(e);
+                        else if (cover == null && IMAGE.matcher(e.name).matches()) cover = e.name;
+                    }
+                    java.util.Comparator<Nas.Entry> byName = (a, b) -> naturalCompare(a.name, b.name);
+                    dirs.sort(byName);
+                    files.sort(byName);
+                    StringBuilder b = new StringBuilder("{\"dirs\":[");
+                    for (int i = 0; i < dirs.size(); i++) b.append(i > 0 ? "," : "").append(quote(dirs.get(i).name));
+                    b.append("],\"files\":[");
+                    for (int i = 0; i < files.size(); i++)
+                        b.append(i > 0 ? "," : "").append("{\"name\":").append(quote(files.get(i).name)).append(",\"size\":").append(files.get(i).size).append('}');
+                    b.append("],\"cover\":").append(cover == null ? "null" : quote(cover)).append('}');
+                    send(out, 200, json, b.toString().getBytes(StandardCharsets.UTF_8), null);
+                    return;
+                }
+                case "/api/nas/scan": {
+                    // все аудиофайлы в папке и подпапках (до 2000 файлов, глубина 8)
+                    Nas.Conn c = nasConn(r.param("id"));
+                    java.util.List<String> found = new java.util.ArrayList<>();
+                    scan(c, nz(r.param("p")), 0, found);
+                    StringBuilder b = new StringBuilder("{\"files\":[");
+                    for (int i = 0; i < found.size(); i++) b.append(i > 0 ? "," : "").append(quote(found.get(i)));
+                    send(out, 200, json, b.append("],\"limited\":").append(found.size() >= 2000).append('}').toString().getBytes(StandardCharsets.UTF_8), null);
+                    return;
+                }
+            }
+            send(out, 404, json, "{\"error\":\"unknown\"}".getBytes(), null);
+        } catch (Exception e) {
+            String m = errText(e);
+            Diag.add(store, "NAS", r.path.substring(9) + ": " + m);
+            send(out, 200, json, ("{\"error\":" + quote(m) + "}").getBytes(StandardCharsets.UTF_8), null);
+        }
+    }
+
+    private void scan(Nas.Conn c, String path, int depth, java.util.List<String> found) throws IOException {
+        if (depth > 8 || found.size() >= 2000) return;
+        java.util.List<Nas.Entry> list = nas.list(c, path);
+        list.sort((a, b) -> naturalCompare(a.name, b.name));
+        for (Nas.Entry e : list) if (!e.dir && AUDIO.matcher(e.name).matches() && found.size() < 2000) found.add(path.isEmpty() ? e.name : path + "/" + e.name);
+        for (Nas.Entry e : list) if (e.dir) scan(c, path.isEmpty() ? e.name : path + "/" + e.name, depth + 1, found);
+    }
+
+    /** Сортировка как в проводнике: «2 трек» раньше «10 трек». */
+    static int naturalCompare(String a, String b) {
+        Matcher ma = Pattern.compile("\\d+|\\D+").matcher(a.toLowerCase(Locale.ROOT)), mb = Pattern.compile("\\d+|\\D+").matcher(b.toLowerCase(Locale.ROOT));
+        while (ma.find() && mb.find()) {
+            String x = ma.group(), y = mb.group();
+            int c;
+            if (Character.isDigit(x.charAt(0)) && Character.isDigit(y.charAt(0))) {
+                c = Long.compare(Long.parseLong(x.length() > 18 ? x.substring(0, 18) : x), Long.parseLong(y.length() > 18 ? y.substring(0, 18) : y));
+            } else c = x.compareTo(y);
+            if (c != 0) return c;
+        }
+        return a.length() - b.length();
+    }
+
+    static String audioMime(String name) {
+        String n = name.toLowerCase(Locale.ROOT);
+        if (n.endsWith(".mp3")) return "audio/mpeg";
+        if (n.endsWith(".flac")) return "audio/flac";
+        if (n.endsWith(".m4a") || n.endsWith(".mp4") || n.endsWith(".aac")) return "audio/mp4";
+        if (n.endsWith(".ogg") || n.endsWith(".oga")) return "audio/ogg";
+        if (n.endsWith(".opus")) return "audio/ogg";
+        if (n.endsWith(".wav")) return "audio/wav";
+        if (n.endsWith(".webm")) return "audio/webm";
+        if (n.endsWith(".jpg") || n.endsWith(".jpeg")) return "image/jpeg";
+        if (n.endsWith(".png")) return "image/png";
+        return "application/octet-stream";
+    }
+
+    /** Файл из сетевой папки с поддержкой перемотки (Range). */
+    private void nasFile(Req r, OutputStream out) throws IOException {
+        String path = nz(r.param("p"));
+        Nas.Conn c;
+        long len;
+        try {
+            if (nas == null) throw new IOException("NAS недоступен");
+            c = nasConn(r.param("id"));
+            len = nas.length(c, path);
+        } catch (Exception e) {
+            Diag.add(store, "NAS", "файл " + path + ": " + errText(e));
+            send(out, 404, "text/plain; charset=utf-8", errText(e).getBytes(StandardCharsets.UTF_8), null);
+            return;
+        }
+        long start = 0, end = len - 1;
+        String range = r.headers.get("range");
+        boolean partial = false;
+        if (range != null) {
+            Matcher m = Pattern.compile("bytes=(\\d*)-(\\d*)").matcher(range);
+            if (m.find()) {
+                if (!m.group(1).isEmpty()) start = Long.parseLong(m.group(1));
+                if (!m.group(2).isEmpty()) end = Math.min(len - 1, Long.parseLong(m.group(2)));
+                if (m.group(1).isEmpty() && !m.group(2).isEmpty()) { start = Math.max(0, len - Long.parseLong(m.group(2))); end = len - 1; }
+                partial = true;
+            }
+        }
+        if (start >= len && len > 0) {
+            out.write(("HTTP/1.1 416 Range Not Satisfiable\r\nContent-Range: bytes */" + len + "\r\nContent-Length: 0\r\nConnection: close\r\n\r\n").getBytes(StandardCharsets.ISO_8859_1));
+            return;
+        }
+        long count = Math.max(0, end - start + 1);
+        StringBuilder h = new StringBuilder();
+        h.append(partial ? "HTTP/1.1 206 Partial Content\r\n" : "HTTP/1.1 200 OK\r\n");
+        h.append("Content-Type: ").append(audioMime(path)).append("\r\n");
+        h.append("Accept-Ranges: bytes\r\nContent-Length: ").append(count).append("\r\n");
+        if (partial) h.append("Content-Range: bytes ").append(start).append('-').append(end).append('/').append(len).append("\r\n");
+        h.append("Cache-Control: no-store\r\nConnection: close\r\n\r\n");
+        out.write(h.toString().getBytes(StandardCharsets.ISO_8859_1));
+        if ("HEAD".equals(r.method) || count == 0) { out.flush(); return; }
+        try (InputStream in = nas.open(c, path, start)) {
+            byte[] buf = new byte[65536];
+            long left = count;
+            while (left > 0) {
+                int n = in.read(buf, 0, (int) Math.min(buf.length, left));
+                if (n <= 0) break;
+                out.write(buf, 0, n);
+                left -= n;
+            }
+        }
+        out.flush();
+    }
+
+    // ------------------------------------------------------------------ радио
+
+    /** Ссылка на плейлист (.m3u/.pls) → первая ссылка на поток в нём. */
+    private String resolvePlaylist(String url, String type, byte[] body) {
+        String t = new String(body, StandardCharsets.UTF_8);
+        for (String line : t.split("[\\r\\n]+")) {
+            line = line.trim();
+            if (line.matches("(?i)^File\\d+=.*")) line = line.substring(line.indexOf('=') + 1).trim();
+            if (line.matches("(?i)^https?://\\S+$")) return line;
+        }
+        return null;
+    }
+
+    private static boolean isPlaylist(String url, String type) {
+        String u = url.toLowerCase(Locale.ROOT), t = type == null ? "" : type.toLowerCase(Locale.ROOT);
+        return u.matches(".*\\.(m3u8?|pls)(\\?.*)?$") && !t.startsWith("audio/") || t.contains("mpegurl") || t.contains("scpls");
+    }
+
+    /** Проверка станции: в эфире ли, название, формат; для плейлистов — адрес потока. */
+    String radioCheck(String url) {
+        if (url == null || !url.matches("(?i)^https?://\\S+")) return "{\"ok\":false,\"error\":\"Нужна ссылка http(s)://\"}";
+        long t = System.currentTimeMillis();
+        HttpURLConnection c = null;
+        try {
+            Map<String, String> h = new HashMap<>();
+            h.put("Icy-MetaData", "1");
+            c = open("GET", url, h);
+            c.setConnectTimeout(8000);
+            c.setReadTimeout(8000);
+            int code = c.getResponseCode();
+            String type = c.getContentType();
+            if (code >= 400) return "{\"ok\":false,\"code\":" + code + ",\"error\":" + quote(code == 404 ? "не вещает (канал не найден на сервере)" : "HTTP " + code) + "}";
+            String stream = url;
+            if (isPlaylist(url, type)) {
+                byte[] b = readAll(c.getInputStream());
+                stream = resolvePlaylist(url, type, b);
+                if (stream == null) return "{\"ok\":false,\"error\":\"В плейлисте нет ссылки на поток\"}";
+                c.disconnect();
+                return radioCheck(stream).replaceFirst("^\\{", "{\"stream\":" + quote(stream) + ",");
+            }
+            String name = c.getHeaderField("icy-name");
+            String br = c.getHeaderField("icy-br");
+            return "{\"ok\":true,\"code\":" + code + ",\"type\":" + quote(nz(type)) + ",\"name\":" + (name == null ? "null" : quote(name))
+                    + ",\"bitrate\":" + (br == null ? "null" : quote(br)) + ",\"ms\":" + (System.currentTimeMillis() - t) + "}";
+        } catch (Exception e) {
+            return "{\"ok\":false,\"error\":" + quote("нет связи: " + errText(e)) + "}";
+        } finally {
+            if (c != null) c.disconnect();
+        }
+    }
+
+    /**
+     * Поток радиостанции через локальный сервер: тот же адрес, что и у интерфейса (нужно визуализатору Webamp),
+     * обычный http разрешён, а из ICY-метаданных вынимается «сейчас играет».
+     */
+    private void radio(Req r, OutputStream out) throws IOException {
+        String url = r.param("u");
+        if (url == null || !url.matches("(?i)^https?://\\S+")) { send(out, 400, "text/plain", "bad url".getBytes(), null); return; }
+        Map<String, String> h = new HashMap<>();
+        h.put("Icy-MetaData", "1");
+        HttpURLConnection c;
+        int code;
+        try {
+            c = open("GET", url, h);
+            c.setReadTimeout(30000);
+            code = c.getResponseCode();
+            if (code < 400 && isPlaylist(url, c.getContentType())) {
+                String s = resolvePlaylist(url, c.getContentType(), readAll(c.getInputStream()));
+                c.disconnect();
+                if (s == null) throw new IOException("в плейлисте нет потока");
+                c = open("GET", s, h);
+                c.setReadTimeout(30000);
+                code = c.getResponseCode();
+            }
+        } catch (Exception e) {
+            Diag.add(store, "радио", url + ": " + errText(e));
+            send(out, 502, "text/plain; charset=utf-8", errText(e).getBytes(StandardCharsets.UTF_8), null);
+            return;
+        }
+        if (code >= 400) {
+            Diag.add(store, "радио", url + ": HTTP " + code + (code == 404 ? " (не вещает)" : ""));
+            send(out, 404, "text/plain; charset=utf-8", ("HTTP " + code).getBytes(StandardCharsets.UTF_8), null);
+            c.disconnect();
+            return;
+        }
+        String type = c.getContentType();
+        if (type == null || !type.startsWith("audio/") && !type.contains("ogg") && !type.contains("aac")) type = "audio/mpeg";
+        int metaint = 0;
+        try { metaint = Integer.parseInt(nz(c.getHeaderField("icy-metaint"), "0")); } catch (NumberFormatException ignored) { }
+        out.write(("HTTP/1.1 200 OK\r\nContent-Type: " + type + "\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n").getBytes(StandardCharsets.ISO_8859_1));
+        try (InputStream in = new BufferedInputStream(c.getInputStream(), 65536)) {
+            byte[] buf = new byte[16384];
+            if (metaint <= 0) {
+                int n;
+                while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+            } else {
+                // звук metaint байт → 1 байт длины (×16) → метаданные «StreamTitle='…';»
+                while (true) {
+                    int left = metaint;
+                    while (left > 0) {
+                        int n = in.read(buf, 0, Math.min(buf.length, left));
+                        if (n <= 0) return;
+                        out.write(buf, 0, n);
+                        left -= n;
+                    }
+                    int lenByte = in.read();
+                    if (lenByte < 0) return;
+                    int mlen = lenByte * 16;
+                    if (mlen > 0) {
+                        byte[] meta = new byte[mlen];
+                        int off = 0;
+                        while (off < mlen) {
+                            int n = in.read(meta, off, mlen - off);
+                            if (n <= 0) return;
+                            off += n;
+                        }
+                        String ms = new String(meta, StandardCharsets.UTF_8);
+                        Matcher m = Pattern.compile("StreamTitle='(.*?)';").matcher(ms);
+                        if (m.find()) radioTitles.put(r.param("u"), m.group(1).trim());
+                    }
+                }
+            }
+        } finally {
+            c.disconnect();
+        }
+    }
+
+    // ------------------------------------------------------------------ самодиагностика
+
+    static String nz(String s) { return s == null ? "" : s; }
+    static String nz(String s, String d) { return s == null || s.isEmpty() ? d : s; }
+
+    /** Время запроса к адресу или текст ошибки. */
+    private String probe(String method, String url, Map<String, String> h) {
+        long t = System.currentTimeMillis();
+        try {
+            Resp res = http(method, url, null, null, h, null);
+            return (res.code < 400 ? "ok" : "HTTP " + res.code) + ", " + (System.currentTimeMillis() - t) + " мс";
+        } catch (Throwable e) {
+            return "ОШИБКА: " + e + " (" + (System.currentTimeMillis() - t) + " мс)";
+        }
+    }
+
+    /** Полная самодиагностика (сетевые запросы — вызывается не из главного потока). */
+    String selfTest(String trackId) {
+        StringBuilder sb = new StringBuilder();
+        sb.append("Qwidamp ").append(appVersion).append('\n');
+        try {
+            if (deviceInfo != null) sb.append(deviceInfo.call());
+        } catch (Exception e) {
+            sb.append("Устройство: ошибка — ").append(e).append('\n');
+        }
+        sb.append("Время: ").append(Diag.now(System.currentTimeMillis())).append("\n");
+
+        sb.append("\n— Яндекс Музыка\n");
+        String token = store.get("token");
+        boolean logged = token != null && !token.isEmpty();
+        sb.append("Вход: ").append(logged ? "выполнен" : "НЕ ВЫПОЛНЕН").append('\n');
+        long t = System.currentTimeMillis();
+        try {
+            Resp res = http("GET", apiBase + "/account/status", null, null, authHeaders(null), null);
+            String b = new String(res.body, StandardCharsets.UTF_8);
+            sb.append("API (account/status): ").append(res.code == 200 ? "ok" : "HTTP " + res.code)
+                    .append(", ").append(System.currentTimeMillis() - t).append(" мс");
+            if (res.code == 401) sb.append(" — токен не принят, нужно войти заново");
+            sb.append('\n');
+            if (res.code == 200) {
+                sb.append("Яндекс Плюс: ").append(b.matches("(?s).*\"hasPlus\"\\s*:\\s*true.*") ? "есть" : "НЕТ — Яндекс отдаёт только отрывки").append('\n');
+                if (!b.contains("\"uid\"")) sb.append("Аккаунт: не определён (uid нет в ответе)\n");
+            }
+        } catch (Throwable e) {
+            sb.append("API (account/status): ОШИБКА: ").append(e).append(" (").append(System.currentTimeMillis() - t).append(" мс)\n");
+        }
+        sb.append("Сервер входа (oauth.yandex.ru): ").append(probe("GET", oauthBase + "/", null)).append('\n');
+        sb.append("Обложки (avatars.yandex.net): ").append(probe("GET", "https://avatars.yandex.net/get-music-content/", null)).append('\n');
+        if (trackId != null && trackId.matches("[0-9a-zA-Z:_\\-]+")) {
+            t = System.currentTimeMillis();
+            try {
+                String[] link = resolve(trackId, true);
+                String host = link[0].replaceFirst("^https?://", "").replaceFirst("/.*$", "");
+                sb.append("Трек ").append(trackId).append(": ссылка получена (").append(link[2]).append(", ").append(link[1])
+                        .append(", сервер ").append(host).append("), ").append(System.currentTimeMillis() - t).append(" мс\n");
+                Map<String, String> h = new HashMap<>();
+                h.put("Range", "bytes=0-1023");
+                t = System.currentTimeMillis();
+                HttpURLConnection c = open("GET", link[0], h);
+                int code = c.getResponseCode();
+                c.disconnect();
+                sb.append("Аудиопоток: HTTP ").append(code).append(code == 206 || code == 200 ? " ok" : " ОШИБКА")
+                        .append(", ").append(System.currentTimeMillis() - t).append(" мс\n");
+            } catch (Throwable e) {
+                sb.append("Трек ").append(trackId).append(": ОШИБКА: ").append(e.getMessage()).append('\n');
+            }
+        } else {
+            sb.append("Трек: не проверялся (ничего не играет)\n");
+        }
+
+        sb.append("\n— Сетевые папки (NAS)\n");
+        java.util.List<String> ids = nasIds();
+        if (ids.isEmpty()) sb.append("Подключений нет\n");
+        for (String id : ids) {
+            t = System.currentTimeMillis();
+            try {
+                Nas.Conn c = nasConn(id);
+                int n = nas == null ? 0 : nas.list(c, "").size();
+                sb.append("smb://").append(c.host).append('/').append(c.share).append(c.base.isEmpty() ? "" : "/" + c.base)
+                        .append(c.user.isEmpty() ? " (гость)" : " (с паролем)").append(": ok, ").append(n).append(" элементов, ")
+                        .append(System.currentTimeMillis() - t).append(" мс\n");
+            } catch (Throwable e) {
+                sb.append("Подключение ").append(id).append(": ОШИБКА: ").append(errText(e)).append(" (").append(System.currentTimeMillis() - t).append(" мс)\n");
+            }
+        }
+
+        sb.append("\n— Радио\n");
+        String rc = radioCheck("http://radio.promodj.com/top100-192");
+        sb.append("PromoDJ (TOP 100): ").append("true".equals(jsonRaw(rc, "ok")) ? "в эфире, " + nz(jsonRaw(rc, "ms")) + " мс" : nz(jsonStr(rc, "error"), "не вещает")).append('\n');
+
+        sb.append("\n— Обновления\n");
+        sb.append("GitHub: ").append(probe("GET", githubApi + "/repos/anridro/qwidamp", null)).append('\n');
+        sb.append("Автопроверка: ").append("0".equals(store.get("autoUpdate")) ? "выключена" : "раз в сутки").append('\n');
+        String checked = store.get("updateChecked");
+        sb.append("Последняя проверка: ").append(checked == null || checked.isEmpty() ? "не было" : Diag.now(Long.parseLong(checked))).append('\n');
+
+        String crash = Diag.lastCrash(store);
+        if (!crash.isEmpty()) sb.append("\n— Последний сбой приложения\n").append(crash).append('\n');
+        java.util.List<String> log = Diag.lines(store);
+        sb.append("\n— Журнал ошибок (").append(log.size()).append(", новые сверху)\n");
+        for (int i = 0; i < Math.min(log.size(), 25); i++) sb.append(log.get(i)).append('\n');
+        return sb.toString();
+    }
+
+    // ------------------------------------------------------------------ обновления
+
+    /** Последний выпуск на GitHub: {current, latest, newer, apkUrl, pageUrl, notes}. */
+    String checkUpdate() {
+        try {
+            Map<String, String> h = new HashMap<>();
+            h.put("Accept", "application/vnd.github+json");
+            Resp res = http("GET", githubApi + "/repos/anridro/qwidamp/releases/latest", null, null, h, null);
+            if (res.code != 200) throw new IOException("GitHub ответил HTTP " + res.code);
+            String b = new String(res.body, StandardCharsets.UTF_8);
+            String tag = nz(jsonStr(b, "tag_name"));
+            String latest = tag.replaceFirst("^v", "");
+            String page = nz(jsonStr(b, "html_url"), Diag.REPO + "/releases");
+            String notes = nz(jsonStr(b, "body"));
+            String apk = null;
+            Matcher m = Pattern.compile("\"browser_download_url\"\\s*:\\s*\"([^\"]+\\.apk)\"").matcher(b);
+            if (m.find()) apk = m.group(1);
+            String cur = appVersion.replaceFirst(" .*$", "");
+            boolean newer = !latest.isEmpty() && Diag.cmp(latest, cur) > 0;
+            store.put("updateChecked", String.valueOf(System.currentTimeMillis()));
+            return "{\"current\":" + quote(cur) + ",\"latest\":" + quote(latest) + ",\"newer\":" + newer
+                    + ",\"apkUrl\":" + (apk == null ? "null" : quote(apk)) + ",\"pageUrl\":" + quote(page)
+                    + ",\"notes\":" + quote(notes) + "}";
+        } catch (Throwable e) {
+            Diag.add(store, "обновления", String.valueOf(e));
+            return "{\"error\":" + quote("Не удалось проверить обновления: " + e.getMessage()) + "}";
+        }
     }
 
     // ------------------------------------------------------------------ helpers

@@ -3,8 +3,19 @@ package ru.anridro.qwidamp;
 import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.app.DownloadManager;
 import android.content.ActivityNotFoundException;
+import android.content.BroadcastReceiver;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
+import android.database.Cursor;
+import android.os.Environment;
+import android.os.Handler;
+import android.os.Looper;
+import android.provider.Settings;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.net.Uri;
@@ -29,16 +40,30 @@ import java.lang.ref.WeakReference;
 
 public class MainActivity extends Activity {
     private static WeakReference<MainActivity> current = new WeakReference<>(null);
+    static Context appContext;
+    private String pendingCmd;
+
+    static boolean alive() {
+        MainActivity a = current.get();
+        return a != null && a.web != null;
+    }
     private static final int FILE_REQUEST = 7;
 
     private WebView web;
     private ValueCallback<Uri[]> fileCallback;
+    private final Handler ui = new Handler(Looper.getMainLooper());
+    private long downloadId = -1;
+    private String pendingUpdateUrl, pendingUpdateVersion;
+    private BroadcastReceiver downloadReceiver;
 
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         current = new WeakReference<>(this);
+        appContext = getApplicationContext();
+        pendingCmd = getIntent() != null ? getIntent().getStringExtra("cmd") : null;
+        QwidampWidget.updateAll(this);
         Window w = getWindow();
         w.setStatusBarColor(Color.parseColor("#14141c"));
         w.setNavigationBarColor(Color.parseColor("#23232f"));
@@ -55,6 +80,16 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new Bridge(this), "QwidampNative");
 
         web.setWebViewClient(new WebViewClient() {
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                if (pendingCmd != null) {
+                    final String c = pendingCmd;
+                    pendingCmd = null;
+                    // дождёмся, пока интерфейс войдёт в аккаунт и загрузится
+                    ui.postDelayed(() -> js("qwidamp.cmd('" + c.replaceAll("[^a-z0-9:.]", "") + "')"), 2500);
+                }
+            }
+
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
                 Uri u = req.getUrl();
@@ -89,6 +124,13 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        String c = intent.getStringExtra("cmd");
+        if (c != null) js("qwidamp.cmd('" + c.replaceAll("[^a-z0-9:.]", "") + "')");
+    }
+
+    @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode == FILE_REQUEST && fileCallback != null) {
@@ -105,8 +147,125 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        // вернулись из настроек «Установка неизвестных приложений» — продолжаем обновление
+        if (pendingUpdateUrl != null && getPackageManager().canRequestPackageInstalls()) {
+            String u = pendingUpdateUrl, v = pendingUpdateVersion;
+            pendingUpdateUrl = null;
+            startDownload(u, v);
+        } else if (pendingUpdateUrl != null) {
+            pendingUpdateUrl = null;
+            js("qwidamp.updateStatus('Установка из этого источника не разрешена — обновление отменено', true)");
+        }
+    }
+
+    void js(String code) {
+        ui.post(() -> { if (web != null) web.evaluateJavascript("window.qwidamp && " + code, null); });
+    }
+
+    static String jsStr(String s) {
+        return "'" + s.replace("\\", "\\\\").replace("'", "\\'").replace("\n", " ") + "'";
+    }
+
+    // ------------------------------------------------------------ обновление
+    void installUpdate(String url, String version) {
+        if (!getPackageManager().canRequestPackageInstalls()) {
+            pendingUpdateUrl = url;
+            pendingUpdateVersion = version;
+            js("qwidamp.updateStatus('Разрешите установку обновлений для Qwidamp и вернитесь назад', false)");
+            try {
+                startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName())));
+            } catch (ActivityNotFoundException e) {
+                pendingUpdateUrl = null;
+                openExternal(url);
+            }
+            return;
+        }
+        startDownload(url, version);
+    }
+
+    void startDownload(String url, String version) {
+        try {
+            DownloadManager dm = getSystemService(DownloadManager.class);
+            String name = "Qwidamp-" + version + ".apk";
+            java.io.File dir = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
+            if (dir != null) {
+                java.io.File[] old = dir.listFiles();
+                if (old != null) for (java.io.File f : old) if (f.getName().endsWith(".apk")) //noinspection ResultOfMethodCallIgnored
+                    f.delete();
+            }
+            DownloadManager.Request req = new DownloadManager.Request(Uri.parse(url))
+                    .setTitle("Qwidamp " + version)
+                    .setDescription("Обновление")
+                    .setMimeType("application/vnd.android.package-archive")
+                    .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE)
+                    .setDestinationInExternalFilesDir(this, Environment.DIRECTORY_DOWNLOADS, name);
+            if (downloadReceiver == null) {
+                downloadReceiver = new BroadcastReceiver() {
+                    @Override public void onReceive(Context c, Intent i) {
+                        long id = i.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1);
+                        if (id == downloadId) onDownloaded(id);
+                    }
+                };
+                IntentFilter f = new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE);
+                if (Build.VERSION.SDK_INT >= 33) registerReceiver(downloadReceiver, f, Context.RECEIVER_EXPORTED);
+                else registerReceiver(downloadReceiver, f);
+            }
+            downloadId = dm.enqueue(req);
+            js("qwidamp.updateStatus('Скачиваю версию " + version + "…', false)");
+            pollProgress(dm, downloadId);
+        } catch (Exception e) {
+            Diag.add(App.store(), "обновления", "скачивание: " + e);
+            js("qwidamp.updateStatus(" + jsStr("Не удалось скачать: " + e.getMessage()) + ", true)");
+            openExternal(url);
+        }
+    }
+
+    void pollProgress(DownloadManager dm, long id) {
+        ui.postDelayed(() -> {
+            if (id != downloadId) return;
+            try (Cursor c = dm.query(new DownloadManager.Query().setFilterById(id))) {
+                if (c == null || !c.moveToFirst()) return;
+                int st = c.getInt(c.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS));
+                long done = c.getLong(c.getColumnIndexOrThrow(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR));
+                long total = c.getLong(c.getColumnIndexOrThrow(DownloadManager.COLUMN_TOTAL_SIZE_BYTES));
+                if (st == DownloadManager.STATUS_RUNNING || st == DownloadManager.STATUS_PENDING || st == DownloadManager.STATUS_PAUSED) {
+                    if (total > 0) js("qwidamp.updateStatus('Скачано " + (done * 100 / total) + "%', false)");
+                    pollProgress(dm, id);
+                }
+            } catch (Exception ignored) { }
+        }, 700);
+    }
+
+    void onDownloaded(long id) {
+        DownloadManager dm = getSystemService(DownloadManager.class);
+        try (Cursor c = dm.query(new DownloadManager.Query().setFilterById(id))) {
+            if (c != null && c.moveToFirst() && c.getInt(c.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS)) == DownloadManager.STATUS_SUCCESSFUL) {
+                Uri uri = dm.getUriForDownloadedFile(id);
+                Intent i = new Intent(Intent.ACTION_VIEW)
+                        .setDataAndType(uri, "application/vnd.android.package-archive")
+                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+                js("qwidamp.updateStatus('Скачано — подтвердите установку', false)");
+                startActivity(i);
+                return;
+            }
+            int reason = c != null && c.moveToFirst() ? c.getInt(c.getColumnIndexOrThrow(DownloadManager.COLUMN_REASON)) : -1;
+            Diag.add(App.store(), "обновления", "скачивание не удалось, код " + reason);
+            js("qwidamp.updateStatus('Скачивание не удалось (код " + reason + ")', true)");
+        } catch (Exception e) {
+            Diag.add(App.store(), "обновления", "установка: " + e);
+            js("qwidamp.updateStatus(" + jsStr("Не удалось открыть установщик: " + e.getMessage()) + ", true)");
+        }
+    }
+
+    @Override
     protected void onDestroy() {
         if (current.get() == this) current = new WeakReference<>(null);
+        QwidampWidget.updateAll(this);
+        if (downloadReceiver != null) {
+            try { unregisterReceiver(downloadReceiver); } catch (Exception ignored) { }
+        }
         PlaybackService.stop(this);
         if (web != null) {
             web.destroy();
@@ -124,7 +283,16 @@ public class MainActivity extends Activity {
     /** Команда плееру из уведомления, наушников или экрана блокировки. */
     static void command(String cmd) {
         MainActivity a = current.get();
-        if (a == null || a.web == null) return;
+        if (a == null || a.web == null) {
+            // приложение закрыто (кнопка виджета или руля) — открываем и выполняем команду после загрузки
+            Context c = App.server() != null ? appContext : null;
+            if (c != null) {
+                try {
+                    c.startActivity(new Intent(c, MainActivity.class).putExtra("cmd", cmd).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                } catch (Exception ignored) { }
+            }
+            return;
+        }
         a.runOnUiThread(() -> {
             if (a.web != null) a.web.evaluateJavascript("window.qwidamp && qwidamp.cmd('" + cmd + "')", null);
         });
@@ -146,6 +314,11 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void onState(String state) {
             PlaybackService.updateState(a, state);
+        }
+
+        @JavascriptInterface
+        public void onPosition(double pos, double len) {
+            PlaybackService.updatePosition(a, pos, len);
         }
 
         /** Визуализация на весь экран: прячем строку состояния и кнопки навигации. */
@@ -177,6 +350,32 @@ public class MainActivity extends Activity {
             a.runOnUiThread(() -> {
                 if (on) a.getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
                 else a.getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            });
+        }
+
+        @JavascriptInterface
+        public void copy(String text) {
+            a.runOnUiThread(() -> {
+                ClipboardManager cm = a.getSystemService(ClipboardManager.class);
+                if (cm != null) cm.setPrimaryClip(ClipData.newPlainText("Qwidamp", text));
+            });
+        }
+
+        @JavascriptInterface
+        public void installUpdate(String url, String version) {
+            a.runOnUiThread(() -> a.installUpdate(url, version));
+        }
+
+        /** Попросить не ограничивать приложение в фоне (из самодиагностики). */
+        @JavascriptInterface
+        @SuppressLint("BatteryLife")
+        public void fixBattery() {
+            a.runOnUiThread(() -> {
+                try {
+                    a.startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + a.getPackageName())));
+                } catch (Exception e) {
+                    try { a.startActivity(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)); } catch (Exception ignored) { }
+                }
             });
         }
 

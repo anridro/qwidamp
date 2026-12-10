@@ -4,7 +4,10 @@ import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
-import android.app.Service;
+import android.media.browse.MediaBrowser;
+import android.service.media.MediaBrowserService;
+import java.util.ArrayList;
+import java.util.List;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ServiceInfo;
@@ -17,7 +20,6 @@ import android.media.session.PlaybackState;
 import android.net.wifi.WifiManager;
 import android.os.Build;
 import android.os.Handler;
-import android.os.IBinder;
 import android.os.Looper;
 import android.os.PowerManager;
 
@@ -30,7 +32,7 @@ import java.net.URL;
  * и принимает команды с наушников / экрана блокировки (MediaSession).
  * Сам звук играет WebView (Webamp), сервис только пересылает ему команды.
  */
-public class PlaybackService extends Service {
+public class PlaybackService extends MediaBrowserService {
     static final String CHANNEL = "playback";
     static final int NOTIF_ID = 1;
     static final String ACTION_CMD = "ru.anridro.qwidamp.CMD";
@@ -40,6 +42,7 @@ public class PlaybackService extends Service {
     static volatile String title = "Qwidamp", artist = "", coverUrl;
     static volatile Bitmap cover;
     static volatile boolean playing;
+    static volatile long positionMs = PlaybackState.PLAYBACK_POSITION_UNKNOWN, durationMs = -1, positionAt;
     private static PlaybackService instance;
 
     private MediaSession session;
@@ -89,9 +92,21 @@ public class PlaybackService extends Service {
         }
     }
 
+    /** Позиция и длительность — для виджетов магнитолы, часов и экрана блокировки. */
+    static void updatePosition(Context c, double posSec, double lenSec) {
+        positionMs = posSec >= 0 ? (long) (posSec * 1000) : PlaybackState.PLAYBACK_POSITION_UNKNOWN;
+        durationMs = lenSec > 0 && !Double.isInfinite(lenSec) ? (long) (lenSec * 1000) : -1;
+        positionAt = android.os.SystemClock.elapsedRealtime();
+        PlaybackService s = instance;
+        if (s != null) s.main.post(s::updateSession);
+    }
+
     private static Bitmap download(String url) {
         try {
+            boolean local = url.startsWith("/");
+            if (local) url = "http://127.0.0.1:" + App.server().getPort() + url; // обложка из папки NAS
             HttpURLConnection con = (HttpURLConnection) new URL(url).openConnection();
+            if (local) con.setRequestProperty("Cookie", "yk=" + App.server().getSecret());
             con.setConnectTimeout(10000);
             con.setReadTimeout(15000);
             try (InputStream in = con.getInputStream()) {
@@ -120,8 +135,17 @@ public class PlaybackService extends Service {
             @Override public void onSkipToNext() { MainActivity.command("next"); }
             @Override public void onSkipToPrevious() { MainActivity.command("prev"); }
             @Override public void onStop() { MainActivity.command("stop"); }
+            @Override public void onSeekTo(long pos) { MainActivity.command("seek:" + (pos / 1000.0)); }
+            @Override public void onPlayFromMediaId(String id, android.os.Bundle extras) {
+                MainActivity.command("wave".equals(id) ? "wave" : "play");
+            }
         });
+        session.setFlags(MediaSession.FLAG_HANDLES_MEDIA_BUTTONS | MediaSession.FLAG_HANDLES_TRANSPORT_CONTROLS);
+        Intent launch = new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        session.setSessionActivity(PendingIntent.getActivity(this, 60, launch, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
         session.setActive(true);
+        setSessionToken(session.getSessionToken()); // лаунчер магнитолы подключается через медиа-браузер
+        updateSession();
 
         PowerManager pm = getSystemService(PowerManager.class);
         wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Qwidamp:playback");
@@ -148,18 +172,33 @@ public class PlaybackService extends Service {
         return START_NOT_STICKY;
     }
 
-    private void refresh() {
-        // метаданные для экрана блокировки, часов, Bluetooth
+    /** Медиасессия: её читают виджет музыки магнитолы (Teyes и др.), руль, Bluetooth, часы, экран блокировки. */
+    void updateSession() {
+        if (session == null) return;
         MediaMetadata.Builder md = new MediaMetadata.Builder()
                 .putString(MediaMetadata.METADATA_KEY_TITLE, title)
-                .putString(MediaMetadata.METADATA_KEY_ARTIST, artist);
-        if (cover != null) md.putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, cover);
+                .putString(MediaMetadata.METADATA_KEY_DISPLAY_TITLE, title)
+                .putString(MediaMetadata.METADATA_KEY_ARTIST, artist)
+                .putString(MediaMetadata.METADATA_KEY_DISPLAY_SUBTITLE, artist);
+        if (durationMs > 0) md.putLong(MediaMetadata.METADATA_KEY_DURATION, durationMs);
+        if (cover != null) {
+            md.putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, cover);
+            md.putBitmap(MediaMetadata.METADATA_KEY_ART, cover);
+        }
         session.setMetadata(md.build());
+        long pos = positionMs;
+        if (pos >= 0 && playing) pos += android.os.SystemClock.elapsedRealtime() - positionAt;
         session.setPlaybackState(new PlaybackState.Builder()
                 .setActions(PlaybackState.ACTION_PLAY | PlaybackState.ACTION_PAUSE | PlaybackState.ACTION_PLAY_PAUSE
-                        | PlaybackState.ACTION_SKIP_TO_NEXT | PlaybackState.ACTION_SKIP_TO_PREVIOUS | PlaybackState.ACTION_STOP)
-                .setState(playing ? PlaybackState.STATE_PLAYING : PlaybackState.STATE_PAUSED, PlaybackState.PLAYBACK_POSITION_UNKNOWN, 1f)
+                        | PlaybackState.ACTION_SKIP_TO_NEXT | PlaybackState.ACTION_SKIP_TO_PREVIOUS | PlaybackState.ACTION_STOP
+                        | (durationMs > 0 ? PlaybackState.ACTION_SEEK_TO : 0))
+                .setState(playing ? PlaybackState.STATE_PLAYING : PlaybackState.STATE_PAUSED, pos, playing ? 1f : 0f)
                 .build());
+        QwidampWidget.updateAll(this);
+    }
+
+    private void refresh() {
+        updateSession();
 
         Notification n = build();
         if (playing) {
@@ -218,6 +257,8 @@ public class PlaybackService extends Service {
     @Override
     public void onDestroy() {
         instance = null;
+        playing = false;
+        QwidampWidget.updateAll(this);
         if (wakeLock != null && wakeLock.isHeld()) wakeLock.release();
         if (wifiLock != null && wifiLock.isHeld()) wifiLock.release();
         session.release();
@@ -225,6 +266,25 @@ public class PlaybackService extends Service {
         super.onDestroy();
     }
 
+    // ------------------------------------------------------------ медиа-браузер (лаунчеры магнитол, Android Auto-подобные оболочки)
+
     @Override
-    public IBinder onBind(Intent intent) { return null; }
+    public BrowserRoot onGetRoot(String clientPackageName, int clientUid, android.os.Bundle rootHints) {
+        return new BrowserRoot("root", null);
+    }
+
+    @Override
+    public void onLoadChildren(String parentId, Result<List<MediaBrowser.MediaItem>> result) {
+        List<MediaBrowser.MediaItem> items = new ArrayList<>();
+        if ("root".equals(parentId)) {
+            items.add(item("resume", "Продолжить", "То, что играло последним"));
+            items.add(item("wave", "Моя волна", "Яндекс Музыка"));
+        }
+        result.sendResult(items);
+    }
+
+    private static MediaBrowser.MediaItem item(String id, String t, String sub) {
+        return new MediaBrowser.MediaItem(new android.media.MediaDescription.Builder().setMediaId(id).setTitle(t).setSubtitle(sub).build(),
+                MediaBrowser.MediaItem.FLAG_PLAYABLE);
+    }
 }

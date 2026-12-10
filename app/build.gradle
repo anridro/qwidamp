@@ -48,6 +48,18 @@ android {
     }
 
     androidResources {
-        noCompress 'js'
+        noCompress 'js', 'mjs'
     }
+
+    packaging {
+        resources {
+            excludes += ['META-INF/versions/9/OSGI-INF/MANIFEST.MF', 'META-INF/DEPENDENCIES',
+                         'META-INF/LICENSE*', 'META-INF/NOTICE*', 'META-INF/*.kotlin_module']
+        }
+    }
+}
+
+dependencies {
+    // SMB 2/3 для сетевых папок NAS (форк jcifs-ng, поддерживается)
+    implementation 'org.codelibs:jcifs:2.1.40'
 }

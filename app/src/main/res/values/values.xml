@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="app_name">Qwidamp</string>
+  <string name="widget_desc">Плеер Qwidamp: что играет и кнопки управления</string>
   <color name="icon_bg">#FF1B1B26</color>
   <style name="AppTheme" parent="android:Theme.Material.NoActionBar">
     <item name="android:windowBackground">@color/icon_bg</item>

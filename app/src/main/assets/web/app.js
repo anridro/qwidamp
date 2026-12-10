@@ -31,7 +31,7 @@
     const r = await fetch("/api/ym/" + path.replace(/^\//, ""), init);
     let data = null;
     try { data = await r.json(); } catch (e) { /* не JSON */ }
-    if (r.status === 401 || r.status === 403) { showLogin(); throw new Error("Нужно войти заново"); }
+    if (r.status === 401 || r.status === 403) { if (!S.guest) showLogin(); throw new Error(S.guest ? "Нужен вход в Яндекс Музыку (⚙ → Войти)" : "Нужно войти заново"); }
     if (!r.ok) throw new Error((data && data.error && (data.error.message || data.error.name)) || ("Ошибка " + r.status));
     return data ? data.result : null;
   }
@@ -89,7 +89,7 @@
     const w = state().windows.genWindows[id];
     if (w && w.open !== open) wa.store.dispatch({ type: "TOGGLE_WINDOW", windowId: id });
   }
-  function arrange(avail) {
+  function arrange(avail, availW) {
     const g = state().windows.genWindows;
     arranging = true;
     if (S.mode === "viz") {
@@ -100,7 +100,8 @@
       wa.store.dispatch({ type: "UPDATE_WINDOW_POSITIONS", absolute: true, positions: {
         main: { x: 0, y: S.immersive ? AWAY : 0 }, equalizer: { x: 0, y: AWAY }, playlist: { x: 0, y: AWAY }, milkdrop: { x: 0, y: top } } });
       const m = state().windows.genWindows.milkdrop;
-      if (m && m.size[1] !== extra) wa.store.dispatch({ type: "WINDOW_SIZE_CHANGED", windowId: "milkdrop", size: [0, extra] });
+      const extraW = availW ? Math.max(0, Math.floor((availW - 275) / 25)) : 0; // на широком экране магнитолы — во всю ширину
+      if (m && (m.size[1] !== extra || m.size[0] !== extraW)) wa.store.dispatch({ type: "WINDOW_SIZE_CHANGED", windowId: "milkdrop", size: [extraW, extra] });
     } else {
       setWindowOpen("milkdrop", false); // не тратим батарею на скрытую визуализацию
       const eqOpen = g.equalizer && g.equalizer.open;
@@ -133,6 +134,22 @@
   }
   function layout() {
     const wrap = $("#wa-wrap"), el = $("#wa");
+    // Горизонтальный экран (магнитола Teyes, планшет): Winamp слева на всю высоту, медиатека справа
+    const land = window.innerWidth > window.innerHeight * 1.15;
+    if (land !== S.land) { S.land = land; app.classList.toggle("land", land); if (land && S.mode === "player") return setMode("lib"); }
+    if (land) {
+      const H = app.clientHeight - (S.mode === "viz" && !S.immersive ? $("#modebar").offsetHeight : 0);
+      const z = Math.max(1, Math.min(H / 348, window.innerWidth * 0.5 / 275, 3));
+      el.style.zoom = z;
+      wrap.style.height = "";
+      wrap.style.width = S.mode === "viz" ? "" : Math.round(275 * z) + "px";
+      wrap.scrollTop = 0;
+      const avail = wrap.clientHeight / z;
+      arrange(avail, S.mode === "viz" ? wrap.clientWidth / z : 0);
+      coverAllWindows(el, avail);
+      return;
+    }
+    wrap.style.width = "";
     const z = Math.min(window.innerWidth / 275, 3);
     el.style.zoom = z;
     wrap.scrollTop = 0;
@@ -158,6 +175,7 @@
     if (g.main && (g.main.position.x !== 0 || g.main.position.y !== mainY || g.main.shade || (g.playlist && g.playlist.shade))) relayout();
   });
   function setMode(m) {
+    if (S.land && m === "player") m = "lib"; // на широком экране Winamp и так виден целиком
     S.mode = m;
     if (m !== "viz" && S.immersive) { S.immersive = false; if (native && native.setImmersive) native.setImmersive(false); }
     if (native && native.keepScreenOn) native.keepScreenOn(m === "viz");
@@ -272,44 +290,79 @@
     const id = st.playlist.currentTrack;
     if (id == null) return null;
     const url = st.tracks[id] && st.tracks[id].url;
-    const m = url && url.match(/\/stream\/([^?]+)/);
+    const m = url && url.match(/^\/stream\/([^?]+)/);
     if (!m) return null;
     const ymId = decodeURIComponent(m[1]);
     return S.queue.find(t => String(t.id) === ymId) || { id: ymId };
   }
 
+  function currentUrl() {
+    const st = state(), id = st.playlist.currentTrack;
+    return id == null || !st.tracks[id] ? null : st.tracks[id].url;
+  }
+  // Название для уведомления: у треков Яндекса — из API, у NAS и радио — из тегов Webamp
+  function notifyNative(extraTitle) {
+    if (!native || !native.onTrack) return;
+    const t = currentYm();
+    if (t && t.title) return native.onTrack(JSON.stringify({ title: titleOf(t), artist: artistsOf(t), cover: cover(t, "400x400") }));
+    const st = state(), id = st.playlist.currentTrack, tr = id != null && st.tracks[id];
+    if (!tr) return;
+    native.onTrack(JSON.stringify({ title: extraTitle || tr.title || tr.defaultName || "", artist: tr.artist || "", cover: S.nasCover || null }));
+  }
   let lastTrackKey = null, lastStatus = null;
   wa.onTrackDidChange(() => {
     const t = currentYm();
-    const key = t ? String(t.id) : null;
+    const key = currentUrl();
     if (key === lastTrackKey) return;
     lastTrackKey = key;
     markPlaying();
-    if (t && native && native.onTrack) {
-      native.onTrack(JSON.stringify({ title: t.title ? titleOf(t) : "", artist: t.artists ? artistsOf(t) : "", cover: cover(t, "400x400") }));
-    }
+    notifyNative();
+    radioWatch();
     if (S.source && S.source.kind === "wave" && t) {
       waveFeedback("trackStarted", { trackId: waveTrackId(t) });
       if (currentIndex() >= S.queue.length - 2) waveMore();
     }
   });
+  function sendPosition() {
+    if (!native || !native.onPosition) return;
+    const m = state().media;
+    native.onPosition(m.timeElapsed || 0, isFinite(m.length) && m.length > 0 ? m.length : -1);
+  }
   wa.store.subscribe(() => {
     const st = wa.getMediaStatus();
     if (st !== lastStatus) {
       lastStatus = st;
+      sendPosition();
       if (native && native.onState) native.onState(String(st));
     }
   });
+  // позиция для виджета магнитолы и экрана блокировки (между отсылками система досчитывает сама)
+  setInterval(() => { if (lastStatus === "PLAYING") sendPosition(); }, 5000);
+
+  // Что играло последним — чтобы ▶ на виджете/руле или автозапуск могли продолжить
+  function remember(src) { try { localStorage.setItem("lastSource", JSON.stringify(src)); } catch (e) { } }
+  async function resumeLast() {
+    let src = null;
+    try { src = JSON.parse(localStorage.getItem("lastSource") || "null"); } catch (e) { }
+    if (src && src.kind === "radio" && src.station) return playStation(src.station);
+    if (src && src.kind === "nas" && src.files && src.files.length) return playNas(src.id, src.files, src.index || 0);
+    if (S.uid) return waveStart();
+    toast("Выберите, что слушать");
+  }
 
   // команды из уведомления / наушников (вызывает Android)
   window.qwidamp = {
     cmd(c) {
-      if (c === "play") wa.play();
+      const empty = !wa.getPlaylistTracks().length;
+      if (c.startsWith("seek:")) wa.seekToTime(parseFloat(c.slice(5)) || 0);
+      else if ((c === "play" || c === "toggle") && empty) resumeLast();
+      else if (c === "play") wa.play();
       else if (c === "pause") wa.pause();
       else if (c === "toggle") (wa.getMediaStatus() === "PLAYING" ? wa.pause() : wa.play());
       else if (c === "next") wa.nextTrack();
       else if (c === "prev") wa.previousTrack();
       else if (c === "stop") wa.stop();
+      else if (c === "wave") { if (S.uid) waveStart(); else resumeLast(); }
       else if (c === "like") { const t = currentYm(); if (t) toggleLike(t); }
     },
   };
@@ -362,9 +415,10 @@
     markPlaying();
   }
   function markPlaying() {
-    const t = currentYm();
+    const t = currentYm(), u = currentUrl();
     list.querySelectorAll(".row.playing").forEach(r => r.classList.remove("playing"));
-    if (t) list.querySelectorAll(`.row[data-id="${CSS.escape(String(t.id))}"]`).forEach(r => r.classList.add("playing"));
+    if (t && t.title) list.querySelectorAll(`.row[data-id="${CSS.escape(String(t.id))}"]`).forEach(r => r.classList.add("playing"));
+    if (u) list.querySelectorAll(".row[data-url]").forEach(r => { if (r.dataset.url === u) r.classList.add("playing"); });
   }
   function headActions(title, tracks, extra = "") {
     setHead(`<span class="grow">${esc(title)}</span>${extra}<button class="btn" id="h-shuffle">⤮</button><button class="btn" id="h-play">▶ Всё</button><button class="btn" id="h-add">+ В очередь</button>`);
@@ -443,6 +497,46 @@
       msg("Введите запрос");
       setTimeout(() => $("#q").focus(), 50);
     },
+    async radio() {
+      const mine = myStations();
+      setHead(`<span class="grow">Радио</span><button class="btn" id="h-addst">+ Станция</button>`);
+      $("#h-addst").onclick = addStationDialog;
+      list.innerHTML = "";
+      if (mine.length) {
+        list.insertAdjacentHTML("beforeend", `<div class="crumbs">Мои станции</div>`);
+        mine.forEach(st => list.appendChild(stationRow(st, true)));
+      }
+      list.insertAdjacentHTML("beforeend", `<div class="crumbs">PromoDJ FM — электронная музыка</div>`);
+      PROMODJ.forEach(st => list.appendChild(stationRow(st, false)));
+      markPlaying();
+      checkStations([...mine, ...PROMODJ]);
+    },
+    async nas() {
+      if (S.nasPath) {
+        const conns = await nasApi("list").catch(() => []);
+        const c = conns.find(x => x.id === S.nasPath.id);
+        if (c) return nasBrowse(c, S.nasPath.p);
+        S.nasPath = null;
+      }
+      setHead(`<span class="grow">Сетевые папки</span><button class="btn" id="h-addnas">+ Подключить</button>`);
+      $("#h-addnas").onclick = () => nasForm();
+      msg("Загрузка…");
+      let conns = [];
+      try { conns = await nasApi("list"); } catch (e) { return msg(esc(e.message)); }
+      list.innerHTML = "";
+      if (!conns.length) {
+        list.innerHTML = `<div class="msg">Подключите общую папку с музыкой на NAS или компьютере — например <b>\\\\192.168.1.57\\music</b>.<br><br>Телефон должен быть в той же сети, что и NAS.</div>`;
+        const b = document.createElement("button"); b.className = "btn more primary"; b.textContent = "+ Подключить сетевую папку"; b.onclick = () => nasForm(); list.appendChild(b);
+        return;
+      }
+      conns.forEach(c => {
+        const row = document.createElement("div");
+        row.className = "row";
+        row.innerHTML = `<div class="ico">🗄</div><div class="meta"><div class="t">${esc(c.name)}</div><div class="a">${esc(c.addr)}${c.user ? " · " + esc(c.user) : " · гость"}</div></div><button class="like" aria-label="Настройки">⚙</button>`;
+        row.onclick = e => { if (e.target.classList.contains("like")) { e.stopPropagation(); return nasForm(c); } nasBrowse(c, ""); };
+        list.appendChild(row);
+      });
+    },
     async settings() {
       setHead("");
       let acc = null;
@@ -452,7 +546,19 @@
         <h3>АККАУНТ</h3>
         <p>${a ? esc(a.displayName || a.login || "") + (a.login ? " (" + esc(a.login) + ")" : "") : "—"}</p>
         <p>Плюс: ${acc && acc.plus && acc.plus.hasPlus ? "есть — полные треки" : "нет — Яндекс может отдавать только отрывки"}</p>
-        <button class="btn" id="s-logout">Выйти</button>
+        <button class="btn" id="s-logout">${a ? "Выйти" : "Войти"}</button>
+        <h3>ВОСПРОИЗВЕДЕНИЕ</h3>
+        <label><input type="checkbox" id="s-autoplay"> Продолжать музыку при запуске приложения (удобно в машине)</label>
+        <h3>ОБНОВЛЕНИЯ</h3>
+        <p id="s-ver">Версия: …</p>
+        <label><input type="checkbox" id="s-auto"> Проверять обновления автоматически (раз в сутки)</label>
+        <button class="btn" id="s-upd">Проверить обновления</button>
+        <p id="upd-status" class="muted"></p>
+        <h3>САМОДИАГНОСТИКА</h3>
+        <p id="s-log">Журнал ошибок: …</p>
+        <button class="btn" id="s-diag">Самодиагностика и отчёт об ошибке</button>
+        <button class="btn" id="s-journal">Журнал ошибок</button>
+        <p class="muted">Сообщения об ошибках и пожелания: github.com/anridro/qwidamp/issues</p>
         <h3>СКИН WINAMP</h3>
         <p>Подходят классические скины Winamp 2 (.wsz). Тысячи скинов — на skins.webamp.org: скачайте файл, затем выберите его здесь.</p>
         <button class="btn" id="s-skin">Загрузить скин…</button>
@@ -465,7 +571,24 @@
         <p>Qwidamp — неофициальный клиент Яндекс Музыки. Интерфейс — Webamp (captbaritone/webamp, MIT).
         Протокол API — по MarshalX/yandex-music-api и acherkashin/yandex-music-open-api. Не связан с Яндексом.</p>
       </div>`;
-      $("#s-logout").onclick = async () => { await post("/api/logout"); location.reload(); };
+      $("#s-logout").onclick = async () => { if (a) { await post("/api/logout"); location.reload(); } else { S.guest = false; showLogin(); } };
+      fetch("/api/diag/info").then(x => x.json()).then(d => {
+        $("#s-ver").textContent = "Версия: " + d.version + (updInfo && updInfo.newer ? " · доступна " + updInfo.latest : "") +
+          (+d.updateChecked ? " · проверено " + new Date(+d.updateChecked).toLocaleString("ru") : "");
+        $("#s-auto").checked = d.autoUpdate;
+        $("#s-log").textContent = "Журнал ошибок: " + d.log + (d.lastCrash ? " · был сбой приложения" : "");
+        $("#s-journal").onclick = () => modal("Журнал ошибок (" + d.lines.length + ")", d.lines.length ? `<pre>${esc(d.lines.join("\n\n"))}</pre>` : "Ошибок нет 👍" +
+          (d.lastCrash ? `<p>Последний сбой:</p><pre>${esc(d.lastCrash)}</pre>` : ""));
+      }).catch(() => { });
+      $("#s-autoplay").checked = localStorage.getItem("autoplay") === "1";
+      $("#s-autoplay").onchange = e => localStorage.setItem("autoplay", e.target.checked ? "1" : "0");
+      $("#s-auto").onchange = e => post("/api/pref", { k: "autoUpdate", v: e.target.checked ? "1" : "0" });
+      $("#s-upd").onclick = async () => {
+        const r = await checkUpdate(true);
+        if (r && r.newer) return;
+        if (r) $("#upd-status").textContent = "Последняя версия: " + r.latest;
+      };
+      $("#s-diag").onclick = runDiag;
       $("#s-skin").onclick = () => $("#skinfile").click();
       $("#s-skin-reset").onclick = async () => { await fetch("/api/skin", { method: "DELETE" }); location.reload(); };
       $("#s-museum").onclick = () => openExternal("https://skins.webamp.org/");
@@ -535,6 +658,7 @@
       const tracks = await waveBatch();
       if (!tracks.length) return toast("Волна не вернула треков");
       playList(tracks, 0, { kind: "wave" });
+      remember({ kind: "wave" });
       waveFeedback("radioStarted", { from: "Qwidamp" });
       if (S.tab === "wave") { renderTracks(S.queue, { source: { kind: "wave" } }); headActions("Моя волна", S.queue); }
     } catch (e) { toast(e.message); }
@@ -656,11 +780,329 @@
       }, Math.max(2, r.interval || 5) * 1000);
     } catch (e) { $("#login-err").textContent = e.message; }
   };
+  $("#login-skip").onclick = () => {
+    $("#login").hidden = true;
+    clearInterval(pollTimer);
+    S.guest = true;
+    switchTab("radio");
+  };
   $("#tokenform").onsubmit = async e => {
     e.preventDefault();
     const r = await post("/api/login/token", { token: $("#token").value });
     if (r.ok) location.reload(); else $("#login-err").textContent = "Пустой токен";
   };
+
+  // ---------------------------------------------------------------- окно-диалог
+  function modal(title, html, buttons) {
+    const m = $("#modal");
+    $(".m-title", m).textContent = title;
+    $(".m-body", m).innerHTML = html;
+    const bb = $(".m-btns", m);
+    bb.innerHTML = "";
+    (buttons || [{ text: "Закрыть" }]).forEach(b => {
+      const el = document.createElement("button");
+      el.className = "btn " + (b.cls || "");
+      el.textContent = b.text;
+      el.onclick = async () => { const keep = b.onClick ? await b.onClick(el) : false; if (!keep) m.hidden = true; };
+      bb.appendChild(el);
+    });
+    m.hidden = false;
+    return m;
+  }
+  const closeModal = () => { $("#modal").hidden = true; };
+
+  // ---------------------------------------------------------------- журнал ошибок интерфейса
+  function logError(src, msg) {
+    fetch("/api/diag/log", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ src, msg: String(msg).slice(0, 1500) }).toString() }).catch(() => { });
+  }
+  window.addEventListener("error", e => logError("ошибка", (e.message || e) + (e.filename ? " @ " + e.filename.split("/").pop() + ":" + e.lineno : "")));
+  window.addEventListener("unhandledrejection", e => logError("промис", e.reason && (e.reason.stack || e.reason.message) || e.reason));
+
+  // ---------------------------------------------------------------- радио
+  // Официальный список каналов PromoDJ (promodj.com/radio/channels-hq.m3u)
+  const PROMODJ = [["TOP 100", "top100"], ["Channel 5", "channel5"], ["Klubb", "klubb"], ["Dubstep", "dubstep"], ["Nu", "nu"],
+    ["Too Nu", "toonu"], ["Yo", "yo"], ["Full Moon", "fullmoon"], ["Vata", "vata"], ["300kmh", "300kmh"], ["186mph", "186mph"],
+    ["Deep", "deep"], ["Too Deep", "toodeep"], ["Mini", "mini"], ["Pop", "pop"], ["Old-School", "oldschool"], ["Strange", "strange"]]
+    .map(([name, id]) => ({ name: "PromoDJ " + name, url: `http://radio.promodj.com/${id}-192`, promodj: true }));
+  const myStations = () => { try { return JSON.parse(localStorage.getItem("stations") || "[]"); } catch (e) { return []; } };
+  const saveStations = a => localStorage.setItem("stations", JSON.stringify(a));
+  const radioStatus = {};
+
+  function playStation(st) {
+    S.queue = [];
+    S.source = { kind: "radio", station: st };
+    remember({ kind: "radio", station: st });
+    S.nasCover = null;
+    wa.setTracksToPlay([{ url: "/radio?u=" + encodeURIComponent(st.url), metaData: { artist: st.name, title: "в эфире", album: "Радио" } }]);
+    toast("Подключаюсь к «" + st.name + "»…");
+  }
+  // «Сейчас играет» из метаданных потока — в бегущую строку Winamp и уведомление
+  let radioTimer = null, radioLast = null;
+  function radioWatch() {
+    clearInterval(radioTimer);
+    const u = currentUrl();
+    if (!u || !u.startsWith("/radio?u=")) return;
+    const src = decodeURIComponent(u.slice(9));
+    const name = S.source && S.source.station ? S.source.station.name : "Радио";
+    const tick = async () => {
+      const r = await fetch("/api/radio/now?u=" + encodeURIComponent(src)).then(x => x.json()).catch(() => ({}));
+      if (r.title && r.title !== radioLast) {
+        radioLast = r.title;
+        const id = state().playlist.currentTrack;
+        const parts = r.title.split(" - ");
+        wa.store.dispatch({ type: "SET_MEDIA_TAGS", id, artist: parts.length > 1 ? parts[0] : name, title: parts.length > 1 ? parts.slice(1).join(" - ") : r.title,
+          album: name, sampleRate: 44100, bitrate: 192000, numberOfChannels: 2 });
+        notifyNative(r.title);
+      }
+    };
+    radioLast = null;
+    setTimeout(tick, 2500);
+    radioTimer = setInterval(tick, 10000);
+  }
+  async function checkStations(items) {
+    for (const st of items) {
+      if (radioStatus[st.url] && Date.now() - radioStatus[st.url].at < 120000) continue;
+      const r = await fetch("/api/radio/check?u=" + encodeURIComponent(st.url)).then(x => x.json()).catch(() => ({ ok: false, error: "нет связи" }));
+      radioStatus[st.url] = Object.assign(r, { at: Date.now() });
+      const row = list.querySelector(`.row[data-st="${CSS.escape(st.url)}"]`);
+      if (row) paintStation(row, st);
+    }
+  }
+  function paintStation(row, st) {
+    const r = radioStatus[st.url];
+    const dot = $(".dot", row), sub = $(".a", row);
+    dot.className = "dot" + (r ? (r.ok ? " on" : " off") : "");
+    sub.textContent = !r ? "проверяю…" : r.ok ? "в эфире" + (r.bitrate ? " · " + r.bitrate + " кбит/с" : "") + (r.name && !st.promodj ? " · " + r.name : "") : r.error || "не вещает";
+  }
+  function stationRow(st, mine) {
+    const row = document.createElement("div");
+    row.className = "row";
+    row.dataset.st = st.url;
+    row.dataset.url = "/radio?u=" + encodeURIComponent(st.url);
+    row.innerHTML = `<div class="ico">📻</div><div class="meta"><div class="t">${esc(st.name)}</div><div class="a"></div></div><span class="dot"></span>` +
+      (mine ? `<button class="like" data-del="1" aria-label="Удалить">✕</button>` : "");
+    row.onclick = e => {
+      if (e.target.dataset.del) {
+        e.stopPropagation();
+        return modal("Удалить станцию?", esc(st.name), [{ text: "Отмена" }, { text: "Удалить", cls: "danger", onClick: () => {
+          saveStations(myStations().filter(x => x.url !== st.url)); tabs.radio(); } }]);
+      }
+      const r = radioStatus[st.url];
+      if (r && !r.ok) toast("Похоже, станция не вещает — всё равно пробую");
+      playStation(st);
+    };
+    paintStation(row, st);
+    return row;
+  }
+  function addStationDialog() {
+    modal("Добавить радиостанцию", `<div class="form">
+      <label>Название</label><input id="st-name" placeholder="Моё радио">
+      <label>Ссылка на поток или плейлист (.m3u, .pls)</label><input id="st-url" placeholder="https://…" inputmode="url"></div>
+      <p class="muted">Подойдёт почти любое интернет-радио: ссылку на поток обычно можно найти на сайте станции или в каталогах вроде radio-browser.info.</p>
+      <p id="st-err" class="err"></p>`, [{ text: "Отмена" }, { text: "Проверить и добавить", cls: "primary", onClick: async b => {
+        const name = $("#st-name").value.trim(), url = $("#st-url").value.trim();
+        if (!/^https?:\/\//i.test(url)) { $("#st-err").textContent = "Нужна ссылка, начинающаяся с http:// или https://"; return true; }
+        b.textContent = "Проверяю…";
+        const r = await fetch("/api/radio/check?u=" + encodeURIComponent(url)).then(x => x.json()).catch(() => ({ ok: false, error: "нет связи" }));
+        if (!r.ok) { b.textContent = "Проверить и добавить"; $("#st-err").textContent = "Не отвечает: " + (r.error || "") + ". Проверьте ссылку."; return true; }
+        const st = { name: name || r.name || url.replace(/^https?:\/\//, "").split("/")[0], url: r.stream || url };
+        saveStations([...myStations().filter(x => x.url !== st.url), st]);
+        radioStatus[st.url] = Object.assign(r, { at: Date.now() });
+        toast("Станция добавлена");
+        tabs.radio();
+      } }]);
+    setTimeout(() => $("#st-name").focus(), 50);
+  }
+
+  // ---------------------------------------------------------------- NAS (сетевая папка SMB)
+  const nasUrl = (id, p) => "/nas/file?id=" + encodeURIComponent(id) + "&p=" + encodeURIComponent(p);
+  const baseName = n => n.replace(/\.[^.]+$/, "");
+  function nasTracks(id, paths) {
+    return paths.map(p => ({ url: nasUrl(id, p), defaultName: baseName(p.split("/").pop()) }));
+  }
+  function playNas(id, paths, start, coverUrl) {
+    if (!paths.length) return toast("Нет аудиофайлов");
+    S.queue = [];
+    S.source = { kind: "nas" };
+    remember({ kind: "nas", id, files: paths.slice(0, 500), index: start || 0 });
+    S.nasCover = coverUrl || null;
+    wa.setTracksToPlay(nasTracks(id, paths));
+    if (start > 0) setTimeout(() => playIndex(start), 0);
+  }
+  async function nasApi(path, params, post) {
+    const r = post
+      ? await fetch("/api/nas/" + path, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams(params).toString() })
+      : await fetch("/api/nas/" + path + "?" + new URLSearchParams(params || {}));
+    const j = await r.json();
+    if (j && j.error) throw new Error(j.error);
+    return j;
+  }
+  function nasForm(conn) {
+    const c = conn || {};
+    modal(c.id ? "Подключение к NAS" : "Подключить сетевую папку", `<div class="form">
+      <label>Адрес папки</label><input id="nas-addr" placeholder="\\\\192.168.1.57\\music" value="${esc(c.addr || "")}" autocapitalize="off" autocomplete="off">
+      <label>Пользователь (пусто — гость)</label><input id="nas-user" value="${esc(c.user || "")}" autocapitalize="off" autocomplete="off">
+      <label>Пароль${c.id ? " (пусто — не менять)" : ""}</label><input id="nas-pass" type="password" autocomplete="off">
+      <label>Название (необязательно)</label><input id="nas-name" value="${esc(c.name || "")}" placeholder="NAS · музыка"></div>
+      <p class="muted">Как в Проводнике Windows: \\\\адрес\\общая_папка, можно с подпапкой. Протокол SMB 2/3 — TerraMaster, Synology, Windows, Samba. Пароль хранится только на телефоне.</p>
+      <p id="nas-err" class="err"></p>`, [
+      ...(c.id ? [{ text: "Удалить", cls: "danger", onClick: async () => { await nasApi("delete", { id: c.id }, true); S.nasPath = null; tabs.nas(); } }] : []),
+      { text: "Отмена" },
+      { text: "Подключить", cls: "primary", onClick: async b => {
+        b.textContent = "Подключаюсь…";
+        try {
+          const r = await nasApi("save", { id: c.id || "", addr: $("#nas-addr").value, user: $("#nas-user").value, pass: $("#nas-pass").value, name: $("#nas-name").value }, true);
+          S.nasPath = { id: r.id, p: "" };
+          toast("Папка подключена");
+          tabs.nas();
+        } catch (e) {
+          b.textContent = "Подключить";
+          $("#nas-err").textContent = e.message;
+          return true;
+        }
+      } }]);
+  }
+  async function nasBrowse(conn, p) {
+    S.nasPath = { id: conn.id, p };
+    setHead("");
+    msg("Открываю папку…");
+    let r;
+    try { r = await nasApi("browse", { id: conn.id, p }); } catch (e) {
+      list.innerHTML = `<div class="msg">Не удалось открыть: ${esc(e.message)}</div>`;
+      const b = document.createElement("button"); b.className = "btn more"; b.textContent = "Настройки подключения"; b.onclick = () => nasForm(conn); list.appendChild(b);
+      const b2 = document.createElement("button"); b2.className = "btn more"; b2.textContent = "‹ К списку подключений"; b2.onclick = () => { S.nasPath = null; tabs.nas(); }; list.appendChild(b2);
+      return;
+    }
+    if (S.tab !== "nas") return;
+    const parts = p ? p.split("/") : [];
+    const crumbs = [`<a href="#" data-p="">${esc(conn.name)}</a>`].concat(parts.map((x, i) => `<a href="#" data-p="${esc(parts.slice(0, i + 1).join("/"))}">${esc(x)}</a>`));
+    const filePaths = r.files.map(f => (p ? p + "/" : "") + f.name);
+    const coverUrl = r.cover ? nasUrl(conn.id, (p ? p + "/" : "") + r.cover) : null;
+    setHead(`<button class="btn" id="h-back">‹</button><span class="grow">${r.files.length ? r.files.length + " файлов" : ""}${r.dirs.length ? (r.files.length ? " · " : "") + r.dirs.length + " папок" : ""}</span>` +
+      (r.files.length ? `<button class="btn" id="h-shuffle">⤮</button><button class="btn" id="h-play">▶ Всё</button><button class="btn" id="h-add">+</button>` : "") +
+      `<button class="btn" id="h-deep" title="Играть всё, включая подпапки">▶ С подпапками</button>`);
+    $("#h-back").onclick = () => p ? nasBrowse(conn, parts.slice(0, -1).join("/")) : (S.nasPath = null, tabs.nas());
+    if (r.files.length) {
+      $("#h-play").onclick = () => playNas(conn.id, filePaths, 0, coverUrl);
+      $("#h-shuffle").onclick = () => { const a = filePaths.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } playNas(conn.id, a, 0); };
+      $("#h-add").onclick = () => { wa.appendTracks(nasTracks(conn.id, filePaths)); toast("Добавлено в плейлист Winamp"); };
+    }
+    $("#h-deep").onclick = async () => {
+      toast("Собираю файлы из подпапок…");
+      try {
+        const s2 = await nasApi("scan", { id: conn.id, p });
+        if (s2.limited) toast("Файлов много — взял первые 2000");
+        playNas(conn.id, s2.files, 0);
+      } catch (e) { toast(e.message); }
+    };
+    list.innerHTML = `<div class="crumbs">${crumbs.join(" › ")}</div>`;
+    list.querySelectorAll(".crumbs a").forEach(a => a.onclick = e => { e.preventDefault(); nasBrowse(conn, a.dataset.p); });
+    if (!r.dirs.length && !r.files.length) list.insertAdjacentHTML("beforeend", `<div class="msg">Здесь нет папок и аудиофайлов</div>`);
+    r.dirs.forEach(d => {
+      const row = document.createElement("div");
+      row.className = "row";
+      row.innerHTML = `<div class="ico">📁</div><div class="meta"><div class="t">${esc(d)}</div></div><span class="d">›</span>`;
+      row.onclick = () => nasBrowse(conn, (p ? p + "/" : "") + d);
+      list.appendChild(row);
+    });
+    r.files.forEach((f, i) => {
+      const row = document.createElement("div");
+      row.className = "row";
+      row.dataset.url = nasUrl(conn.id, filePaths[i]);
+      const ext = (f.name.match(/\.([^.]+)$/) || [, ""])[1].toUpperCase();
+      row.innerHTML = (coverUrl ? `<img loading="lazy" src="${esc(coverUrl)}" alt="">` : `<div class="ico">🎵</div>`) +
+        `<div class="meta"><div class="t">${esc(baseName(f.name))}</div><div class="a">${ext} · ${(f.size / 1048576).toFixed(1)} МБ</div></div>`;
+      row.onclick = () => playNas(conn.id, filePaths, i, coverUrl);
+      list.appendChild(row);
+    });
+    markPlaying();
+  }
+
+  // ---------------------------------------------------------------- обновления
+  let updInfo = null;
+  window.qwidamp.updateStatus = (text, isErr) => {
+    toast(text, isErr ? 6000 : 3000);
+    const el = document.getElementById("upd-status");
+    if (el) { el.textContent = text; el.className = isErr ? "err" : "muted"; }
+    if (isErr) logError("обновления", text);
+  };
+  async function checkUpdate(manual) {
+    if (manual) toast("Проверяю обновления…");
+    const r = await fetch("/api/update/check").then(x => x.json()).catch(e => ({ error: String(e) }));
+    if (r.error) { if (manual) toast(r.error, 5000); return null; }
+    updInfo = r;
+    if (!r.newer) { if (manual) toast("Установлена последняя версия " + r.current); return r; }
+    const info = await fetch("/api/diag/info").then(x => x.json()).catch(() => ({}));
+    if (!manual && info.updateOffered === r.latest) return r; // сами предлагаем один раз на каждую версию
+    post("/api/pref", { k: "updateOffered", v: r.latest });
+    let notes = (r.notes || "").replace(/\*\*/g, "").trim();
+    if (notes.length > 600) notes = notes.slice(0, 600) + "…";
+    modal("Доступна версия " + r.latest, `<p>Установлена ${esc(r.current)}. Обновление скачается и откроется установщик — настройки, вход и подключения сохранятся.</p>` +
+      (notes ? `<pre>${esc(notes)}</pre>` : "") + `<p id="upd-status" class="muted"></p>`, [
+      { text: "Позже" },
+      { text: "Что нового", onClick: () => { openExternal(r.pageUrl); return true; } },
+      { text: "Обновить", cls: "primary", onClick: () => { installUpdate(r); return true; } }]);
+    return r;
+  }
+  function installUpdate(r) {
+    if (r.apkUrl && native && native.installUpdate) native.installUpdate(r.apkUrl, r.latest);
+    else openExternal(r.apkUrl || r.pageUrl);
+  }
+
+  // ---------------------------------------------------------------- самодиагностика
+  function webInfo() {
+    const lines = ["— Интерфейс"];
+    lines.push("Браузерный движок: " + (navigator.userAgent.match(/Chrome\/[\d.]+/) || ["?"])[0]);
+    let gl = "нет";
+    try { const c = document.createElement("canvas"); gl = c.getContext("webgl2") ? "WebGL2" : c.getContext("webgl") ? "WebGL1 (Milkdrop может не работать)" : "нет (Milkdrop не будет работать)"; } catch (e) { }
+    lines.push("Графика: " + gl);
+    lines.push("Экран: " + innerWidth + "×" + innerHeight + ", масштаб " + devicePixelRatio);
+    lines.push("Режим: " + S.mode + (S.immersive ? " (весь экран)" : "") + ", вкладка: " + S.tab);
+    lines.push("Яндекс: " + (S.uid ? "вход выполнен" : "без входа") + (S.uid ? ", Плюс: " + (S.plus ? "есть" : "нет") : ""));
+    const u = currentUrl();
+    lines.push("Играет: " + (wa.getMediaStatus() || "?") + (u ? " · " + (u.startsWith("/stream/") ? "Яндекс " + decodeURIComponent(u.slice(8)) : u.startsWith("/nas/") ? "NAS" : u.startsWith("/radio") ? "радио " + decodeURIComponent(u.slice(9)) : "файл") : ""));
+    lines.push("Треков в плейлисте Winamp: " + wa.getPlaylistTracks().length);
+    const md = state().milkdrop;
+    lines.push("Milkdrop: " + (md && md.presets ? md.presets.length + " пресетов" : "не загружен"));
+    lines.push("Своих радиостанций: " + myStations().length);
+    return lines.join("\n");
+  }
+  async function runDiag() {
+    modal("Самодиагностика", `<p class="muted">Проверяю вход, Яндекс Музыку, NAS, радио, обновления… до 30 секунд.</p>`, [{ text: "Закрыть" }]);
+    const t = currentYm();
+    const track = t && t.id ? t.id : "";
+    const text = await fetch("/api/diag/selftest" + (track ? "?track=" + encodeURIComponent(track) : "")).then(x => x.text()).catch(e => "Сервер приложения не ответил: " + e);
+    const report = text.replace(/\n— Сетевые папки/, "\n" + webInfo() + "\n\n— Сетевые папки");
+    if ($("#modal").hidden) return;
+    const warn = /ОШИБКА|НЕ ВЫПОЛНЕН|ЗАПРЕЩЕНЫ|НЕТ —|НЕТ ПОДКЛЮЧЕНИЯ/.test(report);
+    const battery = /Экономия батареи для Qwidamp: включена/.test(report);
+    modal("Самодиагностика", `<p>${warn ? "⚠ Есть проблемы — они отмечены словами ОШИБКА / НЕ / ЗАПРЕЩЕНЫ." : "✓ Серьёзных проблем не найдено."}</p>` +
+      (battery ? `<p class="muted">Если музыка обрывается в фоне — отключите экономию батареи для Qwidamp (кнопка ниже).</p>` : "") +
+      `<pre>${esc(report)}</pre>`, [
+      ...(battery && native && native.fixBattery ? [{ text: "Батарея…", onClick: () => { native.fixBattery(); return true; } }] : []),
+      { text: "Копировать", onClick: () => { copyText(report); toast("Отчёт скопирован"); return true; } },
+      { text: "Очистить журнал", onClick: async () => { await post("/api/diag/clear"); toast("Журнал очищен"); } },
+      { text: "Отправить на GitHub", cls: "primary", onClick: () => { sendReport(report); return true; } },
+      { text: "Закрыть" }]);
+  }
+  function copyText(t) {
+    if (native && native.copy) native.copy(t);
+    else if (navigator.clipboard) navigator.clipboard.writeText(t).catch(() => { });
+  }
+  function sendReport(report) {
+    modal("Отчёт на GitHub", `<p>Откроется страница отчёта об ошибке на GitHub с уже заполненным отчётом (нужен аккаунт GitHub). Опишите, что произошло, и нажмите «Create».</p>
+      <p class="muted">Отчёт виден всем. В нём нет токена, пароля NAS и названий ваших треков и плейлистов — но проверьте текст перед отправкой. Полный отчёт также скопирован в буфер обмена.</p>`, [
+      { text: "Отмена" },
+      { text: "Открыть GitHub", cls: "primary", onClick: () => {
+        copyText(report);
+        let r = report;
+        if (r.length > 5500) r = r.slice(0, 5500) + "\n… (полный текст скопирован в буфер обмена — вставьте его ниже)";
+        const ver = (report.match(/^Qwidamp (.+)$/m) || [, "?"])[1];
+        openExternal("https://github.com/anridro/qwidamp/issues/new?template=bug.yml&title=" + encodeURIComponent("Ошибка в Qwidamp " + ver)
+          + "&app=" + encodeURIComponent("Android " + ver) + "&log=" + encodeURIComponent(r));
+      } }]);
+  }
 
   // ---------------------------------------------------------------- старт
   async function boot() {
@@ -675,7 +1117,7 @@
     setMode("lib");
 
     const st = await fetch("/api/status").then(r => r.json()).catch(() => ({}));
-    if (!st.loggedIn) { showLogin(); return; }
+    if (!st.loggedIn) { showLogin(); afterStart(); return; }
     try {
       const acc = await api("account/status");
       S.uid = acc && acc.account && acc.account.uid;
@@ -685,6 +1127,19 @@
       if (!S.plus) toast("Без Яндекс Плюса доступны только отрывки треков", 4000);
     } catch (e) { msg("Нет связи с Яндекс Музыкой: " + esc(e.message)); return; }
     switchTab("wave");
+    afterStart();
+  }
+  async function afterStart() {
+    if (localStorage.getItem("autoplay") === "1" && !wa.getPlaylistTracks().length) setTimeout(resumeLast, 1200);
+    const d = await fetch("/api/diag/info").then(x => x.json()).catch(() => null);
+    if (!d) return;
+    if (d.crashUnseen) {
+      post("/api/diag/seen");
+      modal("Qwidamp аварийно закрылся", `<p>В прошлый раз приложение упало. Отчёт поможет исправить ошибку.</p><pre>${esc(d.lastCrash.slice(0, 1200))}</pre>`, [
+        { text: "Не сейчас" }, { text: "Самодиагностика и отчёт", cls: "primary", onClick: () => { runDiag(); return true; } }]);
+      return;
+    }
+    if (d.autoUpdate && Date.now() - (+d.updateChecked || 0) > 24 * 3600e3) setTimeout(() => checkUpdate(false), 4000);
   }
   boot();
 })();

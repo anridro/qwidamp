@@ -28,6 +28,8 @@
       <button data-tab="playlists">Плейлисты</button>
       <button data-tab="chart">Чарт</button>
       <button data-tab="search">Поиск</button>
+      <button data-tab="radio">Радио</button>
+      <button data-tab="nas">NAS</button>
       <button data-tab="settings" title="Настройки">⚙</button>
     </nav>
     <div id="searchbar" hidden>
@@ -54,6 +56,7 @@
         <summary>Ввести OAuth-токен вручную</summary>
         <form id="tokenform"><input id="token" placeholder="y0_…" autocomplete="off"><button>Сохранить</button></form>
       </details>
+      <button id="login-skip" class="btn" style="width:100%;margin-top:12px">Без входа — только радио и NAS</button>
     </div>
     <div id="login-step2" hidden>
       <p>Откройте страницу Яндекса и введите код:</p>
@@ -65,6 +68,7 @@
   </div>
 </div>
 
+<div id="modal" hidden><div class="box"><div class="m-title"></div><div class="m-body"></div><div class="m-btns"></div></div></div>
 <div id="toast" hidden></div>
 <input type="file" id="skinfile" accept=".wsz,.zip,application/zip,application/octet-stream" hidden>
 <script type="module">
