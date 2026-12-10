@@ -498,18 +498,50 @@
       setTimeout(() => $("#q").focus(), 50);
     },
     async radio() {
-      const mine = myStations();
-      setHead(`<span class="grow">Радио</span><button class="btn" id="h-addst">+ Станция</button>`);
+      checkGen++;
+      S.radioSearch = "";
+      msg("Загрузка каталога…");
+      await loadCatalog();
+      const all = allStations();
+      const e = edits();
+      const groups = new Map();
+      all.forEach(st => { if (!groups.has(st.group)) groups.set(st.group, []); groups.get(st.group).push(st); });
+      const favs = all.filter(st => e.fav.includes(st.url));
+      setHead(`<input id="rq" type="search" placeholder="Поиск по ${all.length} станциям" style="flex:1;min-width:0;background:#000;color:#00ff3c;border:1px solid #3a3a52;padding:7px;font:inherit">` +
+        `<button class="btn" id="h-addst">+</button><button class="btn" id="h-rmenu">⋯</button>`);
       $("#h-addst").onclick = addStationDialog;
+      $("#h-rmenu").onclick = radioMenu;
+      let tmo = null;
+      $("#rq").oninput = ev => {
+        clearTimeout(tmo);
+        tmo = setTimeout(() => {
+          const q = ev.target.value.trim().toLowerCase();
+          if (!q) return tabs.radio();
+          S.radioSearch = q;
+          const found = allStations().filter(st => (st.name + " " + st.group).toLowerCase().includes(q));
+          list.innerHTML = "";
+          const frag = document.createDocumentFragment();
+          found.slice(0, 300).forEach(st => frag.appendChild(stationRow(st)));
+          list.appendChild(frag);
+          if (!found.length) list.innerHTML = `<div class="msg">Ничего не найдено</div>`;
+          markPlaying();
+          checkStations(found.slice(0, 30));
+        }, 250);
+      };
       list.innerHTML = "";
-      if (mine.length) {
-        list.insertAdjacentHTML("beforeend", `<div class="crumbs">Мои станции</div>`);
-        mine.forEach(st => list.appendChild(stationRow(st, true)));
-      }
-      list.insertAdjacentHTML("beforeend", `<div class="crumbs">PromoDJ FM — электронная музыка</div>`);
-      PROMODJ.forEach(st => list.appendChild(stationRow(st, false)));
-      markPlaying();
-      checkStations([...mine, ...PROMODJ]);
+      const groupRow = (name, items, icon) => {
+        const row = document.createElement("div");
+        row.className = "row";
+        row.innerHTML = `<div class="ico">${icon}</div><div class="meta"><div class="t">${esc(name)}</div><div class="a">${items.length} станций</div></div><span class="d">›</span>`;
+        row.onclick = () => showStations(name, items, () => tabs.radio());
+        list.appendChild(row);
+      };
+      if (favs.length) groupRow("★ Избранное", favs, "⭐");
+      for (const [name, items] of groups) groupRow(name, items, name === "Мои станции" ? "🎙" : name.startsWith("PromoDJ") ? "🎛" : "📻");
+      const b = document.createElement("button");
+      b.className = "btn more"; b.textContent = "+ Добавить станцию по ссылке";
+      b.onclick = addStationDialog;
+      list.appendChild(b);
     },
     async nas() {
       if (S.nasPath) {
@@ -737,6 +769,12 @@
   }
 
   // ---------------------------------------------------------------- скины
+  $("#m3ufile").onchange = async e => {
+    const f = e.target.files[0];
+    if (f) importText(await f.text());
+    e.target.value = "";
+    closeModal();
+  };
   $("#skinfile").onchange = async e => {
     const f = e.target.files[0];
     if (!f) return;
@@ -829,6 +867,189 @@
   const saveStations = a => localStorage.setItem("stations", JSON.stringify(a));
   const radioStatus = {};
 
+  // ---- встроенный каталог (stations.m3u) + правки пользователя
+  // Правки: hidden — скрытые встроенные, renamed — новые названия, fav — избранное. Свои станции — в "stations".
+  const edits = () => { try { return Object.assign({ hidden: [], renamed: {}, fav: [] }, JSON.parse(localStorage.getItem("radioEdits") || "{}")); } catch (e) { return { hidden: [], renamed: {}, fav: [] }; } };
+  const saveEdits = e => localStorage.setItem("radioEdits", JSON.stringify(e));
+  function parseM3U(text, defGroup) {
+    const out = [];
+    let cur = null;
+    for (let line of String(text).split(/\r?\n/)) {
+      line = line.trim();
+      if (!line) continue;
+      if (line.startsWith("#EXTINF")) {
+        const g = line.match(/group-title="([^"]*)"/), logo = line.match(/tvg-logo="([^"]*)"/);
+        cur = { name: line.slice(line.lastIndexOf(",") + 1).trim(), group: g ? g[1] : defGroup, logo: logo ? logo[1] : "" };
+      } else if (!line.startsWith("#") && /^https?:\/\//i.test(line)) {
+        const urls = line.match(/https?:\/\/\S+?(?=https?:\/\/|$)/gi) || [line];
+        const url = urls[urls.length - 1]; // склеенные по ошибке ссылки — берём последнюю
+        out.push(Object.assign({ name: url.replace(/^https?:\/\//, "").split("/")[0], group: defGroup, logo: "" }, cur || {}, { url }));
+        cur = null;
+      }
+    }
+    return out;
+  }
+  let catalog = null;
+  async function loadCatalog() {
+    if (!catalog) {
+      const t = await fetch("stations.m3u").then(r => r.text()).catch(() => "");
+      const seen = new Set();
+      catalog = parseM3U(t, "Разное").filter(s => !seen.has(s.url) && seen.add(s.url));
+    }
+    return catalog;
+  }
+  function allStations() {
+    const e = edits(), hid = new Set(e.hidden);
+    const built = [...PROMODJ.map(x => Object.assign({ group: "PromoDJ FM" }, x)), ...(catalog || [])]
+      .filter(x => !hid.has(x.url)).map(x => Object.assign({}, x, { name: e.renamed[x.url] || x.name, builtin: true }));
+    const mine = myStations().map(x => Object.assign({ group: "Мои станции" }, x, { mine: true }));
+    return [...mine, ...built];
+  }
+  const isFav = url => edits().fav.includes(url);
+  function toggleFav(st) {
+    const e = edits();
+    e.fav = e.fav.includes(st.url) ? e.fav.filter(u => u !== st.url) : [...e.fav, st.url];
+    saveEdits(e);
+    return e.fav.includes(st.url);
+  }
+
+  let checkGen = 0;
+  async function checkStations(items) {
+    const gen = ++checkGen;
+    const queue = items.filter(st => !(radioStatus[st.url] && Date.now() - radioStatus[st.url].at < 180000));
+    const worker = async () => {
+      while (queue.length && gen === checkGen) {
+        const st = queue.shift();
+        const r = await fetch("/api/radio/check?u=" + encodeURIComponent(st.url)).then(x => x.json()).catch(() => ({ ok: false, error: "нет связи" }));
+        radioStatus[st.url] = Object.assign(r, { at: Date.now() });
+        const row = list.querySelector(`.row[data-st="${CSS.escape(st.url)}"]`);
+        if (row) paintStation(row, st);
+      }
+    };
+    await Promise.all([worker(), worker(), worker()]);
+  }
+  function paintStation(row, st) {
+    const r = radioStatus[st.url];
+    const dot = $(".dot", row), sub = $(".a", row);
+    dot.className = "dot" + (r ? (r.ok ? " on" : " off") : "");
+    const where = S.radioSearch ? st.group + " · " : "";
+    sub.textContent = where + (!r ? "…" : r.ok ? "в эфире" + (r.type === "HLS" ? " · HLS" : "") + (r.bitrate ? " · " + r.bitrate + " кбит/с" : "") : (r.error || "не вещает"));
+  }
+  function stationRow(st) {
+    const row = document.createElement("div");
+    row.className = "row";
+    row.dataset.st = st.url;
+    row.dataset.url = "/radio?u=" + encodeURIComponent(st.url);
+    const fav = isFav(st.url);
+    row.innerHTML = (st.logo ? `<img loading="lazy" src="${esc(st.logo)}" alt="" onerror="this.outerHTML='<div class=ico>📻</div>'">` : `<div class="ico">📻</div>`) +
+      `<div class="meta"><div class="t">${esc(st.name)}</div><div class="a"></div></div><span class="dot"></span>` +
+      `<button class="like${fav ? " on" : ""}" data-act="fav" aria-label="Избранное">★</button><button class="like" data-act="edit" aria-label="Изменить">⋮</button>`;
+    row.onclick = e => {
+      const act = e.target.dataset && e.target.dataset.act;
+      if (act === "fav") { e.stopPropagation(); e.target.classList.toggle("on", toggleFav(st)); return; }
+      if (act === "edit") { e.stopPropagation(); return editStation(st); }
+      const r = radioStatus[st.url];
+      if (r && !r.ok) toast("Похоже, станция не вещает — всё равно пробую");
+      playStation(st);
+    };
+    paintStation(row, st);
+    return row;
+  }
+  function editStation(st) {
+    modal(st.name, `<div class="form">
+      <label>Название</label><input id="es-name" value="${esc(st.name)}">
+      ${st.mine ? `<label>Ссылка</label><input id="es-url" value="${esc(st.url)}" inputmode="url">` : `<p class="muted">${esc(st.group)} · ${esc(st.url)}</p>`}</div>`, [
+      { text: st.mine ? "Удалить" : "Скрыть", cls: "danger", onClick: () => {
+        if (st.mine) saveStations(myStations().filter(x => x.url !== st.url));
+        else { const e = edits(); e.hidden = [...new Set([...e.hidden, st.url])]; saveEdits(e); }
+        toast(st.mine ? "Станция удалена" : "Станция скрыта — вернуть: ⋯ → Сбросить правки");
+        tabs.radio();
+      } },
+      { text: "Отмена" },
+      { text: "Сохранить", cls: "primary", onClick: () => {
+        const name = $("#es-name").value.trim() || st.name;
+        if (st.mine) {
+          const url = ($("#es-url").value || st.url).trim();
+          saveStations(myStations().map(x => x.url === st.url ? Object.assign({}, x, { name, url }) : x));
+        } else {
+          const e = edits(); e.renamed[st.url] = name; saveEdits(e);
+        }
+        tabs.radio();
+      } }]);
+  }
+  function addStationDialog() {
+    modal("Добавить радиостанцию", `<div class="form">
+      <label>Название</label><input id="st-name" placeholder="Моё радио">
+      <label>Ссылка на поток или плейлист (.m3u, .pls, HLS .m3u8)</label><input id="st-url" placeholder="https://…" inputmode="url"></div>
+      <p id="st-err" class="err"></p>`, [{ text: "Отмена" }, { text: "Проверить и добавить", cls: "primary", onClick: async b => {
+        const name = $("#st-name").value.trim(), url = $("#st-url").value.trim();
+        if (!/^https?:\/\//i.test(url)) { $("#st-err").textContent = "Нужна ссылка, начинающаяся с http:// или https://"; return true; }
+        b.textContent = "Проверяю…";
+        const r = await fetch("/api/radio/check?u=" + encodeURIComponent(url)).then(x => x.json()).catch(() => ({ ok: false, error: "нет связи" }));
+        if (!r.ok) { b.textContent = "Проверить и добавить"; $("#st-err").textContent = "Не отвечает: " + (r.error || "") + ". Проверьте ссылку."; return true; }
+        const st = { name: name || r.name || url.replace(/^https?:\/\//, "").split("/")[0], url: r.stream || url };
+        saveStations([...myStations().filter(x => x.url !== st.url), st]);
+        radioStatus[st.url] = Object.assign(r, { at: Date.now() });
+        toast("Станция добавлена в «Мои станции»");
+        tabs.radio();
+      } }]);
+    setTimeout(() => $("#st-name").focus(), 50);
+  }
+  function importDialog() {
+    modal("Импорт плейлиста .m3u", `<p>Станции из плейлиста добавятся в «Мои станции» (с группами из файла). Повторы пропускаются.</p>
+      <div class="form"><label>Ссылка на .m3u</label><input id="im-url" placeholder="https://…/radio.m3u" inputmode="url"></div>
+      <p id="im-err" class="err"></p>`, [
+      { text: "Из файла…", onClick: () => { $("#m3ufile").click(); } },
+      { text: "Отмена" },
+      { text: "Загрузить", cls: "primary", onClick: async b => {
+        const u = $("#im-url").value.trim();
+        if (!/^https?:\/\//i.test(u)) { $("#im-err").textContent = "Нужна ссылка http(s)://"; return true; }
+        b.textContent = "Загружаю…";
+        const r = await fetch("/api/fetch?u=" + encodeURIComponent(u));
+        const t = await r.text();
+        if (!r.ok) { b.textContent = "Загрузить"; $("#im-err").textContent = t; return true; }
+        importText(t);
+      } }]);
+  }
+  function importText(t) {
+    const got = parseM3U(t, "Мои станции");
+    if (!got.length) return toast("В файле нет станций");
+    const have = new Set(myStations().map(x => x.url));
+    const add = got.filter(x => !have.has(x.url)).map(x => ({ name: x.name, url: x.url, logo: x.logo, group: x.group === "Мои станции" ? "Мои станции" : x.group + " (мои)" }));
+    saveStations([...myStations(), ...add]);
+    toast(`Добавлено станций: ${add.length}`);
+    tabs.radio();
+  }
+  function exportM3U() {
+    const lines = ["#EXTM3U"];
+    allStations().forEach(st => lines.push(`#EXTINF:-1 group-title="${st.group}"${st.logo ? ` tvg-logo="${st.logo}"` : ""},${st.name}`, st.url));
+    copyText(lines.join("\n") + "\n");
+    toast(`Плейлист (${allStations().length} станций) скопирован в буфер обмена`, 4000);
+  }
+  function radioMenu() {
+    const e = edits();
+    modal("Радио — каталог", `<p class="muted">Встроенный каталог: ${(catalog || []).length + PROMODJ.length} станций. Скрыто: ${e.hidden.length}, переименовано: ${Object.keys(e.renamed).length}, в избранном: ${e.fav.length}. Своих: ${myStations().length}.</p>`, [
+      { text: "Импорт .m3u", onClick: () => { importDialog(); return true; } },
+      { text: "Экспорт", onClick: () => { exportM3U(); } },
+      { text: "Сбросить правки", cls: "danger", onClick: () => {
+        modal("Сбросить правки каталога?", "Вернутся скрытые станции и исходные названия. Избранное и «Мои станции» сохранятся.", [{ text: "Отмена" }, { text: "Сбросить", cls: "danger", onClick: () => {
+          const e2 = edits(); saveEdits({ hidden: [], renamed: {}, fav: e2.fav }); toast("Правки сброшены"); tabs.radio(); } }]);
+        return true;
+      } },
+      { text: "Закрыть" }]);
+  }
+  function showStations(title, items, back) {
+    list.innerHTML = "";
+    setHead(`${back ? `<button class="btn" id="h-back">‹</button>` : ""}<span class="grow">${esc(title)} · ${items.length}</span>`);
+    if (back) $("#h-back").onclick = back;
+    if (!items.length) list.innerHTML = `<div class="msg">Ничего нет</div>`;
+    const frag = document.createDocumentFragment();
+    items.slice(0, 400).forEach(st => frag.appendChild(stationRow(st)));
+    list.appendChild(frag);
+    if (items.length > 400) list.insertAdjacentHTML("beforeend", `<div class="msg">Показаны первые 400 — уточните поиск</div>`);
+    markPlaying();
+    checkStations(items.slice(0, 60));
+  }
   function playStation(st) {
     S.queue = [];
     S.source = { kind: "radio", station: st };
@@ -860,61 +1081,6 @@
     setTimeout(tick, 2500);
     radioTimer = setInterval(tick, 10000);
   }
-  async function checkStations(items) {
-    for (const st of items) {
-      if (radioStatus[st.url] && Date.now() - radioStatus[st.url].at < 120000) continue;
-      const r = await fetch("/api/radio/check?u=" + encodeURIComponent(st.url)).then(x => x.json()).catch(() => ({ ok: false, error: "нет связи" }));
-      radioStatus[st.url] = Object.assign(r, { at: Date.now() });
-      const row = list.querySelector(`.row[data-st="${CSS.escape(st.url)}"]`);
-      if (row) paintStation(row, st);
-    }
-  }
-  function paintStation(row, st) {
-    const r = radioStatus[st.url];
-    const dot = $(".dot", row), sub = $(".a", row);
-    dot.className = "dot" + (r ? (r.ok ? " on" : " off") : "");
-    sub.textContent = !r ? "проверяю…" : r.ok ? "в эфире" + (r.bitrate ? " · " + r.bitrate + " кбит/с" : "") + (r.name && !st.promodj ? " · " + r.name : "") : r.error || "не вещает";
-  }
-  function stationRow(st, mine) {
-    const row = document.createElement("div");
-    row.className = "row";
-    row.dataset.st = st.url;
-    row.dataset.url = "/radio?u=" + encodeURIComponent(st.url);
-    row.innerHTML = `<div class="ico">📻</div><div class="meta"><div class="t">${esc(st.name)}</div><div class="a"></div></div><span class="dot"></span>` +
-      (mine ? `<button class="like" data-del="1" aria-label="Удалить">✕</button>` : "");
-    row.onclick = e => {
-      if (e.target.dataset.del) {
-        e.stopPropagation();
-        return modal("Удалить станцию?", esc(st.name), [{ text: "Отмена" }, { text: "Удалить", cls: "danger", onClick: () => {
-          saveStations(myStations().filter(x => x.url !== st.url)); tabs.radio(); } }]);
-      }
-      const r = radioStatus[st.url];
-      if (r && !r.ok) toast("Похоже, станция не вещает — всё равно пробую");
-      playStation(st);
-    };
-    paintStation(row, st);
-    return row;
-  }
-  function addStationDialog() {
-    modal("Добавить радиостанцию", `<div class="form">
-      <label>Название</label><input id="st-name" placeholder="Моё радио">
-      <label>Ссылка на поток или плейлист (.m3u, .pls)</label><input id="st-url" placeholder="https://…" inputmode="url"></div>
-      <p class="muted">Подойдёт почти любое интернет-радио: ссылку на поток обычно можно найти на сайте станции или в каталогах вроде radio-browser.info.</p>
-      <p id="st-err" class="err"></p>`, [{ text: "Отмена" }, { text: "Проверить и добавить", cls: "primary", onClick: async b => {
-        const name = $("#st-name").value.trim(), url = $("#st-url").value.trim();
-        if (!/^https?:\/\//i.test(url)) { $("#st-err").textContent = "Нужна ссылка, начинающаяся с http:// или https://"; return true; }
-        b.textContent = "Проверяю…";
-        const r = await fetch("/api/radio/check?u=" + encodeURIComponent(url)).then(x => x.json()).catch(() => ({ ok: false, error: "нет связи" }));
-        if (!r.ok) { b.textContent = "Проверить и добавить"; $("#st-err").textContent = "Не отвечает: " + (r.error || "") + ". Проверьте ссылку."; return true; }
-        const st = { name: name || r.name || url.replace(/^https?:\/\//, "").split("/")[0], url: r.stream || url };
-        saveStations([...myStations().filter(x => x.url !== st.url), st]);
-        radioStatus[st.url] = Object.assign(r, { at: Date.now() });
-        toast("Станция добавлена");
-        tabs.radio();
-      } }]);
-    setTimeout(() => $("#st-name").focus(), 50);
-  }
-
   // ---------------------------------------------------------------- NAS (сетевая папка SMB)
   const nasUrl = (id, p) => "/nas/file?id=" + encodeURIComponent(id) + "&p=" + encodeURIComponent(p);
   const baseName = n => n.replace(/\.[^.]+$/, "");

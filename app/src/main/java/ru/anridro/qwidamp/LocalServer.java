@@ -389,6 +389,20 @@ public class LocalServer {
         }
         if (p.startsWith("/api/nas/")) { nasApi(r, out); return; }
         if (p.equals("/api/radio/check")) { send(out, 200, json, radioCheck(r.param("u")).getBytes(StandardCharsets.UTF_8), null); return; }
+        if (p.equals("/api/fetch")) {
+            // загрузка плейлиста .m3u по ссылке (для импорта станций)
+            String u = nz(r.param("u"));
+            try {
+                if (!u.matches("(?i)^https?://\\S+")) throw new IOException("нужна ссылка http(s)://");
+                Resp res = http("GET", u, null, null, null, null);
+                if (res.code >= 400) throw new IOException("HTTP " + res.code);
+                if (res.body.length > 5_000_000) throw new IOException("файл слишком большой");
+                send(out, 200, "text/plain; charset=utf-8", res.body, null);
+            } catch (Exception e) {
+                send(out, 502, "text/plain; charset=utf-8", errText(e).getBytes(StandardCharsets.UTF_8), null);
+            }
+            return;
+        }
         if (p.equals("/api/radio/now")) {
             String t = radioTitles.get(nz(r.param("u")));
             send(out, 200, json, ("{\"title\":" + (t == null ? "null" : quote(t)) + "}").getBytes(StandardCharsets.UTF_8), null);
@@ -768,10 +782,142 @@ public class LocalServer {
         return u.matches(".*\\.(m3u8?|pls)(\\?.*)?$") && !t.startsWith("audio/") || t.contains("mpegurl") || t.contains("scpls");
     }
 
+    // ------------------------------------------------------------------ HLS (Radio Record и др.)
+
+    static final class Hls {
+        String url;          // адрес медиаплейлиста (после выбора варианта)
+        int target = 6;
+        long firstSeq;
+        java.util.List<String> segments = new java.util.ArrayList<>();
+        String artist, title;
+    }
+
+    /** Загрузить плейлист HLS; мастер-плейлист разворачивается в вариант с наибольшим битрейтом. */
+    Hls hlsLoad(String url, int depth) throws IOException {
+        HttpURLConnection c = open("GET", url, null);
+        int code = c.getResponseCode();
+        if (code >= 400) { c.disconnect(); throw new IOException("HTTP " + code + (code == 404 ? " (не вещает)" : "")); }
+        String finalUrl = c.getURL().toString();
+        String body = new String(readAll(c.getInputStream()), StandardCharsets.UTF_8);
+        c.disconnect();
+        if (!body.contains("#EXTM3U")) throw new IOException("не плейлист HLS");
+        String[] lines = body.split("\\r?\\n");
+        if (body.contains("#EXT-X-STREAM-INF")) {
+            if (depth > 2) throw new IOException("слишком много вложенных плейлистов");
+            long best = -1;
+            String pick = null;
+            for (int i = 0; i < lines.length - 1; i++) {
+                if (!lines[i].startsWith("#EXT-X-STREAM-INF")) continue;
+                Matcher m = Pattern.compile("BANDWIDTH=(\\d+)").matcher(lines[i]);
+                long bw = m.find() ? Long.parseLong(m.group(1)) : 0;
+                String next = lines[i + 1].trim();
+                if (!next.isEmpty() && !next.startsWith("#") && bw > best) { best = bw; pick = next; }
+            }
+            if (pick == null) throw new IOException("в HLS нет вариантов потока");
+            return hlsLoad(new URL(new URL(finalUrl), pick).toString(), depth + 1);
+        }
+        Hls hl = new Hls();
+        hl.url = finalUrl;
+        for (String l : lines) {
+            l = l.trim();
+            if (l.startsWith("#EXT-X-TARGETDURATION:")) try { hl.target = Integer.parseInt(l.substring(22).trim()); } catch (NumberFormatException ignored) { }
+            else if (l.startsWith("#EXT-X-MEDIA-SEQUENCE:")) try { hl.firstSeq = Long.parseLong(l.substring(22).trim()); } catch (NumberFormatException ignored) { }
+            else if (l.startsWith("#EXT-X-DATERANGE") || l.startsWith("#EXTINF")) {
+                Matcher a = Pattern.compile("X-ARTIST=\"([^\"]*)\"").matcher(l), t = Pattern.compile("X-TITLE=\"([^\"]*)\"").matcher(l);
+                if (a.find()) hl.artist = a.group(1);
+                if (t.find()) hl.title = t.group(1);
+                Matcher st = Pattern.compile("title=\"([^\"]*)\"").matcher(l);
+                if (hl.title == null && st.find()) hl.title = st.group(1);
+            } else if (!l.isEmpty() && !l.startsWith("#")) {
+                hl.segments.add(new URL(new URL(finalUrl), l).toString());
+            }
+        }
+        if (hl.segments.isEmpty()) throw new IOException("в HLS нет сегментов");
+        return hl;
+    }
+
+    /** Пропустить ID3-заголовок в начале сегмента AAC/MP3 («упакованное аудио» HLS). */
+    static int id3Skip(byte[] b) {
+        if (b.length > 10 && b[0] == 'I' && b[1] == 'D' && b[2] == '3') {
+            int size = ((b[6] & 0x7f) << 21) | ((b[7] & 0x7f) << 14) | ((b[8] & 0x7f) << 7) | (b[9] & 0x7f);
+            int skip = 10 + size + ((b[5] & 0x10) != 0 ? 10 : 0);
+            return Math.min(skip, b.length);
+        }
+        return 0;
+    }
+
+    /** HLS → непрерывный поток: сегменты AAC/MP3 склеиваются по мере появления. */
+    private void hls(Req r, OutputStream out, String url) throws IOException {
+        Hls hl;
+        try {
+            hl = hlsLoad(url, 0);
+        } catch (Exception e) {
+            Diag.add(store, "радио", url + ": " + errText(e));
+            send(out, 502, "text/plain; charset=utf-8", errText(e).getBytes(StandardCharsets.UTF_8), null);
+            return;
+        }
+        String first = hl.segments.get(0).toLowerCase(Locale.ROOT);
+        if (first.matches(".*\\.(ts|mp4|m4s)(\\?.*)?$")) {
+            Diag.add(store, "радио", url + ": HLS с видеоконтейнером (" + first.replaceAll(".*\\.", "") + ") не поддерживается");
+            send(out, 415, "text/plain; charset=utf-8", "Этот формат HLS не поддерживается".getBytes(StandardCharsets.UTF_8), null);
+            return;
+        }
+        String type = first.matches(".*\\.mp3(\\?.*)?$") ? "audio/mpeg" : "audio/aac";
+        out.write(("HTTP/1.1 200 OK\r\nContent-Type: " + type + "\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n").getBytes(StandardCharsets.ISO_8859_1));
+        // начинаем с последних 3 сегментов (как обычные плееры), дальше — только новые
+        long next = hl.firstSeq + Math.max(0, hl.segments.size() - 3);
+        String key = r.param("u");
+        int errors = 0;
+        while (running) {
+            if (hl.artist != null || hl.title != null)
+                radioTitles.put(key, (hl.artist != null && !hl.artist.isEmpty() ? hl.artist + " - " : "") + nz(hl.title));
+            for (int i = 0; i < hl.segments.size(); i++) {
+                long seq = hl.firstSeq + i;
+                if (seq < next) continue;
+                byte[] b;
+                try {
+                    HttpURLConnection c = open("GET", hl.segments.get(i), null);
+                    b = readAll(c.getInputStream());
+                    c.disconnect();
+                    errors = 0;
+                } catch (IOException e) {
+                    if (++errors > 5) return;
+                    continue;
+                }
+                int skip = id3Skip(b);
+                if (b.length > skip + 188 && b[skip] == 0x47 && b[skip + 188] == 0x47) {
+                    // внутри MPEG-TS, а не чистый AAC/MP3 — браузерный плеер такое не играет
+                    Diag.add(store, "радио", url + ": HLS в контейнере MPEG-TS не поддерживается");
+                    return;
+                }
+                out.write(b, skip, b.length - skip); // клиент закрыл — SocketException завершит поток
+                out.flush();
+                next = seq + 1;
+            }
+            try { Thread.sleep(Math.max(1000, hl.target * 500L)); } catch (InterruptedException e) { return; }
+            try {
+                hl = hlsLoad(hl.url, 2);
+                if (next < hl.firstSeq) next = hl.firstSeq; // отстали — догоняем
+            } catch (Exception e) {
+                if (++errors > 5) return;
+            }
+        }
+    }
+
     /** Проверка станции: в эфире ли, название, формат; для плейлистов — адрес потока. */
     String radioCheck(String url) {
         if (url == null || !url.matches("(?i)^https?://\\S+")) return "{\"ok\":false,\"error\":\"Нужна ссылка http(s)://\"}";
         long t = System.currentTimeMillis();
+        if (url.toLowerCase(Locale.ROOT).matches(".*\\.m3u8(\\?.*)?$")) {
+            try {
+                Hls hl = hlsLoad(url, 0);
+                String seg = hl.segments.get(0).toLowerCase(Locale.ROOT);
+                if (seg.matches(".*\\.(ts|mp4|m4s)(\\?.*)?$")) return "{\"ok\":false,\"error\":\"формат HLS не поддерживается\"}";
+                return "{\"ok\":true,\"code\":200,\"type\":\"HLS\",\"name\":null,\"bitrate\":null,\"ms\":" + (System.currentTimeMillis() - t) + "}";
+            } catch (Exception e) {
+                return "{\"ok\":false,\"error\":" + quote(errText(e)) + "}";
+            }
+        }
         HttpURLConnection c = null;
         try {
             Map<String, String> h = new HashMap<>();
@@ -808,6 +954,7 @@ public class LocalServer {
     private void radio(Req r, OutputStream out) throws IOException {
         String url = r.param("u");
         if (url == null || !url.matches("(?i)^https?://\\S+")) { send(out, 400, "text/plain", "bad url".getBytes(), null); return; }
+        if (url.toLowerCase(Locale.ROOT).matches(".*\\.m3u8(\\?.*)?$")) { hls(r, out, url); return; }
         Map<String, String> h = new HashMap<>();
         h.put("Icy-MetaData", "1");
         HttpURLConnection c;
