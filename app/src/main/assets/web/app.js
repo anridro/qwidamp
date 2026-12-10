@@ -729,7 +729,7 @@
         list.appendChild(row);
       };
       if (favs.length) groupRow("★ Избранное", favs, "⭐");
-      for (const [name, items] of groups) groupRow(name, items, name === "Мои станции" ? "🎙" : name.startsWith("PromoDJ") ? "🎛" : "📻");
+      for (const [name, items] of groups) groupRow(name, items, name === "Мои станции" ? "🎙" : "📻");
       const b = document.createElement("button");
       b.className = "btn more"; b.textContent = "+ Добавить станцию по ссылке";
       b.onclick = addStationDialog;
@@ -1170,11 +1170,6 @@
   window.addEventListener("unhandledrejection", e => logError("промис", e.reason && (e.reason.stack || e.reason.message) || e.reason));
 
   // ---------------------------------------------------------------- радио
-  // Официальный список каналов PromoDJ (promodj.com/radio/channels-hq.m3u)
-  const PROMODJ = [["TOP 100", "top100"], ["Channel 5", "channel5"], ["Klubb", "klubb"], ["Dubstep", "dubstep"], ["Nu", "nu"],
-    ["Too Nu", "toonu"], ["Yo", "yo"], ["Full Moon", "fullmoon"], ["Vata", "vata"], ["300kmh", "300kmh"], ["186mph", "186mph"],
-    ["Deep", "deep"], ["Too Deep", "toodeep"], ["Mini", "mini"], ["Pop", "pop"], ["Old-School", "oldschool"], ["Strange", "strange"]]
-    .map(([name, id]) => ({ name: "PromoDJ " + name, url: `http://radio.promodj.com/${id}-192`, promodj: true }));
   const myStations = () => { try { return JSON.parse(localStorage.getItem("stations") || "[]"); } catch (e) { return []; } };
   const saveStations = a => localStorage.setItem("stations", JSON.stringify(a));
   const radioStatus = {};
@@ -1212,7 +1207,7 @@
   }
   function allStations() {
     const e = edits(), hid = new Set(e.hidden);
-    const built = [...PROMODJ.map(x => Object.assign({ group: "PromoDJ FM" }, x)), ...(catalog || [])]
+    const built = (catalog || [])
       .filter(x => !hid.has(x.url)).map(x => Object.assign({}, x, { name: e.renamed[x.url] || x.name, builtin: true }));
     const mine = myStations().map(x => Object.assign({ group: "Мои станции" }, x, { mine: true }));
     return [...mine, ...built];
@@ -1340,7 +1335,7 @@
   }
   function radioMenu() {
     const e = edits();
-    modal("Радио — каталог", `<p class="muted">Встроенный каталог: ${(catalog || []).length + PROMODJ.length} станций. Скрыто: ${e.hidden.length}, переименовано: ${Object.keys(e.renamed).length}, в избранном: ${e.fav.length}. Своих: ${myStations().length}.</p>`, [
+    modal("Радио — каталог", `<p class="muted">Встроенный каталог: ${(catalog || []).length} станций. Скрыто: ${e.hidden.length}, переименовано: ${Object.keys(e.renamed).length}, в избранном: ${e.fav.length}. Своих: ${myStations().length}.</p>`, [
       { text: "Импорт .m3u", onClick: () => { importDialog(); return true; } },
       { text: "Экспорт", onClick: () => { exportM3U(); } },
       { text: "Сбросить правки", cls: "danger", onClick: () => {

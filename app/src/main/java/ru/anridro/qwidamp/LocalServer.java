@@ -1295,8 +1295,8 @@ public class LocalServer {
         }
 
         sb.append("\n— Радио\n");
-        String rc = radioCheck("http://radio.promodj.com/top100-192");
-        sb.append("PromoDJ (TOP 100): ").append("true".equals(jsonRaw(rc, "ok")) ? "в эфире, " + nz(jsonRaw(rc, "ms")) + " мс" : nz(jsonStr(rc, "error"), "не вещает")).append('\n');
+        String rc = radioCheck("https://hls-01-radiorecord.hostingradio.ru/record-party/96/playlist.m3u8");
+        sb.append("Радио Record (Party 24/7): ").append("true".equals(jsonRaw(rc, "ok")) ? "в эфире, " + nz(jsonRaw(rc, "ms")) + " мс" : nz(jsonStr(rc, "error"), "не вещает")).append('\n');
 
         sb.append("\n— Обновления\n");
         sb.append("GitHub: ").append(probe("GET", githubApi + "/repos/anridro/qwidamp", null)).append('\n');
