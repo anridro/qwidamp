@@ -3,6 +3,7 @@ name: Сборка APK
 on:
   push:
     branches: [main]
+    paths-ignore: ["README.md", "CHANGELOG.md", "docs/**", ".gitattributes", ".github/ISSUE_TEMPLATE/**"]
   workflow_dispatch:
 
 permissions:
