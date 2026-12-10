@@ -21,10 +21,11 @@ button { font: inherit; color: inherit; }
 #preset-list { position: relative; }
 #preset-list .row { padding: 11px 14px; font-size: 13px; }
 /* горизонтальный экран: магнитола, планшет */
-#app.land { display: grid; grid-template-columns: auto 1fr; grid-template-rows: 1fr auto; }
+#app.land { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: 1fr auto; }
 #app.land #wa-wrap { grid-column: 1; grid-row: 1 / span 2; height: auto !important; min-height: 0; }
 #app.land #lib { grid-column: 2; grid-row: 1; display: flex !important; border-top: 0; border-left: 2px solid #2b2b3d; }
-#app.land #modebar { grid-column: 2; grid-row: 2; }
+#app.land #modebar { grid-column: 2; grid-row: 2; min-width: 0; }
+#app.land #lib { min-width: 0; }
 #app.land #mode-player { display: none; }
 #app.land.mode-viz #wa-wrap { grid-column: 1 / span 2; grid-row: 1; width: auto !important; }
 #app.land.mode-viz #lib { display: none !important; }
@@ -83,13 +84,21 @@ button { font: inherit; color: inherit; }
 .wave-moods button.on { border-color: #00ff3c; color: #00ff3c; }
 
 /* --- нижняя панель --- */
-#modebar { flex: none; display: flex; background: #23232f; border-top: 1px solid #000;
-  padding-bottom: env(safe-area-inset-bottom); }
-#modebar button { flex: 1; background: none; border: 0; padding: 11px; color: #9a9ab0; }
-#modebar button.on { color: #00ff3c; }
-#modebar #qbtn { flex: none; min-width: 64px; margin: 6px 8px 6px 0; padding: 4px 8px; border: 1px solid #3a3a52; border-radius: 4px;
-  font: bold 12px monospace; color: #ffcc00; background: #14141c; }
-#modebar #qbtn.flac { color: #00ff3c; border-color: #00ff3c; box-shadow: 0 0 6px #00ff3c55; }
+#modebar { flex: none; display: flex; align-items: center; gap: 6px; padding: 7px 8px calc(7px + env(safe-area-inset-bottom));
+  background: linear-gradient(#3e3e58, #23232f 55%, #1a1a24); border-top: 2px solid #7a7a96; box-shadow: inset 0 1px 0 #10101a; }
+/* кнопки как EQ / PL в Winamp 2: серая фаска, светодиод слева */
+#modebar button { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 7px;
+  height: 38px; padding: 0 6px; font: bold 13px/1 "Arial Narrow", Arial, sans-serif; letter-spacing: .5px; text-transform: uppercase;
+  color: #20202c; background: linear-gradient(#d6d6e4, #a2a2b8 60%, #8a8aa2); border: 2px solid; border-color: #f0f0fa #4a4a60 #3a3a50 #e4e4f0;
+  border-radius: 1px; white-space: nowrap; overflow: hidden; text-shadow: 0 1px 0 #e8e8f2; }
+#modebar button:not(#qbtn)::before { content: ""; flex: none; width: 7px; height: 7px; background: #0b3a12; border: 1px solid #1a1a24; }
+#modebar button.on { background: linear-gradient(#8a8aa2, #a8a8be); border-color: #3a3a50 #e4e4f0 #f0f0fa #4a4a60; color: #000; }
+#modebar button.on::before { background: #00ff3c; box-shadow: 0 0 5px #00ff3c; }
+#modebar button:active { border-color: #3a3a50 #e4e4f0 #f0f0fa #4a4a60; }
+/* качество — как табло kbps: чёрное окошко с зелёными цифрами */
+#modebar #qbtn { flex: none; min-width: 64px; height: 30px; padding: 0 8px; background: #000; color: #00e000;
+  font: bold 14px/1 monospace; letter-spacing: 1px; text-shadow: 0 0 4px #00ff3c80; border: 2px solid; border-color: #1a1a24 #7a7a96 #7a7a96 #1a1a24; }
+#modebar #qbtn.flac { color: #00ff3c; box-shadow: 0 0 6px #00ff3c55; }
 
 /* --- вход --- */
 #login { position: fixed; inset: 0; background: #0b0b10ee; display: flex; align-items: center; justify-content: center; z-index: 100; padding: 16px; }

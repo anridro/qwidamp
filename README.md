@@ -7,10 +7,25 @@
 взят из [MarshalX/yandex-music-api](https://github.com/MarshalX/yandex-music-api) и
 [acherkashin/yandex-music-open-api](https://github.com/acherkashin/yandex-music-open-api).
 
+**[⬇ Скачать последнюю версию](https://github.com/anridro/qwidamp/releases/latest)** · [Что нового](CHANGELOG.md) · [Сообщить об ошибке](https://github.com/anridro/qwidamp/issues/new?template=bug.yml)
+
+<p>
+<img src="docs/phone.png" width="300" alt="Qwidamp на телефоне">
+<img src="docs/widgets.png" width="300" alt="Виджеты Qwidamp">
+</p>
+<img src="docs/car.png" width="620" alt="Qwidamp на магнитоле">
+
+## Установка
+
+1. Скачайте `Qwidamp-<версия>.apk` из [Releases](https://github.com/anridro/qwidamp/releases/latest) на телефон или магнитолу.
+2. Откройте файл и разрешите установку из этого источника.
+3. Дальше приложение обновляется само: ⚙ → «Обновления».
+
 ## Что умеет
 
 - **Моя волна** с выбором настроения, новые треки подгружаются сами
 - **Мне нравится**, ваши **плейлисты**, **чарт**, **поиск**; ♥ ставится прямо из списка или из уведомления
+- Заголовок окна «QWIDAMP», нижние кнопки в стиле Winamp 2
 - Окна Winamp: главное, эквалайзер, плейлист; режимы «Медиатека» (Winamp сверху, список снизу), «Плеер» (весь экран — Winamp) и «Визуал»
 - **Milkdrop** — визуализация под музыку, 107 пресетов (butterchurn): листание, случайный порядок, автосмена, выбор из списка, полноэкранный режим
 - Русские названия в бегущей строке Winamp — дорисован кириллический пиксельный шрифт под цвет скина

@@ -990,6 +990,95 @@
     st.textContent = css;
   }
 
+
+  // ---- «QWIDAMP» вместо «WINAMP» в заголовке главного окна (у любого скина)
+  // Находим надпись в картинке заголовка (столбцы, не похожие на полоски слева), закрашиваем полосками
+  // и пишем QWIDAMP своим пиксельным шрифтом цветами исходной надписи.
+  const TITLE_FONT = { // 6 строк, двойные штрихи — как у надписи Winamp
+    Q: [".####.", "##..##", "##..##", "##.###", "##..##", ".###.#"], W: ["##...##", "##...##", "##.#.##", "##.#.##", "#######", ".##.##."],
+    I: ["##", "##", "##", "##", "##", "##"], D: ["#####.", "##..##", "##..##", "##..##", "##..##", "#####."],
+    A: [".####.", "##..##", "##..##", "######", "##..##", "##..##"], M: ["##...##", "###.###", "#######", "##.#.##", "##...##", "##...##"],
+    P: ["#####.", "##..##", "##..##", "#####.", "##....", "##...."],
+  };
+  async function retitle(url) {
+    const img = new Image(); img.src = url; await img.decode();
+    const W = img.naturalWidth, H = img.naturalHeight;
+    if (W < 200 || H < 8) return null;
+    const c = document.createElement("canvas"); c.width = W; c.height = H;
+    const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(img, 0, 0);
+    const d = g.getImageData(0, 0, W, H), px = (x, y) => (y * W + x) * 4;
+    const lum = (x, y) => { const i = px(x, y); return d.data[i] * .3 + d.data[i + 1] * .59 + d.data[i + 2] * .11; };
+    const diff = (a, b) => { let s = 0; for (let y = 0; y < H; y++) for (let k = 0; k < 3; k++) s += Math.abs(d.data[px(a, y) + k] - d.data[px(b, y) + k]); return s / H; };
+    // надпись — столбцы, резко отличающиеся от соседей (полоски вдоль строки плавные); кластер около центра
+    const busy = x => diff(x, x - 1) > 25 || diff(x, x + 1) > 25;
+    let lo = -1, hi = -1, gap = 0;
+    for (let x = Math.round(W / 2); x > 60; x--) { if (busy(x)) { lo = x; gap = 0; } else if (lo > 0 && ++gap > 5) break; }
+    gap = 0;
+    for (let x = Math.round(W / 2); x < W - 50; x++) { if (busy(x)) { hi = x; gap = 0; } else if (hi > 0 && ++gap > 5) break; }
+    if (lo < 0 || hi < 0 || hi - lo < 15 || hi - lo > 130) return null;
+    // яркость букв и фона, строки с буквами
+    let bl = 0, dl = 255;
+    for (let y = 0; y < H; y++) for (let x = lo; x <= hi; x++) { const l = lum(x, y); bl = Math.max(bl, l); dl = Math.min(dl, l); }
+    if (bl - dl < 50) return null;
+    const mostFreq = test => {
+      const f = new Map(); let best = null, bn = 0;
+      for (let y = 0; y < H; y++) for (let x = lo; x <= hi; x++) {
+        if (!test(lum(x, y))) continue;
+        const i = px(x, y), k = d.data[i] + "," + d.data[i + 1] + "," + d.data[i + 2], n = (f.get(k) || 0) + 1;
+        f.set(k, n); if (n > bn) { bn = n; best = [d.data[i], d.data[i + 1], d.data[i + 2], 255]; }
+      }
+      return best;
+    };
+    const ink = mostFreq(l => l > bl - (bl - dl) * .25), plain = mostFreq(l => l < dl + (bl - dl) * .25);
+    let top = H, bot = -1;
+    for (let y = 0; y < H; y++) {
+      let n = 0; for (let x = lo; x <= hi; x++) if (lum(x, y) > bl - (bl - dl) * .35) n++;
+      if (n >= 3) { top = Math.min(top, y); bot = Math.max(bot, y); }
+    }
+    if (bot < 0 || !ink || !plain) return null;
+    const gh = bot - top + 1;
+    if (gh < 4) return null;
+    const text = "QWIDAMP";
+    const tw = [...text].reduce((s, ch) => s + TITLE_FONT[ch][0].length + 1, -1);
+    if (tw > hi - lo + 16) return null; // не влезает — оставляем как есть
+    const x0 = Math.round((lo + hi + 1 - tw) / 2);
+    // стираем старую надпись фоном и пишем новую
+    for (let y = Math.max(0, top - 1); y <= Math.min(H - 1, bot + 1); y++)
+      for (let x = Math.min(lo, x0 - 1); x <= Math.max(hi, x0 + tw); x++) d.data.set(plain, px(x, y));
+    let cx = x0;
+    for (const ch of text) {
+      const rows = TITLE_FONT[ch];
+      for (let yy = 0; yy < gh; yy++) {
+        const row = rows[Math.min(5, Math.floor(yy * 6 / gh))];
+        for (let xx = 0; xx < row.length; xx++) if (row[xx] === "#") d.data.set(ink, px(cx + xx, top + yy));
+      }
+      cx += rows[0].length + 1;
+    }
+    g.putImageData(d, 0, 0);
+    return c.toDataURL();
+  }
+  async function installTitle() {
+    const rules = [];
+    for (const sh of document.styleSheets) {
+      let list; try { list = sh.cssRules; } catch (e) { continue; }
+      for (const r of list || []) {
+        if (r.selectorText && /#title-bar$/.test(r.selectorText.trim()) && !/shade/.test(r.selectorText) && r.style && /url\(/.test(r.style.backgroundImage)) rules.push(r);
+      }
+    }
+    let css = "";
+    for (const r of rules) {
+      const m = r.style.backgroundImage.match(/url\("?(.*?)"?\)$/);
+      if (!m) continue;
+      const out = await retitle(m[1]).catch(() => null);
+      if (!out) continue;
+      const sel = r.selectorText.split(",").map(x => "html body " + x.trim()).join(",");
+      css += `${sel}{background-image:url(${out}) !important}\n`;
+    }
+    let st = document.getElementById("qw-title");
+    if (!st) { st = document.createElement("style"); st.id = "qw-title"; document.head.appendChild(st); }
+    st.textContent = css;
+  }
+
   // ---------------------------------------------------------------- скины
   $("#m3ufile").onchange = async e => {
     const f = e.target.files[0];
@@ -1002,7 +1091,7 @@
     if (!f) return;
     await fetch("/api/skin", { method: "POST", headers: { "Content-Type": "application/octet-stream" }, body: f });
     wa.setSkinFromUrl("/skin.wsz?" + Date.now());
-    wa.skinIsLoaded().then(() => setTimeout(() => installCyrillicFont().catch(() => { }), 300));
+    wa.skinIsLoaded().then(() => setTimeout(() => { installCyrillicFont().catch(() => { }); installTitle().catch(() => { }); }, 300));
     toast("Скин установлен");
     e.target.value = "";
   };
@@ -1678,7 +1767,7 @@
     await wa.renderInto($("#wa"));
     S.ready = true;
     refreshQuality();
-    installCyrillicFont().catch(() => { });
+    installCyrillicFont().catch(() => { }); installTitle().catch(() => { });
     layout();
     setMode("lib");
 

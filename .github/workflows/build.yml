@@ -55,13 +55,23 @@ jobs:
           name: Qwidamp-${{ env.QWIDAMP_VERSION }}
           path: out/*.apk
 
+      - name: Заметки к выпуску
+        run: |
+          {
+            echo "Яндекс Музыка в интерфейсе Webamp (Winamp 2) для Android."
+            echo "Скачайте **Qwidamp-${QWIDAMP_VERSION}.apk** ниже и установите на телефон или магнитолу (Android 8+)."
+            echo
+            echo "### Что нового"
+            awk -v v="## ${QWIDAMP_VERSION}" '$0==v{f=1;next} /^## /{f=0} f' CHANGELOG.md
+            echo
+            echo "Все изменения — в [CHANGELOG.md](https://github.com/${{ github.repository }}/blob/main/CHANGELOG.md). Сборка №${{ github.run_number }}."
+          } > out/notes.md
+          cat out/notes.md
+
       - name: Релиз на GitHub
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ env.QWIDAMP_VERSION }}
           name: Qwidamp ${{ env.QWIDAMP_VERSION }}
-          body: |
-            Яндекс Музыка в интерфейсе Webamp (Winamp 2) для Android.
-            Скачайте Qwidamp-${{ env.QWIDAMP_VERSION }}.apk ниже и установите на телефон (Android 8+).
-            Сборка №${{ github.run_number }}.
+          body_path: out/notes.md
           files: out/*.apk
