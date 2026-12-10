@@ -2829,7 +2829,3 @@ https://stream.pcradio.ru/Jurij_Shatunov-med
 https://stream.pcradio.ru/Yak_40-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cb07c548.jpg",Яхт-Радио
 https://stream.pcradio.ru/yacht_radio-med
-#EXTINF:-1 group-title="Украина" tvg-logo="https://i.postimg.cc/WzLh40Th/image.png",Ретро FM
-http://cast.radiogroup.com.ua:8000/retro
-#EXTINF:-1 group-title="Украина" tvg-logo="https://i.postimg.cc/WzLh40Th/image.png",NRJ (Европа Плюс)
-http://cast.nrj.in.ua/nrj
