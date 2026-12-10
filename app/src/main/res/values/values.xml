@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app_name">Qwidamp</string>
+  <color name="icon_bg">#FF1B1B26</color>
+  <style name="AppTheme" parent="android:Theme.Material.NoActionBar">
+    <item name="android:windowBackground">@color/icon_bg</item>
+    <item name="android:statusBarColor">#FF14141C</item>
+    <item name="android:navigationBarColor">#FF23232F</item>
+  </style>
+</resources>

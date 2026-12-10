@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#14141c">
+<title>Qwidamp</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="app">
+  <div id="wa-wrap"><div id="wa"></div></div>
+
+  <div id="lib">
+    <nav id="tabs">
+      <button data-tab="wave" class="on">Волна</button>
+      <button data-tab="likes">Любимые</button>
+      <button data-tab="playlists">Плейлисты</button>
+      <button data-tab="chart">Чарт</button>
+      <button data-tab="search">Поиск</button>
+      <button data-tab="settings" title="Настройки">⚙</button>
+    </nav>
+    <div id="searchbar" hidden>
+      <form id="searchform"><input id="q" type="search" placeholder="Трек, исполнитель, альбом" autocomplete="off" enterkeyhint="search"><button>Найти</button></form>
+    </div>
+    <div id="listhead"></div>
+    <div id="list" class="list"></div>
+  </div>
+
+  <div id="modebar">
+    <button id="mode-player">Плеер</button>
+    <button id="mode-lib" class="on">Медиатека</button>
+  </div>
+</div>
+
+<div id="login" hidden>
+  <div class="box">
+    <div class="title">Qwidamp <span>· Яндекс Музыка в стиле Winamp</span></div>
+    <div id="login-step1">
+      <p>Войдите в свой аккаунт Яндекса. Пароль вводится на сайте Яндекса — приложение его не видит.</p>
+      <button id="login-start" class="big">Войти через Яндекс</button>
+      <details>
+        <summary>Ввести OAuth-токен вручную</summary>
+        <form id="tokenform"><input id="token" placeholder="y0_…" autocomplete="off"><button>Сохранить</button></form>
+      </details>
+    </div>
+    <div id="login-step2" hidden>
+      <p>Откройте страницу Яндекса и введите код:</p>
+      <div id="usercode">——</div>
+      <button id="open-verify" class="big">Открыть <span id="verify-url">ya.ru/device</span></button>
+      <p class="muted" id="login-wait">Жду подтверждения…</p>
+    </div>
+    <p id="login-err" class="err"></p>
+  </div>
+</div>
+
+<div id="toast" hidden></div>
+<input type="file" id="skinfile" accept=".wsz,.zip,application/zip,application/octet-stream" hidden>
+<script src="webamp.bundle.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

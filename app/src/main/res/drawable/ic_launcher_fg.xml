@@ -1,0 +1,6 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+  <!-- столбики эквалайзера в стиле Winamp-индикатора -->
+  <path android:fillColor="#FF00E23C" android:pathData="M33,62h7v14h-7zM43,50h7v26h-7zM53,40h7v36h-7zM63,54h7v22h-7zM73,46h7v30h-7z"/>
+  <path android:fillColor="#FFFFCC00" android:pathData="M33,58h7v2h-7zM43,46h7v2h-7zM53,36h7v2h-7zM63,50h7v2h-7zM73,42h7v2h-7z"/>
+  <path android:fillColor="#FFB9B9C9" android:pathData="M30,79h53v2h-53z"/>
+</vector>
