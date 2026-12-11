@@ -1,0 +1,57 @@
+// Qwidamp для Windows: тот же сервер приложения, что и на Android, + окно Edge в режиме приложения.
+plugins {
+    id 'java'
+}
+
+def ver = System.getenv("QWIDAMP_VERSION") ?: "dev"
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
+sourceSets {
+    main {
+        java {
+            srcDir 'src/main/java'
+            // общий код с Android-приложением (он не зависит от Android)
+            srcDir '../app/src/main/java'
+            include 'ru/anridro/qwidamp/desktop/**'
+            include 'ru/anridro/qwidamp/LocalServer.java'
+            include 'ru/anridro/qwidamp/Diag.java'
+            include 'ru/anridro/qwidamp/Nas.java'
+            include 'ru/anridro/qwidamp/SmbNas.java'
+        }
+        resources {
+            srcDir 'src/main/resources'
+        }
+    }
+}
+
+dependencies {
+    implementation 'org.codelibs:jcifs:2.1.40'
+}
+
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+
+// интерфейс (assets/web) — внутрь jar, в папку /web
+processResources {
+    from('../app/src/main/assets/web') { into 'web' }
+}
+
+jar {
+    archiveFileName = 'qwidamp.jar'
+    manifest {
+        attributes 'Main-Class': 'ru.anridro.qwidamp.desktop.DesktopMain',
+                'Implementation-Title': 'Qwidamp',
+                'Implementation-Version': ver
+    }
+}
+
+// всё для jpackage в одну папку: qwidamp.jar и библиотеки
+tasks.register('packageInput', Copy) {
+    dependsOn jar
+    from jar
+    from configurations.runtimeClasspath
+    into layout.buildDirectory.dir('package-input')
+}

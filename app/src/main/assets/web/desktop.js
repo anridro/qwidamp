@@ -1,0 +1,80 @@
+// Qwidamp для компьютера (Windows): заменяет мост Android (window.QwidampNative).
+// Подключается сервером приложения только в программе для компьютера.
+(function () {
+  "use strict";
+  const call = (fn, arg) => fetch("/api/native", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({ fn, arg: arg == null ? "" : String(arg) }).toString(),
+  }).then(r => r.json()).catch(() => ({}));
+  const cmd = c => { try { window.qwidamp && window.qwidamp.cmd(c); } catch (e) { } };
+  const ms = navigator.mediaSession;
+
+  // Медиаклавиши клавиатуры и плашка Windows с обложкой — через Media Session
+  if (ms) {
+    const h = (a, f) => { try { ms.setActionHandler(a, f); } catch (e) { } };
+    h("play", () => cmd("play"));
+    h("pause", () => cmd("pause"));
+    h("stop", () => cmd("stop"));
+    h("previoustrack", () => cmd("prev"));
+    h("nexttrack", () => cmd("next"));
+    h("seekbackward", () => { try { webamp.seekToTime(Math.max(0, webamp.store.getState().media.timeElapsed - 10)); } catch (e) { } });
+    h("seekforward", () => { try { webamp.seekToTime(webamp.store.getState().media.timeElapsed + 10); } catch (e) { } });
+    h("seekto", d => { try { webamp.seekToTime(d.seekTime); } catch (e) { } });
+  }
+  let wake = null;
+  // программа ждёт этих сигналов: нет их полторы минуты — окно закрыто, программа завершается
+  call("ping");
+  setInterval(() => call("ping"), 20000);
+
+  window.QwidampNative = {
+    desktop: true,
+    onTrack(json) {
+      if (!ms || !window.MediaMetadata) return;
+      try {
+        const t = JSON.parse(json);
+        document.title = (t.title ? t.title + (t.artist ? " — " + t.artist : "") + " · " : "") + "Qwidamp";
+        ms.metadata = new MediaMetadata({ title: t.title || "", artist: t.artist || "", album: "Qwidamp",
+          artwork: t.cover ? [{ src: t.cover, sizes: "400x400", type: "image/jpeg" }] : [] });
+      } catch (e) { }
+    },
+    onState(st) { if (ms) ms.playbackState = st === "PLAYING" ? "playing" : st === "PAUSED" ? "paused" : "none"; },
+    onPosition(pos, dur) {
+      if (!ms || !ms.setPositionState) return;
+      try { if (dur > 0) ms.setPositionState({ duration: dur, position: Math.min(pos, dur), playbackRate: 1 }); } catch (e) { }
+    },
+    onInfo() { },
+    openUrl(url) { call("openUrl", url); },
+    copy(text) { if (navigator.clipboard) navigator.clipboard.writeText(text).catch(() => { }); },
+    exitApp() { call("exit"); setTimeout(() => window.close(), 300); },
+    installUpdate(url, ver) {
+      if (window.qwidamp && window.qwidamp.toast) window.qwidamp.toast("Скачиваю Qwidamp " + (ver || "") + "… программа перезапустится сама");
+      call("installUpdate", url).then(r => {
+        if (r && r.error && window.qwidamp) window.qwidamp.toast("Обновление: " + r.error);
+      });
+    },
+    download(url, name, title) {
+      call("download", url + "\n" + name).then(r => {
+        if (window.qwidamp && window.qwidamp.toast) window.qwidamp.toast(r && r.error ? "Не скачалось: " + r.error : "Скачано в папку «Музыка\\Qwidamp»: " + (title || name));
+      });
+    },
+    // в программе для компьютера экран и батарея не нужны — оставляем пустыми
+    keepScreenOn(on) {
+      try {
+        if (on && navigator.wakeLock) navigator.wakeLock.request("screen").then(w => { wake = w; }).catch(() => { });
+        else if (wake) { wake.release(); wake = null; }
+      } catch (e) { }
+    },
+    setImmersive(on) {
+      try {
+        if (on && !document.fullscreenElement) document.documentElement.requestFullscreen();
+        else if (!on && document.fullscreenElement) document.exitFullscreen();
+      } catch (e) { }
+    },
+    fixBattery() { },
+  };
+  // Esc выходит из полноэкранного режима визуализации — синхронизируем кнопку
+  document.addEventListener("fullscreenchange", () => {
+    if (!document.fullscreenElement && window.qwidamp && window.qwidamp.cmd) { try { window.qwidamp.cmd("unimmersive"); } catch (e) { } }
+  });
+})();

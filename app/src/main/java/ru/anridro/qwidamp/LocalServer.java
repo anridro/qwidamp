@@ -78,6 +78,10 @@ public class LocalServer {
     public Nas nas;
     /** Мобильный (лимитный) интернет сейчас? — для «Без потерь только по Wi-Fi». */
     public java.util.function.BooleanSupplier metered;
+    /** Платформа: android или windows (на компьютере интерфейс получает desktop.js вместо моста Android). */
+    public String platform = "android";
+    /** Действия, которые на компьютере выполняет программа: exit, openUrl, installUpdate, download, show. */
+    public java.util.function.BiFunction<String, String, String> nativeCall;
     private final Map<String, String> radioTitles = new ConcurrentHashMap<>();
 
     private final Store store;
@@ -233,6 +237,18 @@ public class LocalServer {
                 send(out, 403, "text/plain; charset=utf-8", "Откройте приложение Qwidamp".getBytes(StandardCharsets.UTF_8), null);
                 return;
             }
+            if (!"android".equals(platform)) {
+                // на компьютере подключаем desktop.js — он заменяет мост Android (QwidampNative)
+                InputStream in = assets.open("index.html");
+                if (in == null) { send(out, 404, "text/plain", "not found".getBytes(), null); return; }
+                String html = new String(readAll(in), StandardCharsets.UTF_8);
+                String inject = "<script>window.QWIDAMP_PLATFORM=" + quote(platform) + ";</script><script src=\"desktop.js\"></script>";
+                int i = html.indexOf("<script");
+                html = i < 0 ? html + inject : html.substring(0, i) + inject + html.substring(i);
+                extra.put("Cache-Control", "no-cache");
+                send(out, 200, "text/html; charset=utf-8", html.getBytes(StandardCharsets.UTF_8), extra);
+                return;
+            }
             serveAsset("index.html", out, extra);
             return;
         }
@@ -367,6 +383,20 @@ public class LocalServer {
             case "/api/diag/clear": {
                 Diag.clear(store);
                 send(out, 200, json, "{\"ok\":true}".getBytes(), null);
+                return;
+            }
+            case "/api/native": {
+                // вызовы программы на компьютере (выход, открыть ссылку, обновиться, скачать файл)
+                String body = new String(r.body, StandardCharsets.UTF_8);
+                String fn = nz(formParam(body, "fn")), arg = nz(formParam(body, "arg"));
+                String res = null;
+                try {
+                    if (nativeCall != null && fn.matches("exit|openUrl|installUpdate|download|show|ping")) res = nativeCall.apply(fn, arg);
+                } catch (Throwable e) {
+                    Diag.add(store, "программа", fn + ": " + e);
+                    res = "{\"error\":" + quote(String.valueOf(e.getMessage())) + "}";
+                }
+                send(out, 200, json, (res == null ? "{\"ok\":true}" : res).getBytes(StandardCharsets.UTF_8), null);
                 return;
             }
             case "/api/diag/selftest": {
@@ -1347,7 +1377,9 @@ public class LocalServer {
             String page = nz(jsonStr(b, "html_url"), Diag.REPO + "/releases");
             String notes = nz(jsonStr(b, "body"));
             String apk = null;
-            Matcher m = Pattern.compile("\"browser_download_url\"\\s*:\\s*\"([^\"]+\\.apk)\"").matcher(b);
+            // файл обновления для своей платформы: на Android — .apk, на Windows — установщик -windows-setup.exe
+            String ext = "windows".equals(platform) ? "-windows-setup\\.exe" : "\\.apk";
+            Matcher m = Pattern.compile("\"browser_download_url\"\\s*:\\s*\"([^\"]+" + ext + ")\"").matcher(b);
             if (m.find()) apk = m.group(1);
             String cur = appVersion.replaceFirst(" .*$", "");
             boolean newer = !latest.isEmpty() && Diag.cmp(latest, cur) > 0;

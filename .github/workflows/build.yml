@@ -1,4 +1,4 @@
-name: Сборка APK
+name: Сборка Android и Windows
 
 on:
   push:
@@ -10,7 +10,7 @@ permissions:
   contents: write
 
 jobs:
-  build:
+  android:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -53,26 +53,92 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Qwidamp-${{ env.QWIDAMP_VERSION }}
+          name: android
           path: out/*.apk
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+
+      - name: Версия
+        shell: bash
+        run: echo "QWIDAMP_VERSION=$(cat VERSION | tr -d '[:space:]')" >> $GITHUB_ENV
+
+      - name: Сборка программы
+        run: gradle :desktop:packageInput --no-daemon --stacktrace
+
+      - name: Программа с Java внутри (jpackage)
+        shell: bash
+        run: |
+          jpackage --type app-image --name Qwidamp \
+            --input desktop/build/package-input --main-jar qwidamp.jar \
+            --main-class ru.anridro.qwidamp.desktop.DesktopMain \
+            --icon desktop/qwidamp.ico --app-version "$QWIDAMP_VERSION" \
+            --vendor anridro --description "Qwidamp — Яндекс Музыка в Winamp" \
+            --java-options "-Dfile.encoding=UTF-8" --java-options "-Dsun.jnu.encoding=UTF-8" \
+            --dest desktop/build/jpackage
+          ls desktop/build/jpackage/Qwidamp
+
+      - name: Установщик (Inno Setup)
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress; $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" }
+          New-Item -ItemType Directory -Force -Path out | Out-Null
+          & $iscc desktop\installer.iss
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          Compress-Archive -Path desktop\build\jpackage\Qwidamp -DestinationPath "out\Qwidamp-$env:QWIDAMP_VERSION-windows-portable.zip"
+          Get-ChildItem out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: out/*
+
+  release:
+    needs: [android, windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Версия
+        run: echo "QWIDAMP_VERSION=$(cat VERSION | tr -d '[:space:]')" >> $GITHUB_ENV
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
 
       - name: Заметки к выпуску
         run: |
+          ls -la out
           {
-            echo "Яндекс Музыка в интерфейсе Webamp (Winamp 2) для Android."
-            echo "Скачайте **Qwidamp-${QWIDAMP_VERSION}.apk** ниже и установите на телефон или магнитолу (Android 8+)."
+            echo "Яндекс Музыка в интерфейсе Webamp (Winamp 2) — для Android и Windows."
+            echo
+            echo "- **Android** (телефон, магнитола, Android 8+): **Qwidamp-${QWIDAMP_VERSION}.apk**"
+            echo "- **Windows 10/11**: установщик **Qwidamp-${QWIDAMP_VERSION}-windows-setup.exe** (обновляется сам) или переносная версия **…-windows-portable.zip**"
             echo
             echo "### Что нового"
             awk -v v="## ${QWIDAMP_VERSION}" '$0==v{f=1;next} /^## /{f=0} f' CHANGELOG.md
             echo
             echo "Все изменения — в [CHANGELOG.md](https://github.com/${{ github.repository }}/blob/main/CHANGELOG.md). Сборка №${{ github.run_number }}."
-          } > out/notes.md
-          cat out/notes.md
+          } > notes.md
+          cat notes.md
 
       - name: Релиз на GitHub
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ env.QWIDAMP_VERSION }}
           name: Qwidamp ${{ env.QWIDAMP_VERSION }}
-          body_path: out/notes.md
-          files: out/*.apk
+          body_path: notes.md
+          files: out/*

@@ -17,9 +17,15 @@
 
 ## Установка
 
-1. Скачайте `Qwidamp-<версия>.apk` из [Releases](https://github.com/anridro/qwidamp/releases/latest) на телефон или магнитолу.
+**Android** (телефон, магнитола):
+1. Скачайте `Qwidamp-<версия>.apk` из [Releases](https://github.com/anridro/qwidamp/releases/latest).
 2. Откройте файл и разрешите установку из этого источника.
 3. Дальше приложение обновляется само: ⚙ → «Обновления».
+
+**Windows 10/11:**
+1. Скачайте `Qwidamp-<версия>-windows-setup.exe` из [Releases](https://github.com/anridro/qwidamp/releases/latest) и запустите — права администратора не нужны.
+2. Если Windows покажет «Система Windows защитила ваш компьютер» — нажмите «Подробнее» → «Выполнить в любом случае» (программа не подписана платным сертификатом).
+3. Дальше программа обновляется сама. Без установки — переносная версия `…-windows-portable.zip`: распакуйте и запустите `Qwidamp.exe`.
 
 ## Что умеет
 

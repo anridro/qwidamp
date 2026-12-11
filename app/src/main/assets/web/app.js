@@ -5,6 +5,8 @@
   "use strict";
   const $ = (s, el = document) => el.querySelector(s);
   const native = window.QwidampNative || null;
+  const DESKTOP = !!(native && native.desktop); // программа для компьютера (Windows)
+  const DEVICE = DESKTOP ? "компьютере" : "телефоне";
   const app = $("#app"), list = $("#list"), head = $("#listhead");
 
   const S = {
@@ -223,7 +225,7 @@
   }
   function addItems() {
     return [
-      { label: "Файлы с телефона…", onClick: addLocalFiles },
+      { label: DESKTOP ? "Файлы с компьютера…" : "Файлы с телефона…", onClick: addLocalFiles },
       { label: "По ссылке (URL)…", onClick: addUrl },
       { label: "Папку с NAS", onClick: () => { setMode("lib"); switchTab("nas"); } },
     ];
@@ -278,7 +280,7 @@
     const st = waState();
     const items = st.playlist.trackOrder.map(id => st.tracks[id]).filter(t => t && t.url && !/^blob:/.test(t.url))
       .map(t => ({ url: t.url, defaultName: t.defaultName, duration: t.duration || 0, metaData: { title: t.title, artist: t.artist, album: t.album } }));
-    if (!items.length) return toast(trackCount() ? "Файлы с телефона сохранить нельзя — только треки из сети, NAS и радио" : "Плейлист пуст");
+    if (!items.length) return toast(trackCount() ? (DESKTOP ? "Файлы с компьютера" : "Файлы с телефона") + " сохранить нельзя — только треки из сети, NAS и радио" : "Плейлист пуст");
     const t0 = st.tracks[st.playlist.trackOrder[0]];
     modal("Сохранить плейлист", `<div class="form"><label>Название</label><input id="list-name" value="${esc((t0 && (t0.album || t0.artist)) || "Мой плейлист")}"></div><p class="muted">Треков: ${items.length}</p>`, [
       { text: "Отмена" },
@@ -814,6 +816,7 @@
       else if (c === "wave") { if (S.uid) waveStart(); else resumeLast(); }
       else if (c === "like") { const t = currentYm(); if (t && t.title && S.uid) toggleLike(t); else toast("♥ — только для треков Яндекса"); }
       else if (c === "quality") setQuality(QNEXT[S.quality] || "hq");
+      else if (c === "unimmersive") { if (S.immersive) { S.immersive = false; app.classList.remove("immersive"); requestAnimationFrame(layout); } }
     },
   };
 
@@ -1043,7 +1046,7 @@
       try { conns = await nasApi("list"); } catch (e) { return msg(esc(e.message)); }
       list.innerHTML = "";
       if (!conns.length) {
-        list.innerHTML = `<div class="msg">Подключите общую папку с музыкой на NAS или компьютере — например <b>\\\\192.168.1.57\\music</b>.<br><br>Телефон должен быть в той же сети, что и NAS.</div>`;
+        list.innerHTML = `<div class="msg">Подключите общую папку с музыкой на NAS или компьютере — например <b>\\\\192.168.1.57\\music</b>.<br><br>${DESKTOP ? "Компьютер" : "Телефон"} должен быть в той же сети, что и NAS.</div>`;
         const b = document.createElement("button"); b.className = "btn more primary"; b.textContent = "+ Подключить сетевую папку"; b.onclick = () => nasForm(); list.appendChild(b);
         return;
       }
@@ -1729,7 +1732,7 @@
       <label>Пользователь (пусто — гость)</label><input id="nas-user" value="${esc(c.user || "")}" autocapitalize="off" autocomplete="off">
       <label>Пароль${c.id ? " (пусто — не менять)" : ""}</label><input id="nas-pass" type="password" autocomplete="off">
       <label>Название (необязательно)</label><input id="nas-name" value="${esc(c.name || "")}" placeholder="NAS · музыка"></div>
-      <p class="muted">Как в Проводнике Windows: \\\\адрес\\общая_папка, можно с подпапкой. Протокол SMB 2/3 — TerraMaster, Synology, Windows, Samba. Пароль хранится только на телефоне.</p>
+      <p class="muted">Как в Проводнике Windows: \\\\адрес\\общая_папка, можно с подпапкой. Протокол SMB 2/3 — TerraMaster, Synology, Windows, Samba. Пароль хранится только на ${DEVICE}.</p>
       <p id="nas-err" class="err"></p>`, [
       ...(c.id ? [{ text: "Удалить", cls: "danger", onClick: async () => { await nasApi("delete", { id: c.id }, true); S.nasPath = null; tabs.nas(); } }] : []),
       { text: "Отмена" },
@@ -1910,7 +1913,7 @@
   }
   function jamDownload(t) {
     if (t.audiodownload_allowed === false) return toast("Автор запретил скачивание этого трека");
-    modal("Скачать трек", `<p>${esc(t.artist_name)} — ${esc(t.name)}</p><p class="muted">Свободная музыка, лицензия Creative Commons${t.license_ccurl ? ": " + esc(t.license_ccurl.replace(/^https?:\/\/creativecommons.org\/licenses\//, "CC ").replace(/\/$/, "")) : ""}. Файл сохранится в «Музыка/Qwidamp» на телефоне.</p>`, [
+    modal("Скачать трек", `<p>${esc(t.artist_name)} — ${esc(t.name)}</p><p class="muted">Свободная музыка, лицензия Creative Commons${t.license_ccurl ? ": " + esc(t.license_ccurl.replace(/^https?:\/\/creativecommons.org\/licenses\//, "CC ").replace(/\/$/, "")) : ""}. Файл сохранится в «Музыка/Qwidamp» на ${DEVICE}.</p>`, [
       { text: "Отмена" },
       { text: "MP3", onClick: () => saveJam(t, "mp32", "mp3") },
       { text: "FLAC", cls: "primary", onClick: () => saveJam(t, "flac", "flac") }]);
@@ -2093,7 +2096,7 @@
         if (r.length > 5500) r = r.slice(0, 5500) + "\n… (полный текст скопирован в буфер обмена — вставьте его ниже)";
         const ver = (report.match(/^Qwidamp (.+)$/m) || [, "?"])[1];
         openExternal("https://github.com/anridro/qwidamp/issues/new?template=bug.yml&title=" + encodeURIComponent("Ошибка в Qwidamp " + ver)
-          + "&app=" + encodeURIComponent("Android " + ver) + "&log=" + encodeURIComponent(r));
+          + "&app=" + encodeURIComponent((DESKTOP ? "Windows " : "Android ") + ver) + "&log=" + encodeURIComponent(r));
       } }]);
   }
 
