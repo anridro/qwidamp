@@ -67,6 +67,12 @@ if not up:
     print("\n".join(results)); proc.kill(); sys.exit(1)
 
 with sync_playwright() as p:
+    # подключаемся, когда страница плеера уже открылась (иначе отладчик может задержать первую загрузку)
+    for _ in range(90):
+        try:
+            if "127.0.0.1:38457" in urllib.request.urlopen("http://127.0.0.1:9336/json/list", timeout=2).read().decode("utf-8"): break
+        except Exception: pass
+        time.sleep(1)
     b = p.chromium.connect_over_cdp("http://127.0.0.1:9336")
     pg = None
     for _ in range(30):

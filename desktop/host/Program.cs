@@ -55,6 +55,7 @@ namespace Qwidamp
         bool thumbsAdded, playing;
         Icon icPrev, icPlay, icPause, icNext;
         readonly Timer geomTimer = new Timer { Interval = 700 };
+        int tries;
 
         public HostForm(string url, string data, string geom, bool frame)
         {
@@ -124,7 +125,20 @@ namespace Qwidamp
                 wv.CoreWebView2.WebMessageReceived += OnMessage;
                 // ссылки на внешние сайты — в обычном браузере, а не в окне плеера
                 wv.CoreWebView2.NewWindowRequested += (s, e) => { e.Handled = true; OpenExternal(e.Uri); };
+                // страница не открылась (сервер программы ещё поднимается и т. п.) — пробуем снова
+                wv.CoreWebView2.NavigationCompleted += async (s, e) =>
+                {
+                    if (!e.IsSuccess && tries < 10) { tries++; await Task.Delay(1500); wv.CoreWebView2.Navigate(url); }
+                };
                 wv.CoreWebView2.Navigate(url);
+                var check = new Timer { Interval = 6000 };
+                check.Tick += (s, e) =>
+                {
+                    var src = wv.Source == null ? "" : wv.Source.ToString();
+                    if ((src == "" || src.StartsWith("about:")) && tries < 10) { tries++; wv.CoreWebView2.Navigate(url); }
+                    else check.Stop();
+                };
+                check.Start();
             }
             catch (Exception ex)
             {
