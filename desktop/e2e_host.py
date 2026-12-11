@@ -102,8 +102,7 @@ with sync_playwright() as p:
     nat("trayState")
     drag(wr3[0] + border + tb[0] * dpr, wr3[1] + border + tb[1] * dpr, 0, -(wr3[1] - 20))
     wr3 = rect(h)
-    if wr3[3] > sh - 20:
-        drag(wr3[0] + (wr3[2] - wr3[0]) // 2, sh - 1, 0, 0)  # нижний край за экраном — проверяем угол только если виден
+    time.sleep(1)
     if wr3[3] < sh - 5:
         drag(wr3[2] - 3, wr3[3] - 3, 60, 40)
         wr5 = rect(h)

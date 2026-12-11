@@ -775,8 +775,13 @@ public final class DesktopMain {
             try {
                 javax.swing.JPopupMenu m = new javax.swing.JPopupMenu();
                 boolean playing = "PLAYING".equals(nowState);
-                javax.swing.JMenuItem title = new javax.swing.JMenuItem(nowTrack.isEmpty() ? "Ничего не играет" : cut(nowTrack, 60));
-                title.setEnabled(false);
+                // что играет — ярко и крупно; щелчок открывает окно плеера
+                javax.swing.JMenuItem title = new javax.swing.JMenuItem(nowTrack.isEmpty() ? "Ничего не играет" : cut(nowTrack, 60),
+                        nowTrack.isEmpty() ? null : icon16(playing ? "play" : "pause"));
+                title.setFont(title.getFont().deriveFont(java.awt.Font.BOLD, title.getFont().getSize2D() + 1f));
+                title.setForeground(nowTrack.isEmpty() ? java.awt.Color.GRAY : new java.awt.Color(0x00, 0x8a, 0x2a));
+                title.setToolTipText(windowHidden() ? "Показать окно плеера" : null);
+                title.addActionListener(e -> new Thread(DesktopMain::showWindow).start());
                 m.add(title);
                 m.addSeparator();
                 m.add(item(playing ? "Пауза" : "Играть", icon16(playing ? "pause" : "play"), () -> uiCmds.add("toggle")));
