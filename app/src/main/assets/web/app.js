@@ -1410,22 +1410,6 @@
       await picksRoot();
     },
     async jamendo() { await jamendoRoot(); },
-    // Зайцев FM — отдельной вкладкой: станции из каталога радио (их потоки и через PC Radio)
-    async zaycev() {
-      checkGen++;
-      msg("Загрузка станций…");
-      await loadCatalog();
-      const st = allStations().filter(s => /Зайцев/i.test(s.group) || /zaycev|zcvfm/i.test(s.url));
-      setHead(`<span class="grow">Зайцев FM · ${st.length} станций</span><button class="btn" id="h-zsite" title="Сайт радио">zaycev.fm ↗</button>`);
-      $("#h-zsite").onclick = () => openExternal("https://www.zaycev.fm/");
-      list.innerHTML = "";
-      if (!st.length) { list.innerHTML = `<div class="msg">Станции Зайцев FM не найдены в каталоге</div>`; return; }
-      const frag = document.createDocumentFragment();
-      st.forEach(s => frag.appendChild(stationRow(s)));
-      list.appendChild(frag);
-      markPlaying();
-      checkStations(st.slice(0, 40));
-    },
     async radio() {
       checkGen++;
       S.radioSearch = "";
