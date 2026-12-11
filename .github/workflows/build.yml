@@ -235,4 +235,9 @@ jobs:
           tag_name: v${{ env.QWIDAMP_VERSION }}
           name: Qwidamp ${{ env.QWIDAMP_VERSION }}
           body_path: notes.md
-          files: out/*
+          # только то, что ставят пользователи; снимок экрана проверки (e2e.png) остаётся в артефактах сборки
+          files: |
+            out/*.apk
+            out/*.exe
+            out/*.zip
+            out/*.json
