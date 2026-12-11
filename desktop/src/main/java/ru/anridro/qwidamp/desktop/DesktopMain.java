@@ -50,8 +50,69 @@ public final class DesktopMain {
     static volatile long browserStarted;
     static volatile long lastPing = System.currentTimeMillis();
     static TrayIcon tray;
+    static String trustInfo = "";
+
+    /**
+     * Сертификаты: Java по умолчанию верит только своему списку, а антивирусы (Касперский, ESET и др.),
+     * проверяя защищённые соединения, подставляют свой сертификат из хранилища Windows. Тогда Edge работает,
+     * а Java не может открыть ни Яндекс, ни поток. Доверяем обоим спискам: своему и Windows.
+     */
+    static String installTrust() {
+        try {
+            java.util.List<javax.net.ssl.X509TrustManager> tms = new ArrayList<>();
+            javax.net.ssl.TrustManagerFactory def = javax.net.ssl.TrustManagerFactory.getInstance(javax.net.ssl.TrustManagerFactory.getDefaultAlgorithm());
+            def.init((java.security.KeyStore) null);
+            for (javax.net.ssl.TrustManager t : def.getTrustManagers()) if (t instanceof javax.net.ssl.X509TrustManager) tms.add((javax.net.ssl.X509TrustManager) t);
+            String win = "нет";
+            if (System.getProperty("os.name", "").toLowerCase(Locale.ROOT).contains("win")) {
+                try {
+                    java.security.KeyStore ks = java.security.KeyStore.getInstance("Windows-ROOT");
+                    ks.load(null, null);
+                    javax.net.ssl.TrustManagerFactory wf = javax.net.ssl.TrustManagerFactory.getInstance(javax.net.ssl.TrustManagerFactory.getDefaultAlgorithm());
+                    wf.init(ks);
+                    for (javax.net.ssl.TrustManager t : wf.getTrustManagers()) if (t instanceof javax.net.ssl.X509TrustManager) tms.add((javax.net.ssl.X509TrustManager) t);
+                    win = ks.size() + " шт.";
+                } catch (Exception e) { win = "ошибка: " + e; }
+            }
+            final java.util.List<javax.net.ssl.X509TrustManager> all = tms;
+            javax.net.ssl.X509TrustManager both = new javax.net.ssl.X509TrustManager() {
+                @Override public void checkClientTrusted(java.security.cert.X509Certificate[] c, String a) throws java.security.cert.CertificateException {
+                    java.security.cert.CertificateException last = null;
+                    for (javax.net.ssl.X509TrustManager t : all) { try { t.checkClientTrusted(c, a); return; } catch (java.security.cert.CertificateException e) { last = e; } }
+                    throw last != null ? last : new java.security.cert.CertificateException("нет списка сертификатов");
+                }
+                @Override public void checkServerTrusted(java.security.cert.X509Certificate[] c, String a) throws java.security.cert.CertificateException {
+                    java.security.cert.CertificateException last = null;
+                    for (javax.net.ssl.X509TrustManager t : all) { try { t.checkServerTrusted(c, a); return; } catch (java.security.cert.CertificateException e) { last = e; } }
+                    throw last != null ? last : new java.security.cert.CertificateException("нет списка сертификатов");
+                }
+                @Override public java.security.cert.X509Certificate[] getAcceptedIssuers() {
+                    java.util.List<java.security.cert.X509Certificate> l = new ArrayList<>();
+                    for (javax.net.ssl.X509TrustManager t : all) l.addAll(java.util.Arrays.asList(t.getAcceptedIssuers()));
+                    return l.toArray(new java.security.cert.X509Certificate[0]);
+                }
+            };
+            javax.net.ssl.SSLContext ctx = javax.net.ssl.SSLContext.getInstance("TLS");
+            ctx.init(null, new javax.net.ssl.TrustManager[]{both}, null);
+            javax.net.ssl.SSLContext.setDefault(ctx);
+            javax.net.ssl.HttpsURLConnection.setDefaultSSLSocketFactory(ctx.getSocketFactory());
+            return "Сертификаты: Java + Windows (" + win + ")";
+        } catch (Exception e) {
+            return "Сертификаты: только Java (" + e + ")";
+        }
+    }
+
+    static String proxyInfo() {
+        try {
+            java.util.List<java.net.Proxy> l = java.net.ProxySelector.getDefault().select(new URI("https://api.music.yandex.net/"));
+            return "Прокси: " + (l.isEmpty() || l.get(0).type() == java.net.Proxy.Type.DIRECT ? "нет (напрямую)" : l.get(0).toString());
+        } catch (Exception e) { return "Прокси: ?"; }
+    }
 
     public static void main(String[] args) throws Exception {
+        // как Edge: через прокси Windows и с доверием к сертификатам из хранилища Windows
+        System.setProperty("java.net.useSystemProxies", "true");
+        trustInfo = installTrust();
         String local = System.getenv("LOCALAPPDATA");
         dataDir = new File(local != null ? local : System.getProperty("user.home"), local != null ? "Qwidamp" : ".qwidamp");
         dataDir.mkdirs();
@@ -80,7 +141,8 @@ public final class DesktopMain {
         server.deviceInfo = () -> "Устройство: " + System.getProperty("os.name") + " " + System.getProperty("os.version")
                 + " (" + System.getProperty("os.arch") + "), Java " + System.getProperty("java.version") + "\n"
                 + "Окно: " + (browserPath == null ? "браузер по умолчанию" : browserPath) + "\n"
-                + "Папка данных: " + dataDir + "\n";
+                + "Папка данных: " + dataDir + "\n"
+                + trustInfo + "\n" + proxyInfo() + "\n";
         server.nativeCall = DesktopMain::nativeCall;
         int port = server.start(PORT);
         url = "http://127.0.0.1:" + port + "/?k=" + server.getSecret();
@@ -137,6 +199,9 @@ public final class DesktopMain {
             cmd.add("--disable-backgrounding-occluded-windows");
             cmd.add("--disable-features=Translate,msEdgeSidebarV2,msHubApps,EdgeCollections");
             if (first) cmd.add("--window-size=460,1000");
+            // для автоматической проверки при сборке (например, --remote-debugging-port)
+            String extra = System.getenv("QWIDAMP_BROWSER_ARGS");
+            if (extra != null) for (String a : extra.trim().split("\\s+")) if (!a.isEmpty()) cmd.add(a);
             browser = new ProcessBuilder(cmd).redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.DISCARD).start();
             browserStarted = System.currentTimeMillis();
             final Process p = browser;

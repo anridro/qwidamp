@@ -115,6 +115,22 @@ jobs:
           if (-not $p.HasExited) { Write-Error "Программа не завершилась по команде выхода"; Stop-Process $p -Force; exit 1 }
           Write-Output "Программа запускается, отвечает и завершается — ок"
 
+      - name: Сквозная проверка с настоящим Edge (три трека подряд)
+        shell: pwsh
+        run: |
+          pip install playwright | Out-Null
+          $env:LOCALAPPDATA = "$env:RUNNER_TEMP\qwe2e"
+          New-Item -ItemType Directory -Force -Path $env:LOCALAPPDATA | Out-Null
+          python desktop/e2e.py desktop\build\jpackage\Qwidamp\Qwidamp.exe
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-e2e
+          path: e2e.png
+          if-no-files-found: ignore
+
       - name: Установщик (Inno Setup)
         shell: pwsh
         run: |
