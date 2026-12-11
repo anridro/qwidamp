@@ -60,10 +60,10 @@ public final class DesktopMain {
     static volatile boolean nowLiked, nowYandex;
     static volatile List<com.sun.jna.Pointer> hiddenWins = new ArrayList<>();
     static volatile boolean trayHintShown;
-    static MenuItem miShow, miTrack, miLike;
+
     static TrayIcon tiPrev, tiPlay, tiNext;
     static Image imgPlay, imgPause;
-    static CheckboxMenuItem miTrayMin;
+
     static final boolean WINDOWS = System.getProperty("os.name", "").toLowerCase(Locale.ROOT).contains("win");
 
     /**
@@ -161,10 +161,11 @@ public final class DesktopMain {
         server.metered = () -> false;
         server.deviceInfo = () -> "Устройство: " + System.getProperty("os.name") + " " + System.getProperty("os.version")
                 + " (" + System.getProperty("os.arch") + "), Java " + System.getProperty("java.version") + "\n"
-                + "Окно: " + (browserPath == null ? "браузер по умолчанию" : browserPath) + "\n"
+                + "Браузер: " + (browserPath == null ? "не найден" : browserPath) + "\n"
                 + "Папка данных: " + dataDir + "\n"
                 + trustInfo + "\n" + proxyInfo() + "\n"
-                + "Окно без заголовка: " + (framelessOn() ? frameInfo : "выключено (показывается заголовок Windows)") + "; найдено окон: " + appWindows(false).size() + "\n";
+                + "Окно: " + (hostMode ? "своё (WebView2)" + ("1".equals(store.get("nativeFrame")) ? ", с заголовком Windows" : ", без заголовка")
+                        : "Edge" + (hostFailed ? " (своё окно не запустилось)" : "") + "; без заголовка: " + (framelessOn() ? frameInfo : "выключено")) + "; найдено окон: " + appWindows(false).size() + "\n";
         server.nativeCall = DesktopMain::nativeCall;
         int port = server.start(PORT);
         url = "http://127.0.0.1:" + port + "/?k=" + server.getSecret();
@@ -205,14 +206,100 @@ public final class DesktopMain {
         return null;
     }
 
+    // ---- своё окно (QwidampWindow.exe, WebView2): без рамки, перетаскивание и размер средствами Windows
+    static volatile boolean hostMode, hostFailed;
+
+    static File hostExe() {
+        try {
+            File jar = new File(DesktopMain.class.getProtectionDomain().getCodeSource().getLocation().toURI());
+            File f = new File(jar.isDirectory() ? jar : jar.getParentFile(), "QwidampWindow.exe");
+            return f.isFile() ? f : null;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /** Настройки страницы (пресеты эквалайзера, сохранённые плейлисты…) лежат в профиле окна Edge — переносим в WebView2. */
+    static void migrateStorage(File wvData) {
+        File src = new File(dataDir, "window" + File.separator + "Default" + File.separator + "Local Storage");
+        File dst = new File(wvData, "EBWebView" + File.separator + "Default" + File.separator + "Local Storage");
+        if (!src.isDirectory() || dst.exists()) return;
+        try {
+            java.nio.file.Path from = src.toPath(), to = dst.toPath();
+            try (java.util.stream.Stream<java.nio.file.Path> st = Files.walk(from)) {
+                for (java.nio.file.Path p : (Iterable<java.nio.file.Path>) st::iterator) {
+                    java.nio.file.Path t = to.resolve(from.relativize(p).toString());
+                    if (Files.isDirectory(p)) Files.createDirectories(t);
+                    else if (!p.getFileName().toString().equals("LOCK")) Files.copy(p, t, StandardCopyOption.REPLACE_EXISTING);
+                }
+            }
+        } catch (Exception e) {
+            Diag.add(store, "окно", "перенос настроек окна: " + e);
+        }
+    }
+
+    static boolean launchHost() {
+        File exe = hostExe();
+        if (!WINDOWS || exe == null || hostFailed || "1".equals(store.get("edgeWindow")) || "1".equals(System.getenv("QWIDAMP_EDGE_WINDOW"))) return false;
+        try {
+            File wvData = new File(dataDir, "webview2");
+            migrateStorage(wvData);
+            List<String> cmd = new ArrayList<>();
+            cmd.add(exe.getAbsolutePath());
+            cmd.add("--url"); cmd.add(url);
+            cmd.add("--data"); cmd.add(wvData.getAbsolutePath());
+            String g = store.get("winGeom");
+            if (g != null && g.matches("-?\\d+,-?\\d+,\\d+,\\d+,[01]")) { cmd.add("--geom"); cmd.add(g); }
+            cmd.add("--frame"); cmd.add("1".equals(store.get("nativeFrame")) ? "1" : "0");
+            Process p = new ProcessBuilder(cmd).redirectErrorStream(true).start();
+            browser = p;
+            browserStarted = System.currentTimeMillis();
+            hostMode = true;
+            Thread out = new Thread(() -> {
+                try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(p.getInputStream(), StandardCharsets.UTF_8))) {
+                    String line;
+                    while ((line = r.readLine()) != null) {
+                        if (line.startsWith("geom ") && line.substring(5).matches("-?\\d+,-?\\d+,\\d+,\\d+,[01]")) store.put("winGeom", line.substring(5));
+                        else if (line.startsWith("error ")) Diag.add(store, "окно", line.substring(6));
+                    }
+                } catch (IOException ignored) { }
+            }, "host-out");
+            out.setDaemon(true);
+            out.start();
+            Thread w = new Thread(() -> {
+                int code;
+                try { code = p.waitFor(); } catch (InterruptedException e) { return; }
+                if (p != browser) return;
+                long lived = System.currentTimeMillis() - browserStarted;
+                if ((code == 3 || code == 4) && lived < 30_000) { // нет WebView2 или не запустился — окно Edge, как раньше
+                    Diag.add(store, "окно", code == 3 ? "WebView2 не найден — открываю окно Edge" : "своё окно не запустилось — открываю окно Edge");
+                    hostFailed = true;
+                    hostMode = false;
+                    browser = null;
+                    openWindow();
+                } else if (lived > 10_000) exit(); // окно закрыли — выходим
+            }, "host");
+            w.setDaemon(true);
+            w.start();
+            return true;
+        } catch (Exception e) {
+            Diag.add(store, "окно", "своё окно: " + e);
+            hostFailed = true;
+            hostMode = false;
+            return false;
+        }
+    }
+
     static synchronized void openWindow() {
         try {
-            if (browserPath == null) { openExternal(url); return; }
+            if (browserPath == null && hostExe() == null) { openExternal(url); return; }
             // осталось окно от прошлой копии программы (например, до обновления) — закрываем, чтобы не было двух плееров
             if (WINDOWS && (browser == null || !browser.isAlive()) && !appWindows(false).isEmpty()) {
                 closeAppWindows();
                 for (int i = 0; i < 30 && !appWindows(false).isEmpty(); i++) Thread.sleep(100);
             }
+            if (launchHost()) return;
+            if (browserPath == null) { openExternal(url); return; }
             File profile = new File(dataDir, "window");
             boolean first = !profile.exists();
             List<String> cmd = new ArrayList<>();
@@ -390,7 +477,7 @@ public final class DesktopMain {
     // ровно по области страницы: заголовок и рамка не видны и не нажимаются. Перетаскивание (за заголовок
     // Winamp), «развернуть» и изменение размера (уголок справа внизу) делает программа.
 
-    static boolean framelessOn() { return WINDOWS && store != null && "0".equals(store.get("nativeFrame")); } // окно без заголовка — пока по желанию (⚙ → Окно)
+    static boolean framelessOn() { return WINDOWS && !hostMode && store != null && "0".equals(store.get("nativeFrame")); } // окно без заголовка — пока по желанию (⚙ → Окно)
 
     static volatile double vpW, vpH, vpDpr; // размер страницы от окна (CSS-пиксели) и масштаб экрана
     static volatile String frameInfo = "ещё не применялось";
@@ -566,7 +653,8 @@ public final class DesktopMain {
         U32.I.EnumWindows((h, data) -> {
             char[] cls = new char[64];
             int n = U32.I.GetClassNameW(h, cls, cls.length);
-            if (!new String(cls, 0, Math.max(0, n)).startsWith("Chrome_WidgetWin_1")) return true;
+            String c = new String(cls, 0, Math.max(0, n));
+            if (!c.startsWith("Chrome_WidgetWin_1") && !c.startsWith("WindowsForms10.Window")) return true;
             if (onlyVisible && !U32.I.IsWindowVisible(h)) return true;
             char[] t = new char[512];
             int tn = U32.I.GetWindowTextW(h, t, t.length);
@@ -575,7 +663,7 @@ public final class DesktopMain {
             int[] pid = new int[1];
             U32.I.GetWindowThreadProcessId(h, pid);
             String cmd = ProcessHandle.of(pid[0]).flatMap(ph -> ph.info().command()).orElse("").toLowerCase(Locale.ROOT);
-            if (!exe.isEmpty() && !cmd.endsWith(exe)) return true;
+            if (!exe.isEmpty() && !cmd.endsWith(exe) && !cmd.endsWith("qwidampwindow.exe")) return true;
             out.add(h);
             return true;
         }, null);
@@ -595,7 +683,8 @@ public final class DesktopMain {
             if (!pids.contains((long) pid[0])) return true;
             char[] cls = new char[64];
             int n = U32.I.GetClassNameW(h, cls, cls.length);
-            if (!new String(cls, 0, Math.max(0, n)).startsWith("Chrome_WidgetWin_1")) return true;
+            String c = new String(cls, 0, Math.max(0, n));
+            if (!c.startsWith("Chrome_WidgetWin_1") && !c.startsWith("WindowsForms10.Window")) return true; // окно Edge или своё окно
             if (U32.I.GetWindow(h, GW_OWNER) != null || U32.I.GetWindowTextLengthW(h) == 0) return true;
             if (onlyVisible && !U32.I.IsWindowVisible(h)) return true;
             out.add(h);
@@ -615,6 +704,7 @@ public final class DesktopMain {
             if (onlyIfMinimized) { boolean min = false; for (com.sun.jna.Pointer h : w) if (U32.I.IsIconic(h)) min = true; if (!min) return; }
             for (com.sun.jna.Pointer h : w) U32.I.ShowWindow(h, SW_HIDE);
             hiddenWins = w;
+            Island.dismissed = false;
             refreshTray();
             if (!trayHintShown && !"1".equals(store.get("trayHintShown"))) {
                 trayHintShown = true;
@@ -653,77 +743,222 @@ public final class DesktopMain {
 
     static boolean windowHidden() { return !hiddenWins.isEmpty(); }
 
-    /** Подписи меню у значка — по тому, что играет. */
+    /** Значки, всплывающие подсказки и мини-панель — по тому, что играет. */
     static void refreshTray() {
         if (tray == null) return;
         EventQueue.invokeLater(() -> {
             try {
                 boolean playing = "PLAYING".equals(nowState);
-                miShow.setLabel(windowHidden() ? "Показать окно" : "Спрятать в трей");
-                miTrack.setLabel(nowTrack.isEmpty() ? "Ничего не играет" : cut(nowTrack, 60));
                 if (tiPlay != null) {
                     Image want = playing ? imgPause : imgPlay;
                     if (tiPlay.getImage() != want) tiPlay.setImage(want);
                     tiPlay.setToolTip(cut((playing ? "Пауза" : "Играть") + (nowTrack.isEmpty() ? "" : " — " + nowTrack), 120));
                 }
-                miLike.setLabel(nowLiked ? "Убрать из «Мне нравится»" : "Мне нравится");
-                miLike.setEnabled(nowYandex);
-                miTrayMin.setState(trayMinimizeOn());
                 tray.setToolTip(cut((nowTrack.isEmpty() ? "Qwidamp" : nowTrack + (playing ? "" : " (пауза)")), 120));
+                Island.update();
             } catch (Throwable ignored) { }
         });
     }
 
     static String cut(String s, int n) { return s.length() <= n ? s : s.substring(0, n - 1) + "…"; }
 
+    static boolean trayButtonsOn() { return store == null || !"0".equals(store.get("trayButtons")); }
+    static boolean islandOn() { return store == null || !"0".equals(store.get("island")); }
+
+    static javax.swing.ImageIcon icon16(String kind) {
+        return new javax.swing.ImageIcon(glyph(kind).getScaledInstance(18, 18, Image.SCALE_SMOOTH));
+    }
+
+    /** Меню значка у часов: как в Winamp, со значками (обычное меню Windows значков не умеет — поэтому своё). */
+    static void showTrayMenu(int x, int y) {
+        EventQueue.invokeLater(() -> {
+            try {
+                javax.swing.JPopupMenu m = new javax.swing.JPopupMenu();
+                boolean playing = "PLAYING".equals(nowState);
+                javax.swing.JMenuItem title = new javax.swing.JMenuItem(nowTrack.isEmpty() ? "Ничего не играет" : cut(nowTrack, 60));
+                title.setEnabled(false);
+                m.add(title);
+                m.addSeparator();
+                m.add(item(playing ? "Пауза" : "Играть", icon16(playing ? "pause" : "play"), () -> uiCmds.add("toggle")));
+                m.add(item("Предыдущий трек", icon16("prev"), () -> uiCmds.add("prev")));
+                m.add(item("Следующий трек", icon16("next"), () -> uiCmds.add("next")));
+                m.add(item("Стоп", icon16("stop"), () -> uiCmds.add("stop")));
+                javax.swing.JMenuItem like = item(nowLiked ? "Убрать из «Мне нравится»" : "Мне нравится", icon16("like"), () -> uiCmds.add("like"));
+                like.setEnabled(nowYandex);
+                m.add(like);
+                m.addSeparator();
+                m.add(item(windowHidden() ? "Показать окно" : "Спрятать в трей", null, () -> new Thread(() -> { if (windowHidden()) showWindow(); else hideToTray(false); }).start()));
+                m.add(check("Сворачивать в трей", trayMinimizeOn(), on -> store.put("trayMinimize", on ? "1" : "0")));
+                m.add(check("Кнопки ⏮ ⏯ ⏭ у часов", trayButtonsOn(), on -> { store.put("trayButtons", on ? "1" : "0"); setTrayButtons(on); }));
+                m.add(check("Мини-панель у часов", islandOn(), on -> { store.put("island", on ? "1" : "0"); Island.update(); }));
+                m.add(item("Папка со скачанной музыкой", null, () -> { try { File d = musicDir(); d.mkdirs(); Desktop.getDesktop().open(d); } catch (Exception ignored) { } }));
+                m.addSeparator();
+                m.add(item("Выход", null, DesktopMain::exit));
+                // меню из значка у часов: невидимое окно-владелец, чтобы меню закрывалось щелчком мимо
+                javax.swing.JDialog owner = new javax.swing.JDialog();
+                owner.setUndecorated(true);
+                owner.setSize(1, 1);
+                owner.setLocation(x, y);
+                owner.setAlwaysOnTop(true);
+                owner.setVisible(true);
+                m.addPopupMenuListener(new javax.swing.event.PopupMenuListener() {
+                    public void popupMenuWillBecomeVisible(javax.swing.event.PopupMenuEvent e) { }
+                    public void popupMenuWillBecomeInvisible(javax.swing.event.PopupMenuEvent e) { owner.dispose(); }
+                    public void popupMenuCanceled(javax.swing.event.PopupMenuEvent e) { owner.dispose(); }
+                });
+                java.awt.Dimension d = m.getPreferredSize();
+                java.awt.Rectangle scr = java.awt.GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds();
+                int mx = Math.min(x, scr.x + scr.width - d.width), my = y - d.height < scr.y ? y : y - d.height;
+                m.show(owner, mx - x, my - y);
+            } catch (Throwable e) {
+                Diag.add(store, "значок у часов", "меню: " + e);
+            }
+        });
+    }
+
+    static javax.swing.JMenuItem item(String label, javax.swing.Icon ic, Runnable r) {
+        javax.swing.JMenuItem i = new javax.swing.JMenuItem(label, ic);
+        i.addActionListener(e -> r.run());
+        return i;
+    }
+
+    static javax.swing.JCheckBoxMenuItem check(String label, boolean on, java.util.function.Consumer<Boolean> r) {
+        javax.swing.JCheckBoxMenuItem i = new javax.swing.JCheckBoxMenuItem(label, on);
+        i.addActionListener(e -> r.accept(i.getState()));
+        return i;
+    }
+
+    static void setTrayButtons(boolean on) {
+        try {
+            SystemTray st = SystemTray.getSystemTray();
+            for (TrayIcon b : new TrayIcon[]{tiPrev, tiPlay, tiNext}) {
+                boolean has = java.util.Arrays.asList(st.getTrayIcons()).contains(b);
+                if (on && !has) st.add(b);
+                if (!on && has) st.remove(b);
+            }
+        } catch (Throwable e) {
+            Diag.add(store, "значок у часов", String.valueOf(e));
+        }
+    }
+
     static void setupTray() {
         try {
             if (!SystemTray.isSupported()) return;
+            try { javax.swing.UIManager.setLookAndFeel(javax.swing.UIManager.getSystemLookAndFeelClassName()); } catch (Throwable ignored) { }
             Image img = Toolkit.getDefaultToolkit().getImage(DesktopMain.class.getResource("/qwidamp.png"));
-            PopupMenu m = new PopupMenu();
-            miShow = new MenuItem("Спрятать в трей");
-            miShow.addActionListener(e -> new Thread(() -> { if (windowHidden()) showWindow(); else hideToTray(false); }).start());
-            miTrack = new MenuItem("Ничего не играет");
-            miTrack.setEnabled(false);
-            MenuItem stop = new MenuItem("Стоп");
-            stop.addActionListener(e -> uiCmds.add("stop"));
-            miLike = new MenuItem("Мне нравится");
-            miLike.addActionListener(e -> uiCmds.add("like"));
-            miTrayMin = new CheckboxMenuItem("Сворачивать в трей", trayMinimizeOn());
-            miTrayMin.addItemListener(e -> store.put("trayMinimize", miTrayMin.getState() ? "1" : "0"));
-            MenuItem music = new MenuItem("Папка со скачанной музыкой");
-            music.addActionListener(e -> { try { File d = musicDir(); d.mkdirs(); Desktop.getDesktop().open(d); } catch (Exception ignored) { } });
-            MenuItem quit = new MenuItem("Выход");
-            quit.addActionListener(e -> exit());
-            m.add(miShow);
-            m.addSeparator();
-            m.add(miTrack);
-            m.add(stop);
-            m.add(miLike);
-            m.addSeparator();
-            m.add(miTrayMin);
-            m.add(music);
-            m.addSeparator();
-            m.add(quit);
-            tray = new TrayIcon(img, "Qwidamp", m);
+            tray = new TrayIcon(img, "Qwidamp");
             tray.setImageAutoSize(true);
-            // щелчок по значку — показать/спрятать окно
+            // щелчок по значку — показать/спрятать окно; правая кнопка — меню
             tray.addMouseListener(new java.awt.event.MouseAdapter() {
                 @Override public void mouseClicked(java.awt.event.MouseEvent e) {
                     if (e.getButton() == java.awt.event.MouseEvent.BUTTON1 && e.getClickCount() == 1)
                         new Thread(() -> { if (windowHidden() || !WINDOWS) showWindow(); else hideToTray(false); }).start();
                 }
+                @Override public void mouseReleased(java.awt.event.MouseEvent e) {
+                    if (e.isPopupTrigger() || e.getButton() == java.awt.event.MouseEvent.BUTTON3) showTrayMenu(e.getXOnScreen(), e.getYOnScreen());
+                }
             });
-            // кнопки плеера — отдельные значки у часов: ⏮ ⏯ ⏭ (Windows добавляет их справа налево — поэтому с конца)
+            // кнопки плеера — отдельные значки у часов: ⏮ ⏯ ⏭
             imgPlay = glyph("play"); imgPause = glyph("pause");
             tiNext = button(glyph("next"), "Следующий трек", "next");
             tiPlay = button(imgPlay, "Играть", "toggle");
             tiPrev = button(glyph("prev"), "Предыдущий трек", "prev");
             SystemTray.getSystemTray().add(tray);
-            for (TrayIcon b : new TrayIcon[]{tiPrev, tiPlay, tiNext}) SystemTray.getSystemTray().add(b);
+            if (trayButtonsOn()) setTrayButtons(true);
             refreshTray();
         } catch (Throwable e) {
             Diag.add(store, "значок у часов", String.valueOf(e));
+        }
+    }
+
+    // ------------------------------------------------------------------ мини-панель у часов («островок»)
+    /** Маленькая плашка в стиле Winamp поверх окон у правого нижнего угла: название трека и ⏮ ⏯ ⏭.
+     *  Видна, пока окно плеера спрятано в трей. Двигается мышью, положение запоминается; × — убрать. */
+    static final class Island {
+        static javax.swing.JWindow w;
+        static javax.swing.JLabel title, play;
+        static boolean dismissed; // закрыли крестиком — до следующего «в трей»
+
+        static void update() {
+            boolean want = tray != null && islandOn() && windowHidden() && !dismissed;
+            if (!want) { if (w != null) w.setVisible(false); if (!windowHidden()) dismissed = false; return; }
+            if (w == null) build();
+            boolean playing = "PLAYING".equals(nowState);
+            title.setText(nowTrack.isEmpty() ? "Qwidamp" : nowTrack);
+            title.setToolTipText(nowTrack.isEmpty() ? null : nowTrack);
+            play.setIcon(new javax.swing.ImageIcon(glyph(playing ? "pause" : "play").getScaledInstance(22, 22, Image.SCALE_SMOOTH)));
+            if (!w.isVisible()) { place(); w.setVisible(true); }
+        }
+
+        static void place() {
+            java.awt.Rectangle scr = java.awt.GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds();
+            String p = store.get("islandPos");
+            int x = scr.x + scr.width - w.getWidth() - 10, y = scr.y + scr.height - w.getHeight() - 10;
+            if (p != null && p.matches("-?\\d+,-?\\d+")) {
+                int px = Integer.parseInt(p.split(",")[0]), py = Integer.parseInt(p.split(",")[1]);
+                if (onScreen(px, py, w.getWidth(), w.getHeight())) { x = px; y = py; }
+            }
+            w.setLocation(x, y);
+        }
+
+        static void build() {
+            w = new javax.swing.JWindow();
+            w.setAlwaysOnTop(true);
+            w.setFocusableWindowState(false);
+            java.awt.Color fg = new java.awt.Color(0x00, 0xff, 0x3c), dim = new java.awt.Color(0x8a, 0x8a, 0xa2);
+            javax.swing.JPanel pnl = new javax.swing.JPanel(new java.awt.BorderLayout(6, 0)) {
+                @Override protected void paintComponent(java.awt.Graphics g0) {
+                    java.awt.Graphics2D g = (java.awt.Graphics2D) g0;
+                    g.setPaint(new java.awt.GradientPaint(0, 0, new java.awt.Color(0x3a, 0x3a, 0x52), 0, getHeight(), new java.awt.Color(0x16, 0x16, 0x22)));
+                    g.fillRect(0, 0, getWidth(), getHeight());
+                    g.setColor(new java.awt.Color(0xc8, 0xc8, 0xd8)); g.drawLine(0, 0, getWidth() - 1, 0); g.drawLine(0, 0, 0, getHeight() - 1);
+                    g.setColor(new java.awt.Color(0x0a, 0x0a, 0x12)); g.drawLine(getWidth() - 1, 0, getWidth() - 1, getHeight() - 1); g.drawLine(0, getHeight() - 1, getWidth() - 1, getHeight() - 1);
+                }
+            };
+            pnl.setBorder(javax.swing.BorderFactory.createEmptyBorder(5, 8, 5, 6));
+            // «табло» с названием трека — как в Winamp: чёрное, зелёные буквы
+            title = new javax.swing.JLabel("Qwidamp");
+            title.setForeground(fg);
+            title.setFont(new java.awt.Font(java.awt.Font.MONOSPACED, java.awt.Font.BOLD, 12));
+            title.setOpaque(true);
+            title.setBackground(java.awt.Color.BLACK);
+            title.setBorder(javax.swing.BorderFactory.createCompoundBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0x0a, 0x0a, 0x12)), javax.swing.BorderFactory.createEmptyBorder(3, 6, 3, 6)));
+            title.setPreferredSize(new java.awt.Dimension(190, 26));
+            javax.swing.JPanel btns = new javax.swing.JPanel(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT, 3, 0));
+            btns.setOpaque(false);
+            btns.add(btn("prev", "Предыдущий трек", () -> uiCmds.add("prev")));
+            play = btn("play", "Играть / пауза", () -> uiCmds.add("toggle"));
+            btns.add(play);
+            btns.add(btn("next", "Следующий трек", () -> uiCmds.add("next")));
+            javax.swing.JLabel x = new javax.swing.JLabel("×");
+            x.setForeground(dim);
+            x.setFont(new java.awt.Font(java.awt.Font.SANS_SERIF, java.awt.Font.BOLD, 14));
+            x.setToolTipText("Убрать мини-панель (вернуть — в меню значка у часов)");
+            x.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 6, 0, 0));
+            x.addMouseListener(new java.awt.event.MouseAdapter() { @Override public void mouseClicked(java.awt.event.MouseEvent e) { dismissed = true; w.setVisible(false); } });
+            btns.add(x);
+            pnl.add(title, java.awt.BorderLayout.CENTER);
+            pnl.add(btns, java.awt.BorderLayout.EAST);
+            // перетаскивание за любое место; двойной щелчок по названию — открыть плеер
+            java.awt.event.MouseAdapter drag = new java.awt.event.MouseAdapter() {
+                java.awt.Point from;
+                @Override public void mousePressed(java.awt.event.MouseEvent e) { from = e.getLocationOnScreen(); from.translate(-w.getX(), -w.getY()); }
+                @Override public void mouseDragged(java.awt.event.MouseEvent e) { java.awt.Point p = e.getLocationOnScreen(); w.setLocation(p.x - from.x, p.y - from.y); }
+                @Override public void mouseReleased(java.awt.event.MouseEvent e) { if (store != null) store.put("islandPos", w.getX() + "," + w.getY()); }
+                @Override public void mouseClicked(java.awt.event.MouseEvent e) { if (e.getClickCount() == 2) new Thread(DesktopMain::showWindow).start(); }
+            };
+            pnl.addMouseListener(drag); pnl.addMouseMotionListener(drag);
+            title.addMouseListener(drag); title.addMouseMotionListener(drag);
+            w.setContentPane(pnl);
+            w.pack();
+        }
+
+        static javax.swing.JLabel btn(String kind, String tip, Runnable r) {
+            javax.swing.JLabel b = new javax.swing.JLabel(new javax.swing.ImageIcon(glyph(kind).getScaledInstance(22, 22, Image.SCALE_SMOOTH)));
+            b.setToolTipText(tip);
+            b.setCursor(java.awt.Cursor.getPredefinedCursor(java.awt.Cursor.HAND_CURSOR));
+            b.addMouseListener(new java.awt.event.MouseAdapter() { @Override public void mouseClicked(java.awt.event.MouseEvent e) { if (e.getButton() == java.awt.event.MouseEvent.BUTTON1) r.run(); } });
+            return b;
         }
     }
 
@@ -755,6 +990,10 @@ public final class DesktopMain {
             case "pause": g.fillRect(10, 8, 5, 16); g.fillRect(18, 8, 5, 16); break;
             case "next": p.moveTo(7, 9); p.lineTo(16, 16); p.lineTo(7, 23); p.closePath(); p.moveTo(15, 9); p.lineTo(24, 16); p.lineTo(15, 23); p.closePath(); g.fill(p); g.fillRect(24, 9, 3, 14); break;
             case "prev": p.moveTo(25, 9); p.lineTo(16, 16); p.lineTo(25, 23); p.closePath(); p.moveTo(17, 9); p.lineTo(8, 16); p.lineTo(17, 23); p.closePath(); g.fill(p); g.fillRect(5, 9, 3, 14); break;
+            case "stop": g.fillRect(9, 9, 14, 14); break;
+            case "like":
+                g.setColor(new java.awt.Color(0xff, 0x3c, 0x6e));
+                p.moveTo(16, 25); p.curveTo(4, 17, 6, 7, 12, 8); p.curveTo(14, 8, 16, 10, 16, 12); p.curveTo(16, 10, 18, 8, 20, 8); p.curveTo(26, 7, 28, 17, 16, 25); p.closePath(); g.fill(p); break;
         }
         g.dispose();
         return im;

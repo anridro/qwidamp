@@ -113,6 +113,7 @@
   // уголок справа внизу и края — размер. В режиме визуализации — тонкая полоса сверху и кнопки справа.
   function applyFrame(on) {
     document.body.classList.toggle("frameless", !!on);
+    document.body.classList.toggle("hostwin", !!native.hostWindow);
     if (on) addTrayButton();
   }
   function addTrayButton() {
@@ -132,7 +133,7 @@
     const isBtn = t => t.closest("#option-context, #minimize, #shade, #close, #qw-tray, #qw-wc button");
     // программа двигает окно за курсором, пока страница не скажет «отпустили» (захват указателя — отпускание видно и за окном)
     function startDrag(e, mode) {
-      try { e.target.setPointerCapture(e.pointerId); } catch (err) { }
+      if (!native.hostWindow) try { e.target.setPointerCapture(e.pointerId); } catch (err) { }
       native.windowDrag(mode);
       const end = () => { native.windowDragEnd(); removeEventListener("pointerup", end, true); removeEventListener("pointercancel", end, true); removeEventListener("blur", end); };
       addEventListener("pointerup", end, true); addEventListener("pointercancel", end, true); addEventListener("blur", end);
@@ -163,7 +164,7 @@
     }, true));
     wa.onMinimize(() => native.minimize());
     new MutationObserver(() => { if (document.body.classList.contains("frameless")) addTrayButton(); }).observe(document.getElementById("webamp") || document.body, { childList: true, subtree: true });
-    fetch("/api/diag/info").then(x => x.json()).then(d => applyFrame(!d.nativeFrame)).catch(() => applyFrame(false));
+    fetch("/api/diag/info").then(x => x.json()).then(d => applyFrame(native.hostWindow ? !d.hostFrame : !d.nativeFrame)).catch(() => applyFrame(!!native.hostWindow));
   }
 
   // ---------------------------------------------------------------- сенсорные меню вместо меню Webamp
@@ -1526,7 +1527,7 @@
         <label><input type="radio" name="ai" value="off"> Не проверять</label>
         ${DESKTOP ? `<h3>ОКНО</h3>
         <label><input type="checkbox" id="s-tray"> Сворачивать в трей: кнопка «_» убирает окно к значку у часов, музыка играет дальше</label>
-        <label><input type="checkbox" id="s-frame"> Показывать заголовок Windows (серая полоса сверху). Без него (пробная функция) окно двигается за заголовок Winamp, размер — уголком справа внизу</label>` : ""}
+        <label><input type="checkbox" id="s-frame"> Показывать заголовок Windows (серая полоса сверху). Без него окно двигается за заголовок Winamp, двойной щелчок по нему — развернуть</label>` : ""}
         <h3>ОБНОВЛЕНИЯ</h3>
         <p id="s-ver">Версия: …</p>
         <label><input type="checkbox" id="s-auto"> Проверять обновления автоматически (раз в сутки)</label>
@@ -1564,7 +1565,7 @@
           (+d.updateChecked ? " · проверено " + new Date(+d.updateChecked).toLocaleString("ru") : "");
         $("#s-auto").checked = d.autoUpdate;
         $("#s-beta").checked = !!d.betaUpdates;
-        if ($("#s-tray")) { $("#s-tray").checked = d.trayMinimize !== false; $("#s-frame").checked = !!d.nativeFrame; }
+        if ($("#s-tray")) { $("#s-tray").checked = d.trayMinimize !== false; $("#s-frame").checked = native.hostWindow ? !!d.hostFrame : !!d.nativeFrame; }
         document.querySelectorAll("input[name=q]").forEach(r => { r.checked = r.value === d.quality; });
         $("#s-lwifi").checked = d.losslessWifiOnly;
         $("#s-qnote").textContent = d.quality === "lossless" && d.losslessWifiOnly && d.metered ? "Сейчас мобильный интернет — играет MP3 320." : "Если у трека нет FLAC, играет MP3 320. Быстро переключать — кнопкой качества внизу экрана.";
@@ -1582,7 +1583,11 @@
       $("#s-auto").onchange = e => post("/api/pref", { k: "autoUpdate", v: e.target.checked ? "1" : "0" });
       if ($("#s-tray")) {
         $("#s-tray").onchange = e => post("/api/pref", { k: "trayMinimize", v: e.target.checked ? "1" : "0" });
-        $("#s-frame").onchange = async e => { await post("/api/pref", { k: "nativeFrame", v: e.target.checked ? "1" : "0" }); applyFrame(!e.target.checked); };
+        $("#s-frame").onchange = async e => {
+          await post("/api/pref", { k: "nativeFrame", v: e.target.checked ? "1" : "0" });
+          if (native.setFrame) native.setFrame(e.target.checked);
+          applyFrame(!e.target.checked);
+        };
       }
       $("#s-beta").onchange = async e => {
         await post("/api/pref", { k: "betaUpdates", v: e.target.checked ? "1" : "0" });

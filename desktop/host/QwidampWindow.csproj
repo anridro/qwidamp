@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Окно Qwidamp для Windows: страница плеера во встроенном движке Edge (WebView2), без рамки и серого заголовка.
+       .NET Framework 4.8 есть в каждой Windows 10/11 — ничего ставить не нужно. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <PlatformTarget>x64</PlatformTarget>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>QwidampWindow</AssemblyName>
+    <RootNamespace>Qwidamp</RootNamespace>
+    <ApplicationIcon>..\qwidamp.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+    <Product>Qwidamp</Product>
+    <AssemblyTitle>Qwidamp</AssemblyTitle>
+    <Copyright>anridro</Copyright>
+    <SatelliteResourceLanguages>ru</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Drawing" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2903.40" />
+  </ItemGroup>
+</Project>

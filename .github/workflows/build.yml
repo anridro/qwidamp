@@ -78,6 +78,15 @@ jobs:
       - name: Сборка программы
         run: gradle :desktop:packageInput --no-daemon --stacktrace
 
+      - name: Своё окно (WebView2)
+        shell: pwsh
+        run: |
+          dotnet build desktop/host/QwidampWindow.csproj -c Release -o desktop/host/out
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          Get-ChildItem desktop/host/out -Recurse | Where-Object { $_.Extension -in ".pdb", ".xml" } | Remove-Item
+          Copy-Item desktop/host/out/* desktop/build/package-input/ -Recurse -Force
+          Get-ChildItem desktop/build/package-input -Recurse | Select-Object FullName, Length
+
       - name: Программа с Java внутри (jpackage)
         shell: bash
         run: |
@@ -150,6 +159,23 @@ jobs:
         with:
           name: windows-frame
           path: frame-*.png
+          if-no-files-found: ignore
+
+      - name: Своё окно WebView2 — без заголовка, мышь, трей (настоящее окно)
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          $env:LOCALAPPDATA = "$env:RUNNER_TEMP\qwhost"
+          New-Item -ItemType Directory -Force -Path $env:LOCALAPPDATA | Out-Null
+          $env:PYTHONIOENCODING = "utf-8"
+          python desktop/e2e_host.py desktop\build\jpackage\Qwidamp\Qwidamp.exe
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-host
+          path: host-*.png
           if-no-files-found: ignore
 
       - name: Установщик (Inno Setup)

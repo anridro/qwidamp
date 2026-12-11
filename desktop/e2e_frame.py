@@ -70,7 +70,7 @@ def shot(name):
 
 exe = sys.argv[1]
 data = os.path.join(os.environ["LOCALAPPDATA"], "Qwidamp")
-env = dict(os.environ, QWIDAMP_BROWSER_ARGS="--remote-debugging-port=9335")
+env = dict(os.environ, QWIDAMP_BROWSER_ARGS="--remote-debugging-port=9335", QWIDAMP_EDGE_WINDOW="1")  # проверяем окно Edge (запасной путь)
 proc = subprocess.Popen([exe], env=env)
 ok, results = True, []
 def check(name, cond, info=""):
@@ -213,7 +213,7 @@ with sync_playwright() as p:
     nat("show"); time.sleep(1)
     # вторая копия программы не открывает второе окно, а показывает первое
     nat("hide"); time.sleep(1)
-    subprocess.Popen([exe]).wait(timeout=30); time.sleep(2)
+    subprocess.Popen([exe], env=env).wait(timeout=30); time.sleep(2)
     wins = []
     def cb(hh, _):
         if cls(hh) == "Chrome_WidgetWin_1" and "Qwidamp" in title(hh) and u32.IsWindowVisible(hh): wins.append(hh)

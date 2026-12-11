@@ -243,3 +243,10 @@ body.frameless .qw-grip-rb { right: 0; bottom: 0; width: 22px; height: 22px; cur
   background: repeating-linear-gradient(135deg, transparent 0 4px, #8a8aa2 4px 5px, transparent 5px 8px) right bottom / 15px 15px no-repeat; opacity: .75; }
 /* заголовок раздела в списке (например, «Альбомы» на странице исполнителя) */
 #list .sect { padding: 10px 12px 4px; font: bold 11px/1 Arial, sans-serif; letter-spacing: 1px; text-transform: uppercase; color: #8c8cae; border-top: 1px solid #2a2a3a; margin-top: 6px; }
+/* своё окно Windows (WebView2): заголовок Winamp — «заголовок окна» для Windows (перетаскивание, прилипание, двойной щелчок) */
+body.frameless.hostwin #main-window #title-bar, body.frameless.hostwin #qw-drag { app-region: drag; -webkit-app-region: drag; }
+body.frameless.hostwin #main-window #title-bar #option-context, body.frameless.hostwin #main-window #title-bar #minimize,
+body.frameless.hostwin #main-window #title-bar #shade, body.frameless.hostwin #main-window #title-bar #close,
+body.frameless.hostwin #qw-tray, body.frameless.hostwin #qw-wc button { app-region: no-drag; -webkit-app-region: no-drag; }
+/* размер окна — за его тонкую рамку (её рисует само окно), уголки страницы не нужны */
+body.frameless.hostwin .qw-grip { display: none; }

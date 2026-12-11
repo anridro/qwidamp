@@ -8,6 +8,9 @@
     body: new URLSearchParams({ fn, arg: arg == null ? "" : String(arg) }).toString(),
   }).then(r => r.json()).catch(() => ({}));
   const cmd = c => { try { window.qwidamp && window.qwidamp.cmd(c); } catch (e) { } };
+  // своё окно Qwidamp (WebView2): окном управляет оно само — перетаскивание, размер, развернуть, кнопки на панели задач
+  const wv = window.chrome && window.chrome.webview;
+  const host = m => { try { wv.postMessage(m); } catch (e) { } };
   const ms = navigator.mediaSession;
 
   // Медиаклавиши клавиатуры и плашка Windows с обложкой — через Media Session
@@ -36,6 +39,7 @@
   // размер и положение окна — программа запустит окно с ними в следующий раз
   let geoT = null, lastGeo = "";
   function saveGeom() {
+    if (wv) return; // своё окно само запоминает размер и положение
     if (document.fullscreenElement || !outerWidth || !outerHeight) return; // полноэкранный визуал не запоминаем
     // свёрнутое окно Windows уносит за край (−32000) и сжимает — такое не запоминаем, иначе окно откроется крошечным
     if (document.visibilityState === "hidden" || screenX < -10000 || screenY < -10000 || outerWidth < 250 || outerHeight < 200) return;
@@ -67,7 +71,7 @@
     },
     onState(st) {
       if (ms) ms.playbackState = st === "PLAYING" ? "playing" : st === "PAUSED" ? "paused" : "none";
-      if (st !== lastState) { lastState = st; call("state", st); } // подписи меню у значка
+      if (st !== lastState) { lastState = st; call("state", st); if (wv) host("state:" + st); } // подписи меню у значка и кнопки на панели задач
     },
     onPosition(pos, dur) {
       if (!ms || !ms.setPositionState) return;
@@ -82,9 +86,11 @@
       } catch (e) { }
     },
     // окно без заголовка и трей
-    windowDrag(mode) { call("drag", mode); },
-    windowDragEnd() { call("dragEnd"); },
-    maximize() { call("maximize"); },
+    hostWindow: !!wv,
+    windowDrag(mode) { if (wv) host(mode === "move" ? "drag" : "resize:" + mode); else call("drag", mode); },
+    windowDragEnd() { if (!wv) call("dragEnd"); },
+    maximize() { if (wv) host("max"); else call("maximize"); },
+    setFrame(on) { if (wv) host("frame:" + (on ? 1 : 0)); },
     minimize() { call("minimize"); },
     hideToTray() { call("hide"); },
     openUrl(url) { call("openUrl", url); },
