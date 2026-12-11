@@ -1371,16 +1371,26 @@
     async genres() {
       setHead("");
       list.innerHTML = ""; newList();
-      list.insertAdjacentHTML("beforeend", `<div class="wave-start"><div class="crumbs" style="padding:0">Волна по жанру — бесконечный поток Яндекс Музыки</div><div class="wave-moods genre-list">Загрузка жанров…</div></div>`);
+      // жанры — одной строкой с прокруткой и стрелками по бокам
+      list.insertAdjacentHTML("beforeend", `<div class="wave-start genre-start" title="Волна по жанру — бесконечный поток Яндекс Музыки"><div class="hscroll"><button class="hs-arr hs-l" aria-label="Назад">‹</button><div class="genre-list">Загрузка жанров…</div><button class="hs-arr hs-r" aria-label="Дальше">›</button></div></div>`);
       const box = list.querySelector(".genre-list");
+      const hl = list.querySelector(".hs-l"), hr = list.querySelector(".hs-r");
+      const upd = () => { hl.disabled = box.scrollLeft < 4; hr.disabled = box.scrollLeft + box.clientWidth >= box.scrollWidth - 4; };
+      hl.onclick = () => box.scrollBy({ left: -box.clientWidth * 0.7, behavior: "smooth" });
+      hr.onclick = () => box.scrollBy({ left: box.clientWidth * 0.7, behavior: "smooth" });
+      box.addEventListener("scroll", upd, { passive: true });
+      box.addEventListener("wheel", e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { box.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
       const gs = await loadGenres();
       if (S.tab !== "genres") return;
       box.innerHTML = gs.map(g => `<button data-g="${esc(g.id)}" class="${S.source && S.source.kind === "wave" && S.wave.station === g.id ? "on" : ""}">${esc(g.name)}</button>`).join("");
       box.querySelectorAll("button").forEach(b => b.onclick = () => {
         if (!S.uid) return toast("Нужен вход в Яндекс Музыку (⚙ → Войти)");
         box.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+        b.scrollIntoView({ inline: "nearest", block: "nearest", behavior: "smooth" });
         waveStart(b.dataset.g, b.textContent);
       });
+      const on = box.querySelector("button.on"); if (on) box.scrollLeft = on.offsetLeft - box.clientWidth / 2 + on.offsetWidth / 2;
+      upd(); setTimeout(upd, 300);
       waveList(false);
     },
     async likes() {

@@ -90,6 +90,14 @@ button { font: inherit; color: inherit; }
 .wave-moods { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
 .wave-moods button { background: #1b1b26; border: 1px solid #333348; padding: 6px 10px; border-radius: 14px; font-size: 12px; }
 .wave-moods button.on { border-color: #00ff3c; color: #00ff3c; }
+.genre-start { padding: 6px 4px; }
+.hscroll { display: flex; align-items: center; gap: 4px; width: 100%; }
+.genre-list { flex: 1; min-width: 0; display: flex; gap: 6px; overflow-x: auto; scroll-behavior: smooth; scrollbar-width: none; white-space: nowrap; color: #888; font-size: 12px; }
+.genre-list::-webkit-scrollbar { display: none; }
+.genre-list button { flex: none; background: #1b1b26; border: 1px solid #333348; padding: 6px 10px; border-radius: 14px; font-size: 12px; }
+.genre-list button.on { border-color: #00ff3c; color: #00ff3c; }
+.hs-arr { flex: none; width: 26px; height: 28px; background: #1b1b26; border: 1px solid #333348; border-radius: 4px; color: #00ff3c; font-size: 18px; line-height: 1; padding: 0; }
+.hs-arr:disabled { opacity: .25; }
 
 /* --- нижняя панель --- */
 #modebar { flex: none; display: flex; align-items: center; gap: 5px; padding: 3px 6px calc(3px + env(safe-area-inset-bottom));
