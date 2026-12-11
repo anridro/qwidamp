@@ -97,16 +97,10 @@ http://89.223.45.5:8000/space-flac
 http://89.223.45.5:8000/next-flac
 #EXTINF:-1 group-title="FLAC" tvg-logo="https://add-groups.com/uploads/mini/short/a7/9151_original.jpg",SECTOR 80s FLAC (VPN RUS)
 http://89.223.45.5:8000/geny-flac
-#EXTINF:-1 group-title="FLAC" tvg-logo="https://add-groups.com/uploads/mini/short/a7/9151_original.jpg",The Cheese
-http://thecheese.ddns.net:8004/stream
-#EXTINF:-1 group-title="FLAC" tvg-logo="https://add-groups.com/uploads/mini/short/a7/9151_original.jpg",Radio Sing Sing Flac
-http://stream.sing-sing.org:8000/singsingFlac
 #EXTINF:-1 group-title="FLAC" tvg-logo="https://add-groups.com/uploads/mini/short/a7/9151_original.jpg",Frequence3
 http://hd.stream.frequence3.net:80/frequence3.flac
 #EXTINF:-1 group-title="FLAC" tvg-logo="https://add-groups.com/uploads/mini/short/a7/9151_original.jpg",Intense Radio
 http://secure.live-streams.nl/flac.flac
-#EXTINF:-1 group-title="FLAC" tvg-logo="https://add-groups.com/uploads/mini/short/a7/9151_original.jpg",Hi On Line
-http://mscp2.live-streams.nl:8100/flac.flac
 #EXTINF:-1 group-title="FLAC" tvg-logo="https://add-groups.com/uploads/mini/short/a7/9151_original.jpg",Radio Paradise
 http://stream.radioparadise.com/flac
 #EXTINF:-1 group-title="FLAC" tvg-logo="https://add-groups.com/uploads/mini/short/a7/9151_original.jpg",Radio Mast
@@ -129,12 +123,6 @@ http://ais-sa5.cdnstream1.com/b48071_128mp3
 http://54.38.43.201:8039/stream-192kmp3-BaySmoothJazz
 #EXTINF:-1 group-title="Smooth Jazz" tvg-logo="https://i.postimg.cc/qMYWQckN/500x500.jpg",Motion Fm
 https://vm.motionfm.com/motiontwo_free
-#EXTINF:-1 group-title="Smooth Jazz" tvg-logo="https://i.postimg.cc/qMYWQckN/500x500.jpg",Crooze Fm
-http://138.201.83.14:8010/stream128
-#EXTINF:-1 group-title="Smooth Jazz" tvg-logo="https://i.postimg.cc/qMYWQckN/500x500.jpg",Power Radio
-http://powersmoothjazz.listenpowerapp.com/powersmoothjazz/mpeg/icecast.audio
-#EXTINF:-1 group-title="Smooth Jazz" tvg-logo="https://i.postimg.cc/qMYWQckN/500x500.jpg",Sing Sing
-http://edge.singsingmusic.net/singsingweb012
 #EXTINF:-1 group-title="Smooth Jazz" tvg-logo="https://i.postimg.cc/qMYWQckN/500x500.jpg",Power Smooth Jazz
 https://listen.powerapp.com.tr/powersmoothjazz/abr/playlist.m3u8
 #EXTINF:-1 group-title="Smooth Jazz" tvg-logo="https://i.postimg.cc/qMYWQckN/500x500.jpg",GotRadio - Jazz So Smooth
@@ -143,12 +131,6 @@ http://gr02.cdnstream.com:8460
 https://strmreg.1.fm/sax4ever_mobile_mp3
 #EXTINF:-1 group-title="Ambient" tvg-logo="https://i.postimg.cc/3NWY0KZV/30425588dbb82b4e0bd4dd2d5cfcc764.jpg",Enigmatic I
 http://listen2.myradio24.com:9000/8226
-#EXTINF:-1 group-title="Ambient" tvg-logo="https://i.postimg.cc/3NWY0KZV/30425588dbb82b4e0bd4dd2d5cfcc764.jpg",Groove Salad [SomaFM]
-http://ice3.somafm.com/groovesalad-128-aac
-#EXTINF:-1 group-title="Ambient" tvg-logo="https://i.postimg.cc/3NWY0KZV/30425588dbb82b4e0bd4dd2d5cfcc764.jpg",Drone Zone [SomaFM]
-http://ice3.somafm.com/dronezone-128-mp3
-#EXTINF:-1 group-title="Ambient" tvg-logo="https://i.postimg.cc/3NWY0KZV/30425588dbb82b4e0bd4dd2d5cfcc764.jpg",Space Station [SomaFM]
-http://ice2.somafm.com/spacestation-128-mp3
 #EXTINF:-1 group-title="Ambient" tvg-logo="https://i.postimg.cc/3NWY0KZV/30425588dbb82b4e0bd4dd2d5cfcc764.jpg",Psyndora Chillout
 http://cast.magicstreams.gr:9125/stream
 #EXTINF:-1 group-title="Ambient" tvg-logo="https://i.postimg.cc/3NWY0KZV/30425588dbb82b4e0bd4dd2d5cfcc764.jpg",verdure.net
@@ -157,58 +139,32 @@ http://air.verdure.net:8881/radio/192
 https://us3.streamingpulse.com/ssl/7278
 #EXTINF:-1 group-title="Ambient" tvg-logo="https://i.postimg.cc/3NWY0KZV/30425588dbb82b4e0bd4dd2d5cfcc764.jpg",Anotherplanet Fm
 http://stream.anotherplanet.fm:8000/stream.mp3
-#EXTINF:-1 group-title="Ambient" tvg-logo="https://i.postimg.cc/3NWY0KZV/30425588dbb82b4e0bd4dd2d5cfcc764.jpg",Ibiza Sonica
-https://ssl1.viastreaming.net:8915/;
 #EXTINF:-1 group-title="Ambient" tvg-logo="https://i.postimg.cc/3NWY0KZV/30425588dbb82b4e0bd4dd2d5cfcc764.jpg",Verdure Station
 http://air.verdure.net:8881/radio/192/
 #EXTINF:-1 group-title="Ambient" tvg-logo="https://i.postimg.cc/3NWY0KZV/30425588dbb82b4e0bd4dd2d5cfcc764.jpg",A_m Ambient
 https://radio.stereoscenic.com/ama-s
-#EXTINF:-1 group-title="Ambient" tvg-logo="https://i.postimg.cc/3NWY0KZV/30425588dbb82b4e0bd4dd2d5cfcc764.jpg",Lovers Only
-https://14133.live.streamtheworld.com/SP_R2103906.mp3
-#EXTINF:-1 group-title="Ambient" tvg-logo="https://i.postimg.cc/3NWY0KZV/30425588dbb82b4e0bd4dd2d5cfcc764.jpg",Cassiopeia Station
-https://centaurus.s02.radio-tochka.com:5015/stream
-#EXTINF:-1 group-title="Ambient" tvg-logo="https://i.postimg.cc/3NWY0KZV/30425588dbb82b4e0bd4dd2d5cfcc764.jpg",Psybient Sunset (MixLive)
-http://2.58.194.54:8876/stream
 #EXTINF:-1 group-title="Ambient" tvg-logo="https://i.postimg.cc/3NWY0KZV/30425588dbb82b4e0bd4dd2d5cfcc764.jpg",Chillout (Psy Radio)
 http://streamer.psyradio.org:8020/;
 #EXTINF:-1 group-title="Ambient" tvg-logo="https://i.postimg.cc/3NWY0KZV/30425588dbb82b4e0bd4dd2d5cfcc764.jpg",Journeyscapes
 http://eagle.streemlion.com:4580/stream
 #EXTINF:-1 group-title="Ambient" tvg-logo="https://i.postimg.cc/3NWY0KZV/30425588dbb82b4e0bd4dd2d5cfcc764.jpg",RH Ambient
 http://node-13.zeno.fm/1a92pdakbrzuv.aac
-#EXTINF:-1 group-title="Metal" tvg-logo="https://i.postimg.cc/nr4zRjZQ/8189-5l-LPn-L.png",Metal Detector
-http://ice3.somafm.com/metal-128-mp3
-#EXTINF:-1 group-title="Metal" tvg-logo="https://i.postimg.cc/nr4zRjZQ/8189-5l-LPn-L.png",WackenRadio
-http://138.201.140.88/wackenradio
 #EXTINF:-1 group-title="Metal" tvg-logo="https://i.postimg.cc/nr4zRjZQ/8189-5l-LPn-L.png",CORE RADIO!
 http://194.58.97.117:8000/coreradio
 #EXTINF:-1 group-title="Metal" tvg-logo="https://i.postimg.cc/nr4zRjZQ/8189-5l-LPn-L.png",Metal FM
 https://metal-fm-com.stream.laut.fm/metal-fm-com
-#EXTINF:-1 group-title="Metal" tvg-logo="https://i.postimg.cc/nr4zRjZQ/8189-5l-LPn-L.png",BOB - Metal
-http://bob.hoerradar.de/radiobob-metal-mp3-hq
-#EXTINF:-1 group-title="Metal" tvg-logo="https://i.postimg.cc/nr4zRjZQ/8189-5l-LPn-L.png",mETaLmuSicRaDio
-http://radio.m69.co:8000/128K.mp3
-#EXTINF:-1 group-title="Metal" tvg-logo="https://i.postimg.cc/nr4zRjZQ/8189-5l-LPn-L.png",Hot Mix Radio Metal
-http://streamingads.hotmixradio.fm/hotmixradio-metal-128.mp3
-#EXTINF:-1 group-title="Metal" tvg-logo="https://i.postimg.cc/nr4zRjZQ/8189-5l-LPn-L.png",Metal Messiah Radio
-http://185.80.220.12:8010/stream/1/
 #EXTINF:-1 group-title="Metal" tvg-logo="https://i.postimg.cc/nr4zRjZQ/8189-5l-LPn-L.png",La Grosse Radio Meta
 http://ice1.lagrosseradio.info/lagrosseradio-metal-192.mp3
-#EXTINF:-1 group-title="Metal" tvg-logo="https://i.postimg.cc/nr4zRjZQ/8189-5l-LPn-L.png",That Metal Station
-https://s5.citrus3.com:8358/stream
 #EXTINF:-1 group-title="Metal" tvg-logo="https://i.postimg.cc/nr4zRjZQ/8189-5l-LPn-L.png",Idobi Howl
 http://idobihowl.idobi.com/;
 #EXTINF:-1 group-title="Metal" tvg-logo="https://i.postimg.cc/nr4zRjZQ/8189-5l-LPn-L.png",Prog Palace Radio
 https://cheetah.streemlion.com:4775/stream
-#EXTINF:-1 group-title="Metal" tvg-logo="https://i.postimg.cc/nr4zRjZQ/8189-5l-LPn-L.png",Metal shop
-https://daniel.torontocast.com:1675/stream
 #EXTINF:-1 group-title="Metal" tvg-logo="https://i.postimg.cc/nr4zRjZQ/8189-5l-LPn-L.png",Metal Only Radio
 http://nordic.streampanel.cloud/stream
 #EXTINF:-1 group-title="101.ru" tvg-logo="https://cdn1.101.ru/vardata/modules/channel/image/5064f0f55451d64fd853af5c27d3079b.jpg",Радио - Комсомольская Правда
 https://kpradio.hostingradio.ru:8000/russia.radiokp128.mp3
 #EXTINF:-1 group-title="101.ru" tvg-logo="https://cdn2.101.ru/vardata/modules/channel/image/e9e5439ab49d0bd802fb63d89613664b.jpg",Радио - Радио Родных Дорог
 https://stream1.radiord.ru:8000/live96.aac
-#EXTINF:-1 group-title="101.ru" tvg-logo="https://cdn2.101.ru/vardata/modules/channel/image/c92a02f1b8d7197cef5f8894d024a06e.jpg",Радио - Радиола
-https://radiola.hostingradio.ru/radiola_eka_128.mp3
 #EXTINF:-1 group-title="101.ru" tvg-logo="https://cdn0.101.ru/vardata/modules/channel/image/17de8bd3457e33a0c87c8dadef654f93.jpg",Радио - ТНТ Music Radio
 https://tntradio.hostingradio.ru:8027/tntradio128.mp3
 #EXTINF:-1 group-title="My Radio 24" tvg-logo="https://i.postimg.cc/QxCwpCcC/1.png",СПОКОЙНОЕ РАДИО
