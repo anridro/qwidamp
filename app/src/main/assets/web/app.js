@@ -163,7 +163,7 @@
     }, true));
     wa.onMinimize(() => native.minimize());
     new MutationObserver(() => { if (document.body.classList.contains("frameless")) addTrayButton(); }).observe(document.getElementById("webamp") || document.body, { childList: true, subtree: true });
-    fetch("/api/diag/info").then(x => x.json()).then(d => applyFrame(!d.nativeFrame)).catch(() => applyFrame(true));
+    fetch("/api/diag/info").then(x => x.json()).then(d => applyFrame(!d.nativeFrame)).catch(() => applyFrame(false));
   }
 
   // ---------------------------------------------------------------- сенсорные меню вместо меню Webamp
@@ -1526,7 +1526,7 @@
         <label><input type="radio" name="ai" value="off"> Не проверять</label>
         ${DESKTOP ? `<h3>ОКНО</h3>
         <label><input type="checkbox" id="s-tray"> Сворачивать в трей: кнопка «_» убирает окно к значку у часов, музыка играет дальше</label>
-        <label><input type="checkbox" id="s-frame"> Показывать заголовок Windows (серая полоса сверху). Без него окно двигается за заголовок Winamp, размер — уголком справа внизу</label>` : ""}
+        <label><input type="checkbox" id="s-frame"> Показывать заголовок Windows (серая полоса сверху). Без него (пробная функция) окно двигается за заголовок Winamp, размер — уголком справа внизу</label>` : ""}
         <h3>ОБНОВЛЕНИЯ</h3>
         <p id="s-ver">Версия: …</p>
         <label><input type="checkbox" id="s-auto"> Проверять обновления автоматически (раз в сутки)</label>

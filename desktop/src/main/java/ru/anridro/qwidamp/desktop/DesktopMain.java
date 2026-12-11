@@ -390,7 +390,7 @@ public final class DesktopMain {
     // ровно по области страницы: заголовок и рамка не видны и не нажимаются. Перетаскивание (за заголовок
     // Winamp), «развернуть» и изменение размера (уголок справа внизу) делает программа.
 
-    static boolean framelessOn() { return WINDOWS && store != null && !"1".equals(store.get("nativeFrame")); }
+    static boolean framelessOn() { return WINDOWS && store != null && "0".equals(store.get("nativeFrame")); } // окно без заголовка — пока по желанию (⚙ → Окно)
 
     static volatile double vpW, vpH, vpDpr; // размер страницы от окна (CSS-пиксели) и масштаб экрана
     static volatile String frameInfo = "ещё не применялось";

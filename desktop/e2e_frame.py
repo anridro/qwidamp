@@ -99,6 +99,11 @@ with sync_playwright() as p:
       return { frameless: document.body.classList.contains('frameless'), desktop: !!(window.QwidampNative && QwidampNative.desktop),
         windowDrag: typeof (window.QwidampNative || {}).windowDrag, tray: !!document.querySelector('#qw-tray'),
         under: el ? (el.id || el.className || el.tagName) + ' < ' + (el.parentElement ? (el.parentElement.id || el.parentElement.className) : '') : null }; })()"""))
+    # окно без заголовка теперь включается в настройках — включаем, как это сделал бы пользователь
+    pg.evaluate("fetch('/api/pref',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'k=nativeFrame&v=0'})")
+    pg.reload(); pg.wait_for_timeout(4000)
+    pg.evaluate("(() => { const l = document.querySelector('#login'); if (l) l.hidden = true; const m = document.querySelector('#modal'); if (m) m.hidden = true; })()")
+    pg.evaluate("window.__pd = 0; document.addEventListener('pointerdown', () => window.__pd++, true)")
     h = None
     for _ in range(20):
         h = qwindow()

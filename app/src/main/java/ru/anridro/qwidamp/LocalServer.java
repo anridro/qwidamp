@@ -366,7 +366,7 @@ public class LocalServer {
                         + ",\"autoUpdate\":" + !"0".equals(store.get("autoUpdate"))
                         + ",\"betaUpdates\":" + "1".equals(store.get("betaUpdates"))
                         + ",\"trayMinimize\":" + !"0".equals(store.get("trayMinimize"))
-                        + ",\"nativeFrame\":" + "1".equals(store.get("nativeFrame"))
+                        + ",\"nativeFrame\":" + !"0".equals(store.get("nativeFrame"))
                         + ",\"updateChecked\":" + nz(store.get("updateChecked"), "0")
                         + ",\"updateOffered\":" + quote(nz(store.get("updateOffered")))
                         + ",\"quality\":" + quote(nz(store.get("quality"), "hq"))
