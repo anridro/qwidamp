@@ -607,12 +607,17 @@
     b.title = title;
     b.classList.toggle("flac", flac);
   }
+  // ответы могут прийти не по порядку: берём только самый свежий запрос, иначе на кнопке «залипало» прошлое качество
+  let qSeq = 0;
   async function refreshQuality() {
+    const my = ++qSeq;
     const d = await fetch("/api/diag/info").then(x => x.json()).catch(() => null);
-    if (d) { S.quality = d.quality; S.qInfo = d; paintQuality(); }
+    if (d && my === qSeq) { S.quality = d.quality; S.qInfo = d; paintQuality(); }
   }
   async function setQuality(q) {
     S.quality = q;
+    qSeq++; // ответы, отправленные до выбора, больше не перекрасят кнопку
+    paintQuality(); // кнопка меняется сразу, не дожидаясь программы
     await post("/api/pref", { k: "quality", v: q });
     await refreshQuality();
     const note = q === "lossless" ? "FLAC без потерь (нужен Плюс; если у трека нет FLAC — MP3 320)" : QLABEL[q];
