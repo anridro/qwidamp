@@ -235,7 +235,10 @@ body.frameless #qw-tray::after { content: ""; position: absolute; left: 1px; top
 body.frameless #qw-tray:active { border-color: #2a2a3a #e8e8f4 #e8e8f4 #2a2a3a; }
 /* размер окна: правый и нижний края и уголок */
 body.frameless .qw-grip { display: block; position: fixed; z-index: 61; }
-body.frameless .qw-grip-r { top: 0; right: 0; bottom: 14px; width: 4px; cursor: ew-resize; }
-body.frameless .qw-grip-b { left: 0; right: 14px; bottom: 0; height: 4px; cursor: ns-resize; }
-body.frameless .qw-grip-rb { right: 0; bottom: 0; width: 14px; height: 14px; cursor: nwse-resize;
-  background: repeating-linear-gradient(135deg, transparent 0 3px, #8a8aa2 3px 4px, transparent 4px 6px); opacity: .7; }
+/* крайние 5 пикселей окна забирает сам Edge — поэтому полосы шире, а уголок крупнее */
+body.frameless .qw-grip-r { top: 0; right: 0; bottom: 22px; width: 9px; cursor: ew-resize; }
+body.frameless .qw-grip-b { left: 0; right: 22px; bottom: 0; height: 9px; cursor: ns-resize; }
+body.frameless .qw-grip-rb { right: 0; bottom: 0; width: 22px; height: 22px; cursor: nwse-resize;
+  background: repeating-linear-gradient(135deg, transparent 0 4px, #8a8aa2 4px 5px, transparent 5px 8px) right bottom / 15px 15px no-repeat; opacity: .75; }
+/* заголовок раздела в списке (например, «Альбомы» на странице исполнителя) */
+#list .sect { padding: 10px 12px 4px; font: bold 11px/1 Arial, sans-serif; letter-spacing: 1px; text-transform: uppercase; color: #8c8cae; border-top: 1px solid #2a2a3a; margin-top: 6px; }

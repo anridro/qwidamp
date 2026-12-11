@@ -124,8 +124,8 @@ with sync_playwright() as p:
 
     # размер — уголком справа внизу
     cr = content(h)
-    print("под уголком:", pg.evaluate("(([x,y]) => { const e = document.elementFromPoint(x, y); return e && (e.id || e.className); })([innerWidth - 6, innerHeight - 6])"))
-    drag(cr[2] - 6, cr[3] - 6, 120, 70)
+    print("под уголком:", pg.evaluate("(([x,y]) => { const e = document.elementFromPoint(x, y); return e && (e.id || e.className); })([innerWidth - 12, innerHeight - 12])"))
+    drag(cr[2] - 12, cr[3] - 12, 120, 70)
     print("уголок:", nat("trayState").get("drag"))
     wr3 = rect(h)
     check("размер меняется уголком", (wr3[2] - wr3[0]) - (wr2[2] - wr2[0]) > 80 and (wr3[3] - wr3[1]) - (wr2[3] - wr2[1]) > 40, [wr3[2] - wr3[0], wr3[3] - wr3[1]])

@@ -1696,6 +1696,7 @@
       { label: "Не рекомендовать", hint: "дизлайк", onClick: () => dislike(t) },
       ctx.own && ctx.playlist ? { label: "Удалить из этого плейлиста", danger: true, onClick: async () => { try { await removeFromPlaylist(ctx.playlist, ctx.index, t, ctx.reload); } catch (e) { toast(e.message); } } } : null,
       "-",
+      ...(t.artists || []).filter(a => a && a.id && !a.various).slice(0, 4).map(a => ({ label: "Перейти к исполнителю: " + a.name, onClick: () => { const tab = S.tab; openArtist(a, () => switchTab(tab)); } })),
       al ? { label: "Открыть альбом", onClick: () => { const tab = S.tab; openAlbum({ id: al, title: (t.albums && t.albums[0] && t.albums[0].title) || "" }, () => switchTab(tab)); } } : null,
       { label: "Скопировать ссылку", onClick: () => { copyText(al ? `https://music.yandex.ru/album/${al}/track/${t.id}` : `https://music.yandex.ru/track/${t.id}`); toast("Ссылка скопирована"); } },
     ]);
@@ -2399,6 +2400,27 @@
     renderTracks(tracks);
     headActions((r && r.title) || al.title || "Альбом", tracks, `<button class="btn" id="h-back">‹</button>`);
     $("#h-back").onclick = back;
+  }
+  // страница исполнителя: популярные треки и альбомы
+  async function openArtist(ar, back) {
+    msg("Загрузка исполнителя…");
+    let r;
+    try { r = await api(`artists/${ar.id}/brief-info`); } catch (e) { return msg(esc(e.message)); }
+    const name = (r && r.artist && r.artist.name) || ar.name || "Исполнитель";
+    const tracks = (r && r.popularTracks) || [];
+    const albums = ((r && r.albums) || []).concat((r && r.alsoAlbums) || []);
+    renderTracks(tracks);
+    headActions(name, tracks, `<button class="btn" id="h-back">‹</button>`);
+    $("#h-back").onclick = back;
+    if (!tracks.length) list.innerHTML = `<div class="msg">У исполнителя нет популярных треков</div>`;
+    if (albums.length) {
+      const h = document.createElement("div");
+      h.className = "sect";
+      h.textContent = "Альбомы · " + albums.length;
+      list.appendChild(h);
+      albums.forEach(al => folderRow(al.title, (al.year ? al.year + " · " : "") + (al.trackCount ? al.trackCount + " треков" : ""), "💿",
+        () => openAlbum(al, () => openArtist(ar, back)).catch(e => msg(esc(e.message))), ymCover(al)));
+    }
   }
   function showPlaylists(title, pls, back) {
     list.innerHTML = ""; newList();

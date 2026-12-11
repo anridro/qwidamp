@@ -480,6 +480,16 @@ public final class DesktopMain {
         U32.I.GetCursorPos(p0);
         U32.I.GetWindowRect(w, wr);
         if ("move".equals(mode) && restoreRect != null) { // «развёрнутое» окно потянули — возвращаем прежний размер под курсором
+            // но только если курсор правда сдвинулся (иначе двойной щелчок «вернуть» срабатывал как перетаскивание)
+            long t0 = System.currentTimeMillis();
+            boolean moved = false;
+            while (pageDragging && System.currentTimeMillis() - t0 < 5000) {
+                int[] p = new int[2];
+                U32.I.GetCursorPos(p);
+                if (Math.abs(p[0] - p0[0]) > 6 || Math.abs(p[1] - p0[1]) > 6) { moved = true; break; }
+                try { Thread.sleep(10); } catch (InterruptedException e) { return; }
+            }
+            if (!moved) { dragInfo = "move: без движения"; return; }
             int[] rr = restoreRect; restoreRect = null;
             int nw = rr[2] - rr[0], nh = rr[3] - rr[1];
             double fx = (p0[0] - wr[0]) / (double) Math.max(1, wr[2] - wr[0]);
