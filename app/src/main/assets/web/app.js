@@ -1298,7 +1298,12 @@
   function centerPlaying() {
     const row = list.querySelector(".row.playing");
     if (!row || Date.now() - userScrollAt < 5000) return;
-    const top = row.offsetTop - list.clientHeight / 2 + row.offsetHeight / 2;
+    // трек уже на экране — список не двигаем (иначе на «Волне» и «Жанрах» уезжают кнопки)
+    const pin = list.querySelector(".wave-start"), off = pin ? pin.offsetHeight : 0; // закреплённые кнопки «Волны»/«Жанров»
+    const rt = row.offsetTop - list.scrollTop;
+    if (rt >= off && rt + row.offsetHeight <= list.clientHeight) return;
+    if (pin && row.offsetTop + row.offsetHeight <= list.clientHeight) return list.scrollTo({ top: 0, behavior: "smooth" });
+    const top = row.offsetTop - off - (list.clientHeight - off) / 2 + row.offsetHeight / 2;
     if (Math.abs(list.scrollTop - top) < 4) return;
     list.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
   }
