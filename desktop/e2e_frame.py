@@ -124,7 +124,9 @@ with sync_playwright() as p:
 
     # размер — уголком справа внизу
     cr = content(h)
-    drag(cr[2] - 5, cr[3] - 5, 120, 70)
+    print("под уголком:", pg.evaluate("(([x,y]) => { const e = document.elementFromPoint(x, y); return e && (e.id || e.className); })([innerWidth - 6, innerHeight - 6])"))
+    drag(cr[2] - 6, cr[3] - 6, 120, 70)
+    print("уголок:", nat("trayState").get("drag"))
     wr3 = rect(h)
     check("размер меняется уголком", (wr3[2] - wr3[0]) - (wr2[2] - wr2[0]) > 80 and (wr3[3] - wr3[1]) - (wr2[3] - wr2[1]) > 40, [wr3[2] - wr3[0], wr3[3] - wr3[1]])
     time.sleep(0.8)
@@ -214,6 +216,20 @@ with sync_playwright() as p:
     u32.EnumWindows(EnumProc(cb), 0)
     check("повторный запуск показывает то же окно", len(wins) == 1, len(wins))
     shot("frame-5-end.png")
+    # как при обновлении: программа завершилась, а окно Edge осталось и играет — новая копия не должна открыть второе окно
+    nat("show"); time.sleep(1)
+    proc.kill(); proc.wait(timeout=20); time.sleep(2)
+    left = qwindow()
+    print("после завершения программы окно осталось:", left is not None)
+    proc = subprocess.Popen([exe], env=env); time.sleep(12)
+    wins = []
+    u32.EnumWindows(EnumProc(cb), 0)
+    check("после перезапуска — одно окно, без двойного плеера", len(wins) == 1, len(wins))
+    try:
+        b2 = p.chromium.connect_over_cdp("http://127.0.0.1:9335")
+        pg = [x for c in b2.contexts for x in c.pages if "127.0.0.1:38457" in x.url][0]
+    except Exception as e:
+        print("новое окно:", e)
     print("журнал:", json.dumps(pg.evaluate("fetch('/api/diag/info').then(r=>r.json()).then(d=>d.lines)"), ensure_ascii=False)[:1500])
     try: pg.evaluate("QwidampNative.exitApp()")
     except Exception: pass

@@ -208,6 +208,11 @@ public final class DesktopMain {
     static synchronized void openWindow() {
         try {
             if (browserPath == null) { openExternal(url); return; }
+            // осталось окно от прошлой копии программы (например, до обновления) — закрываем, чтобы не было двух плееров
+            if (WINDOWS && (browser == null || !browser.isAlive()) && !appWindows(false).isEmpty()) {
+                closeAppWindows();
+                for (int i = 0; i < 30 && !appWindows(false).isEmpty(); i++) Thread.sleep(100);
+            }
             File profile = new File(dataDir, "window");
             boolean first = !profile.exists();
             List<String> cmd = new ArrayList<>();
@@ -279,14 +284,27 @@ public final class DesktopMain {
         }
     }
 
-    static void exit() {
+    /** Закрыть окно плеера целиком: запущенный нами Edge и тот, которому он мог отдать окно
+     *  (иначе при обновлении старое окно продолжало играть, а рядом открывалось новое). */
+    static void closeAppWindows() {
+        java.util.Set<Long> pids = new java.util.HashSet<>();
         try {
             Process p = browser;
-            if (p != null) {
-                p.descendants().forEach(ProcessHandle::destroy);
-                p.destroy();
-            }
+            if (p != null) { pids.add(p.pid()); p.descendants().forEach(h -> pids.add(h.pid())); }
         } catch (Throwable ignored) { }
+        try {
+            if (WINDOWS && U32.I != null)
+                for (com.sun.jna.Pointer w : appWindows(false)) { int[] pid = new int[1]; U32.I.GetWindowThreadProcessId(w, pid); if (pid[0] > 0) pids.add((long) pid[0]); }
+        } catch (Throwable ignored) { }
+        long me = ProcessHandle.current().pid();
+        for (long pid : pids) {
+            if (pid == me) continue;
+            ProcessHandle.of(pid).ifPresent(h -> { try { h.descendants().forEach(ProcessHandle::destroy); h.destroy(); } catch (Throwable ignored) { } });
+        }
+    }
+
+    static void exit() {
+        closeAppWindows();
         try { if (tray != null) SystemTray.getSystemTray().remove(tray); } catch (Throwable ignored) { }
         for (TrayIcon b : new TrayIcon[]{tiPrev, tiPlay, tiNext}) try { if (b != null) SystemTray.getSystemTray().remove(b); } catch (Throwable ignored) { }
         try { server.stop(); } catch (Throwable ignored) { }
@@ -825,6 +843,7 @@ public final class DesktopMain {
         try {
             File f = new File(System.getProperty("java.io.tmpdir"), u.substring(u.lastIndexOf('/') + 1));
             fetch(u, f);
+            closeAppWindows(); // сначала закрываем окно плеера — установщик запустит программу заново
             new ProcessBuilder(f.getAbsolutePath(), "/SILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/CLOSEAPPLICATIONS").start();
             Thread t = new Thread(() -> { try { Thread.sleep(800); } catch (InterruptedException ignored) { } exit(); });
             t.start();
