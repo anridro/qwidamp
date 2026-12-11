@@ -2830,6 +2830,14 @@
       return;
     }
     if (d.autoUpdate && Date.now() - (+d.updateChecked || 0) > 24 * 3600e3) setTimeout(() => checkUpdate(false), 4000);
+    // Windows без WebView2: окно Edge с серым заголовком — один раз подсказываем, как получить окно без рамки
+    if (DESKTOP && d.webview2Missing && localStorage.getItem("wv2Hint") !== "1") {
+      localStorage.setItem("wv2Hint", "1");
+      setTimeout(() => modal("Окно без серой рамки", `<p>Для своего окна Qwidamp — без серого заголовка, с кнопками ⏮ ⏯ ⏭ на панели задач — нужен бесплатный компонент <b>Microsoft Edge WebView2</b>. На этом компьютере его нет, поэтому плеер открыт в окне Edge.</p>
+        <p>Скачайте установщик Microsoft, запустите его и перезапустите Qwidamp.</p>`, [
+        { text: "Позже" },
+        { text: "Скачать WebView2", cls: "primary", onClick: () => { openExternal("https://go.microsoft.com/fwlink/p/?LinkId=2124703"); } }]), 6000);
+    }
   }
   boot();
 })();

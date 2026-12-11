@@ -368,6 +368,7 @@ public class LocalServer {
                         + ",\"trayMinimize\":" + !"0".equals(store.get("trayMinimize"))
                         + ",\"nativeFrame\":" + !"0".equals(store.get("nativeFrame"))
                         + ",\"hostFrame\":" + "1".equals(store.get("nativeFrame"))
+                        + ",\"webview2Missing\":" + "1".equals(store.get("webview2Missing"))
                         + ",\"updateChecked\":" + nz(store.get("updateChecked"), "0")
                         + ",\"updateOffered\":" + quote(nz(store.get("updateOffered")))
                         + ",\"quality\":" + quote(nz(store.get("quality"), "hq"))

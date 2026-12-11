@@ -268,9 +268,13 @@ public final class DesktopMain {
             out.start();
             Thread w = new Thread(() -> {
                 int code;
-                try { code = p.waitFor(); } catch (InterruptedException e) { return; }
+                try {
+                    if (!p.waitFor(20, java.util.concurrent.TimeUnit.SECONDS) && "1".equals(store.get("webview2Missing"))) store.put("webview2Missing", "0"); // поставили WebView2
+                    code = p.waitFor();
+                } catch (InterruptedException e) { return; }
                 if (p != browser) return;
                 long lived = System.currentTimeMillis() - browserStarted;
+                if (code == 3) store.put("webview2Missing", "1");
                 if ((code == 3 || code == 4) && lived < 30_000) { // нет WebView2 или не запустился — окно Edge, как раньше
                     Diag.add(store, "окно", code == 3 ? "WebView2 не найден — открываю окно Edge" : "своё окно не запустилось — открываю окно Edge");
                     hostFailed = true;
