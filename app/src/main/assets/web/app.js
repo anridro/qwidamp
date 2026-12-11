@@ -762,8 +762,7 @@
       const t = state().tracks[id];
       if (t && t.duration > 0) {
         if ((f.vbr || f.avg || !f.kbps) && f.total) f.kbps = Math.round(f.total * 8 / t.duration / 1000);
-        wa.store.dispatch({ type: "SET_MEDIA_TAGS", id, title: t.title, artist: t.artist, album: t.album, albumArtUrl: t.albumArtUrl,
-          bitrate: f.kbps ? f.kbps * 1000 : null, sampleRate: f.sr || null, numberOfChannels: f.ch || null });
+        pinFormat(id, { bitrate: f.kbps ? f.kbps * 1000 : null, sampleRate: f.sr || null, numberOfChannels: f.ch || null });
         S.nowFmt = fmtLabels(f);
         paintQuality();
         sendInfo();
@@ -974,19 +973,51 @@
     const quality = ym ? (realQ || QLABEL[S.quality] || "") : k === "jamendo" ? "MP3" : k === "nas" && S.nowFmt ? S.nowFmt.short : "";
     native.onInfo(JSON.stringify({ liked: ym && S.likes.has(String(t.id)), quality, source }));
   }
-  // Реальный формат трека Яндекса в окне Winamp: kbps (у FLAC — «14H», как в настоящем Winamp)
+  // ---- окошко kbps/kHz: наши цифры «закрепляются» за треком — Webamp при загрузке файла ставит «128»
+  // или свои из заголовка, и раньше перетирал правильное значение
+  let pin = null;
+  function pinFormat(id, tags) {
+    const t = state().tracks[id];
+    if (!t) return;
+    pin = null;
+    const a = { type: "SET_MEDIA_TAGS", id, title: t.title, artist: t.artist, album: t.album, albumArtUrl: t.albumArtUrl };
+    for (const k in tags) if (tags[k] !== undefined) a[k] = tags[k];
+    wa.store.dispatch(a);
+    const n = state().tracks[id];
+    pin = { id, tags, kbps: n.kbps, khz: n.khz };
+  }
+  wa.store.subscribe(() => {
+    if (!pin) return;
+    const s = state(), t = s.tracks[pin.id];
+    if (!t || s.playlist.currentTrack !== pin.id) return;
+    if (t.kbps !== pin.kbps || t.khz !== pin.khz) {
+      const p = pin;
+      setTimeout(() => { if (pin === p) pinFormat(p.id, p.tags); }, 0);
+    }
+  });
+  // Реальный формат трека Яндекса: сразу — выбранное качество, затем уточняем по ссылке, которую получил сервер
   function showQuality(t) {
     const id = state().playlist.currentTrack;
-    setTimeout(async () => {
-      const i = await fetch("/api/trackinfo?id=" + encodeURIComponent(t.id)).then(x => x.json()).catch(() => ({}));
-      if (!i.codec || state().playlist.currentTrack !== id) return;
-      const flac = i.codec.startsWith("flac");
-      const kbps = +i.bitrate > 0 ? +i.bitrate : flac ? 1411 : 192;
-      S.lastRealQ = flac ? "FLAC" : "MP3 " + kbps;
-      sendInfo(S.lastRealQ);
-      wa.store.dispatch({ type: "SET_MEDIA_TAGS", id, artist: artistsOf(t), title: titleOf(t) + (flac ? " [FLAC]" : ""),
-        album: t.albums && t.albums[0] ? t.albums[0].title : "", sampleRate: 44100, bitrate: kbps * 1000, numberOfChannels: 2 });
-    }, 1800);
+    const tr = state().tracks[id];
+    const q = (String(tr && tr.url || "").match(/[?&]q=(\w+)/) || [, S.quality])[1];
+    const guess = { nq: 192, hq: 320 }[q];
+    const base = { artist: artistsOf(t), album: t.albums && t.albums[0] ? t.albums[0].title : "", sampleRate: 44100, numberOfChannels: 2 };
+    if (guess) pinFormat(id, Object.assign({ title: titleOf(t), bitrate: guess * 1000 }, base));
+    (async () => {
+      for (let n = 0; n < 25; n++) {
+        await new Promise(r => setTimeout(r, n ? 800 : 500));
+        if (state().playlist.currentTrack !== id) return;
+        const i = await fetch("/api/trackinfo?id=" + encodeURIComponent(t.id) + "&q=" + q).then(x => x.json()).catch(() => ({}));
+        if (!i.codec) continue; // сервер ещё не получил ссылку — спросим снова
+        if (state().playlist.currentTrack !== id) return;
+        const flac = i.codec.startsWith("flac");
+        const kbps = +i.bitrate > 0 ? +i.bitrate : flac ? 1411 : guess || 192;
+        S.lastRealQ = flac ? "FLAC" : "MP3 " + kbps;
+        sendInfo(S.lastRealQ);
+        pinFormat(id, Object.assign({ title: titleOf(t) + (flac ? " [FLAC]" : ""), bitrate: kbps * 1000 }, base));
+        return;
+      }
+    })();
   }
   let lastTrackKey = null, lastStatus = null;
   wa.onTrackDidChange(() => {
@@ -1352,6 +1383,7 @@
         <h3>ОБНОВЛЕНИЯ</h3>
         <p id="s-ver">Версия: …</p>
         <label><input type="checkbox" id="s-auto"> Проверять обновления автоматически (раз в сутки)</label>
+        <label><input type="checkbox" id="s-beta"> Получать бета-версии — новое раньше всех, но возможны ошибки (для тестирования)</label>
         <button class="btn" id="s-upd">Проверить обновления</button>
         <p id="upd-status" class="muted"></p>
         <h3>САМОДИАГНОСТИКА</h3>
@@ -1384,6 +1416,7 @@
         $("#s-ver").textContent = "Версия: " + d.version + (updInfo && updInfo.newer ? " · доступна " + updInfo.latest : "") +
           (+d.updateChecked ? " · проверено " + new Date(+d.updateChecked).toLocaleString("ru") : "");
         $("#s-auto").checked = d.autoUpdate;
+        $("#s-beta").checked = !!d.betaUpdates;
         document.querySelectorAll("input[name=q]").forEach(r => { r.checked = r.value === d.quality; });
         $("#s-lwifi").checked = d.losslessWifiOnly;
         $("#s-qnote").textContent = d.quality === "lossless" && d.losslessWifiOnly && d.metered ? "Сейчас мобильный интернет — играет MP3 320." : "Если у трека нет FLAC, играет MP3 320. Быстро переключать — кнопкой качества внизу экрана.";
@@ -1399,6 +1432,11 @@
       document.querySelectorAll("input[name=q]").forEach(r => r.onchange = () => setQuality(r.value));
       $("#s-lwifi").onchange = async e => { await post("/api/pref", { k: "losslessWifiOnly", v: e.target.checked ? "1" : "0" }); refreshQuality(); };
       $("#s-auto").onchange = e => post("/api/pref", { k: "autoUpdate", v: e.target.checked ? "1" : "0" });
+      $("#s-beta").onchange = async e => {
+        await post("/api/pref", { k: "betaUpdates", v: e.target.checked ? "1" : "0" });
+        toast(e.target.checked ? "Бета-версии включены — проверяю, есть ли новая" : "Только стабильные версии. Бета останется до выхода следующей стабильной", 4500);
+        if (e.target.checked) checkUpdate(true);
+      };
       $("#s-upd").onclick = async () => {
         const r = await checkUpdate(true);
         if (r && r.newer) return;
@@ -2442,7 +2480,8 @@
     post("/api/pref", { k: "updateOffered", v: r.latest });
     let notes = (r.notes || "").replace(/\*\*/g, "").trim();
     if (notes.length > 600) notes = notes.slice(0, 600) + "…";
-    modal("Доступна версия " + r.latest, `<p>Установлена ${esc(r.current)}. Обновление скачается и откроется установщик — настройки, вход и подключения сохранятся.</p>` +
+    modal((r.beta ? "Доступна бета-версия " : "Доступна версия ") + r.latest, `<p>Установлена ${esc(r.current)}. Обновление скачается и откроется установщик — настройки, вход и подключения сохранятся.</p>` +
+      (r.beta ? `<p class="muted">Это бета для тестирования: в ней новое, но возможны ошибки. Нашли ошибку — ⚙ → Самодиагностика → «Отправить на GitHub».</p>` : "") +
       (notes ? `<pre>${esc(notes)}</pre>` : "") + `<p id="upd-status" class="muted"></p>`, [
       { text: "Позже" },
       { text: "Что нового", onClick: () => { openExternal(r.pageUrl); return true; } },

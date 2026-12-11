@@ -364,6 +364,7 @@ public class LocalServer {
                         + ",\"crashUnseen\":" + "1".equals(store.get("crashUnseen"))
                         + ",\"lastCrash\":" + quote(crash)
                         + ",\"autoUpdate\":" + !"0".equals(store.get("autoUpdate"))
+                        + ",\"betaUpdates\":" + "1".equals(store.get("betaUpdates"))
                         + ",\"updateChecked\":" + nz(store.get("updateChecked"), "0")
                         + ",\"updateOffered\":" + quote(nz(store.get("updateOffered")))
                         + ",\"quality\":" + quote(nz(store.get("quality"), "hq"))
@@ -408,7 +409,7 @@ public class LocalServer {
             case "/api/pref": {
                 String body = new String(r.body, StandardCharsets.UTF_8);
                 String k = formParam(body, "k"), v = formParam(body, "v");
-                if (k != null && k.matches("autoUpdate|updateOffered|quality|losslessWifiOnly")) { store.put(k, v); linkCache.clear(); }
+                if (k != null && k.matches("autoUpdate|updateOffered|quality|losslessWifiOnly|betaUpdates")) { store.put(k, v); linkCache.clear(); }
                 send(out, 200, json, "{\"ok\":true}".getBytes(), null);
                 return;
             }
@@ -458,7 +459,9 @@ public class LocalServer {
             return;
         }
         if (p.equals("/api/trackinfo")) {
-            String[] i = lastTrackInfo.get(nz(r.param("id")));
+            String id0 = nz(r.param("id"));
+            String[] i = lastTrackInfo.get(id0 + "|" + nz(r.param("q"), quality()));
+            if (i == null) i = lastTrackInfo.get(id0 + "|" + quality()); // FLAC выбран, но на мобильном интернете играет MP3 320
             send(out, 200, json, (i == null ? "{}" : "{\"codec\":" + quote(i[3]) + ",\"bitrate\":" + nz(i[4], "0") + ",\"method\":" + quote(i[2]) + "}").getBytes(StandardCharsets.UTF_8), null);
             return;
         }
@@ -607,7 +610,9 @@ public class LocalServer {
         String key = trackId + "|" + q;
         String[] c = linkCache.get(key);
         if (!force && c != null && System.currentTimeMillis() - Long.parseLong(c[1]) < 10 * 60 * 1000) {
-            return new String[]{c[0], c[2], c[3], c[4], c[5]};
+            String[] l = new String[]{c[0], c[2], c[3], c[4], c[5]};
+            lastTrackInfo.put(trackId + "|" + q, l);
+            return l;
         }
         String[] link = null;
         if ("lossless".equals(q)) {
@@ -621,7 +626,7 @@ public class LocalServer {
         if (link == null) link = resolveFileInfo(trackId, "nq".equals(q) ? "nq" : "hq", "mp3,aac,he-aac");
         if (link == null) throw new IOException("Трек недоступен");
         linkCache.put(key, new String[]{link[0], String.valueOf(System.currentTimeMillis()), link[1], link[2], link[3], link[4]});
-        lastTrackInfo.put(trackId, link);
+        lastTrackInfo.put(trackId + "|" + q, link); // по качеству: иначе после переключения окно показывало битрейт прошлого выбора
         return link;
     }
 
@@ -1387,6 +1392,7 @@ public class LocalServer {
         sb.append("\n— Обновления\n");
         sb.append("GitHub: ").append(probe("GET", githubApi + "/repos/anridro/qwidamp", null)).append('\n');
         sb.append("Автопроверка: ").append("0".equals(store.get("autoUpdate")) ? "выключена" : "раз в сутки").append('\n');
+        sb.append("Канал: ").append("1".equals(store.get("betaUpdates")) ? "бета-версии" : "стабильные версии").append('\n');
         String checked = store.get("updateChecked");
         sb.append("Последняя проверка: ").append(checked == null || checked.isEmpty() ? "не было" : Diag.now(Long.parseLong(checked))).append('\n');
 
@@ -1409,7 +1415,9 @@ public class LocalServer {
         try {
             Map<String, String> h = new HashMap<>();
             h.put("Accept", "application/vnd.github+json");
-            Resp res = http("GET", githubApi + "/repos/anridro/qwidamp/releases/latest", null, null, h, null);
+            // бета-канал: самый свежий выпуск, включая бета-версии; обычный — только стабильные
+            boolean beta = "1".equals(store.get("betaUpdates"));
+            Resp res = http("GET", githubApi + "/repos/anridro/qwidamp/releases" + (beta ? "?per_page=1" : "/latest"), null, null, h, null);
             if (res.code != 200) throw new IOException("GitHub ответил HTTP " + res.code);
             String b = new String(res.body, StandardCharsets.UTF_8);
             String tag = nz(jsonStr(b, "tag_name"));
@@ -1426,7 +1434,7 @@ public class LocalServer {
             store.put("updateChecked", String.valueOf(System.currentTimeMillis()));
             return "{\"current\":" + quote(cur) + ",\"latest\":" + quote(latest) + ",\"newer\":" + newer
                     + ",\"apkUrl\":" + (apk == null ? "null" : quote(apk)) + ",\"pageUrl\":" + quote(page)
-                    + ",\"notes\":" + quote(notes) + "}";
+                    + ",\"notes\":" + quote(notes) + ",\"beta\":" + latest.contains("-") + "}";
         } catch (Throwable e) {
             Diag.add(store, "обновления", String.valueOf(e));
             return "{\"error\":" + quote("Не удалось проверить обновления: " + e.getMessage()) + "}";

@@ -112,13 +112,19 @@ public final class Diag {
     }
 
     /** Сравнение версий «1.2.10» и «1.3»: >0, если a новее b. */
+    /** Сравнение версий: 1.10.2 < 1.11.0-beta.1 < 1.11.0-beta.2 < 1.11.0 (бета ниже выпуска с тем же номером). */
     public static int cmp(String a, String b) {
-        String[] x = a.replaceFirst("^v", "").split("[.-]"), y = b.replaceFirst("^v", "").split("[.-]");
+        a = a.replaceFirst("^v", "").trim(); b = b.replaceFirst("^v", "").trim();
+        String ac = a.replaceFirst("-.*$", ""), bc = b.replaceFirst("-.*$", "");
+        String[] x = ac.split("\\."), y = bc.split("\\.");
         for (int i = 0; i < Math.max(x.length, y.length); i++) {
             int p = i < x.length ? num(x[i]) : 0, q = i < y.length ? num(y[i]) : 0;
             if (p != q) return Integer.compare(p, q);
         }
-        return 0;
+        boolean ap = a.contains("-"), bp = b.contains("-");
+        if (ap != bp) return ap ? -1 : 1;
+        if (!ap) return 0;
+        return Integer.compare(num(a.replaceFirst("^[^-]*-", "")), num(b.replaceFirst("^[^-]*-", "")));
     }
 
     static int num(String s) {

@@ -6,7 +6,9 @@
 const QB = (() => {
   const ext = typeof browser !== "undefined" && browser.runtime ? browser : chrome;
   const IS_FIREFOX = typeof browser !== "undefined" && !!browser.runtime && /Firefox/.test(navigator.userAgent);
-  const VERSION = ext.runtime.getManifest().version;
+  // полная версия (у беты — «1.11.0-beta.1») подставляется при сборке; в manifest.json браузеры принимают только цифры
+  const BUILT = "__QWIDAMP_VERSION__";
+  const VERSION = BUILT.startsWith("__") ? ext.runtime.getManifest().version : BUILT;
   const BROWSER = IS_FIREFOX ? "Firefox" : "Chrome";
 
   // Публичные данные официального Android-приложения Яндекс Музыки (из MarshalX/yandex-music-api)
@@ -157,7 +159,7 @@ const QB = (() => {
   async function resolve(id, force) {
     const q = quality(), key = id + "|" + q;
     const c = linkCache.get(key);
-    if (!force && c && Date.now() - c.t < 10 * 60 * 1000) return c.link;
+    if (!force && c && Date.now() - c.t < 10 * 60 * 1000) { lastTrackInfo.set(key, c.link); return c.link; }
     let link = null;
     if (q === "lossless") {
       try { link = await resolveFileInfo(id, "lossless", "flac,flac-mp4,aac-mp4,he-aac-mp4,aac,he-aac,mp3"); } catch (e) { }
@@ -167,7 +169,7 @@ const QB = (() => {
     if (!link) link = await resolveFileInfo(id, q === "nq" ? "nq" : "hq", "mp3,aac,he-aac");
     if (!link) throw new Error("Трек недоступен");
     linkCache.set(key, { t: Date.now(), link });
-    lastTrackInfo.set(String(id), link);
+    lastTrackInfo.set(key, link); // по качеству — иначе после переключения окно показывало битрейт прошлого выбора
     return link;
   }
 
@@ -278,21 +280,27 @@ const QB = (() => {
   }
 
   // ---------------------------------------------------------------- обновления
+  // 1.10.2 < 1.11.0-beta.1 < 1.11.0-beta.2 < 1.11.0
   const cmp = (a, b) => {
-    const x = String(a).split(/[.\-]/).map(n => parseInt(n, 10) || 0), y = String(b).split(/[.\-]/).map(n => parseInt(n, 10) || 0);
+    a = String(a).replace(/^v/, ""); b = String(b).replace(/^v/, "");
+    const x = a.split("-")[0].split(".").map(n => parseInt(n, 10) || 0), y = b.split("-")[0].split(".").map(n => parseInt(n, 10) || 0);
     for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d; }
-    return 0;
+    const ap = a.includes("-"), bp = b.includes("-");
+    if (ap !== bp) return ap ? -1 : 1;
+    return ap ? (parseInt(a.replace(/^[^-]*-\D*/, ""), 10) || 0) - (parseInt(b.replace(/^[^-]*-\D*/, ""), 10) || 0) : 0;
   };
   async function checkUpdate() {
     try {
-      const r = await http("GET", `${GH}/repos/anridro/qwidamp/releases/latest`, { headers: { Accept: "application/vnd.github+json" } });
+      const beta = get("betaUpdates") === "1"; // бета-канал: самый свежий выпуск, включая бета-версии
+      const r = await http("GET", `${GH}/repos/anridro/qwidamp/releases${beta ? "?per_page=1" : "/latest"}`, { headers: { Accept: "application/vnd.github+json" } });
       if (r.status !== 200) throw new Error("GitHub ответил HTTP " + r.status);
-      const b = await r.json();
+      let b = await r.json();
+      if (Array.isArray(b)) b = b[0] || {};
       const latest = String(b.tag_name || "").replace(/^v/, "");
       const want = IS_FIREFOX ? /-firefox\.(xpi|zip)$/ : /-chrome\.zip$/;
       const asset = (b.assets || []).find(a => want.test(a.name));
       put("updateChecked", String(Date.now()));
-      return { current: VERSION, latest, newer: !!latest && cmp(latest, VERSION) > 0, apkUrl: asset ? asset.browser_download_url : null, pageUrl: b.html_url || REPO + "/releases", notes: b.body || "" };
+      return { current: VERSION, latest, newer: !!latest && cmp(latest, VERSION) > 0, apkUrl: asset ? asset.browser_download_url : null, pageUrl: b.html_url || REPO + "/releases", notes: b.body || "", beta: latest.includes("-") };
     } catch (e) {
       log("обновления", e.message);
       return { error: "Не удалось проверить обновления: " + e.message };
@@ -394,7 +402,7 @@ const QB = (() => {
       case "/api/diag/selftest": return txt(await selfTest(q.get("track"), q.get("part")));
       case "/api/pref": {
         const k = f("k"), v = f("v");
-        if (/^(autoUpdate|updateOffered|quality|losslessWifiOnly)$/.test(k || "")) { put(k, v); linkCache.clear(); }
+        if (/^(autoUpdate|updateOffered|quality|losslessWifiOnly|betaUpdates)$/.test(k || "")) { put(k, v); linkCache.clear(); }
         return j({ ok: true });
       }
       case "/api/update/check": return j(await checkUpdate());
@@ -418,7 +426,7 @@ const QB = (() => {
         } catch (e) { return txt(e.message, 502); }
       }
       case "/api/trackinfo": {
-        const i = lastTrackInfo.get(q.get("id") || "");
+        const i = lastTrackInfo.get((q.get("id") || "") + "|" + (q.get("q") || quality())) || lastTrackInfo.get((q.get("id") || "") + "|" + quality());
         return j(i ? { codec: i.codec, bitrate: i.bitrate, method: i.method } : {});
       }
       case "/api/ai": return j(await aiLabels((q.get("ids") || "").split(",")));

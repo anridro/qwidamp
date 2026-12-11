@@ -4,11 +4,14 @@
 ; — после тихой установки программа запускается снова (раздел [Run]).
 
 #define AppVersion GetEnv("QWIDAMP_VERSION")
+#define NumVersion GetEnv("QWIDAMP_NUMVER")
 
 [Setup]
 AppId={{8F6C2D7E-3B41-4C8E-9A57-5E2B7C1D0A93}
 AppName=Qwidamp
 AppVersion={#AppVersion}
+; в свойствах файла — только цифры (у беты 1.11.0-beta.1 → 1.11.0)
+VersionInfoVersion={#NumVersion}
 AppVerName=Qwidamp {#AppVersion}
 AppPublisher=anridro
 AppPublisherURL=https://github.com/anridro/qwidamp

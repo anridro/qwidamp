@@ -29,7 +29,11 @@ assert n == 1, "не нашёл встроенный скрипт в index.html"
 open(sys.argv[2], "w", encoding="utf-8").write(s)
 PY
   cp "$ROOT/browser/common/"*.js "$ROOT/browser/common/player.html" "$D/"
+  sed -i "s/__QWIDAMP_VERSION__/$VER/" "$D/backend.js"
   for S in 16 32 48 128; do cp "$ROOT/browser/icons/icon$S.png" "$D/"; done
-  sed "s/__VERSION__/$VER/" "$ROOT/browser/$B/manifest.json" > "$D/manifest.json"
+  # браузеры принимают в manifest.json только цифры: бета 1.11.0-beta.3 → 1.11.0.3 (полная версия — в backend.js)
+  MVER="$VER"
+  case "$VER" in *-*) MVER="${VER%%-*}.$(echo "${VER#*-}" | tr -cd '0-9')";; esac
+  sed "s/__VERSION__/$MVER/" "$ROOT/browser/$B/manifest.json" > "$D/manifest.json"
 done
 echo "Готово: $OUT/chrome, $OUT/firefox"
