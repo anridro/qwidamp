@@ -226,6 +226,21 @@ button { font: inherit; color: inherit; }
 #modebar #likebtn { flex: none; width: 34px; min-width: 34px; height: 22px; padding: 0; background: #000; color: #5a5a70; font: bold 15px/1 sans-serif;
   border: 2px solid; border-color: #1a1a24 #7a7a96 #7a7a96 #1a1a24; text-shadow: none; }
 #modebar #likebtn::before { display: none; }
+/* таймер сна: ☾, а когда включён — зелёное табло с оставшимися минутами */
+#modebar #sleepbtn { flex: none; width: 34px; min-width: 34px; height: 22px; padding: 0; background: #000; color: #5a5a70; font: bold 14px/1 sans-serif;
+  border: 2px solid; border-color: #1a1a24 #7a7a96 #7a7a96 #1a1a24; text-shadow: none; }
+#modebar #sleepbtn::before { display: none; }
+#modebar #sleepbtn.on { color: #00ff3c; font: bold 11px/1 monospace; text-shadow: 0 0 5px #00ff3c; }
+#smenu { position: fixed; z-index: 60; min-width: 170px; padding: 3px; background: linear-gradient(#2c2c40, #1a1a28);
+  border: 2px solid; border-color: #7a7a96 #1a1a24 #1a1a24 #7a7a96; box-shadow: 0 4px 14px #000a; font: 12px/1.2 Arial, sans-serif; color: #d8d8e8; }
+#smenu .qh { padding: 3px 6px 4px; font: bold 10px/1 Arial; letter-spacing: 1px; text-transform: uppercase; color: #8c8cae; }
+#smenu .sg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; padding: 3px; }
+#smenu button { padding: 7px 4px; background: #14141e; border: 1px solid #3a3a50; color: #e4e4f0; font: bold 12px/1 monospace; border-radius: 2px; }
+#smenu button:hover, #smenu button:active { background: #3a3a5a; }
+#smenu button.on { color: #00ff3c; border-color: #00ff3c; }
+#smenu .wide { grid-column: span 4; font: 12px/1 Arial, sans-serif; text-align: left; padding: 7px 6px; }
+#smenu .sc { display: flex; align-items: center; gap: 6px; padding: 6px; border-top: 1px solid #3a3a50; font-size: 11px; }
+#smenu .sn { padding: 5px 6px 3px; font-size: 10.5px; color: #9ac89a; }
 #modebar #likebtn.on { color: #ff3c6e; text-shadow: 0 0 6px #ff3c6e; }
 #modebar #likebtn:disabled { opacity: .45; }
 #modebar #likebtn.na { color: #8a8aa2; }
@@ -266,3 +281,7 @@ body.frameless.hostwin #main-window #title-bar #shade, body.frameless.hostwin #m
 body.frameless.hostwin #qw-tray, body.frameless.hostwin #qw-wc button { app-region: no-drag; -webkit-app-region: no-drag; }
 /* размер окна — за его тонкую рамку (её рисует само окно), уголки страницы не нужны */
 body.frameless.hostwin .qw-grip { display: none; }
+/* узкий телефон: ☾ и ♥ поуже, чтобы «Медиатека» влезала целиком */
+@media (max-width: 440px) { #modebar { gap: 3px; padding-left: 4px; padding-right: 4px; } #modebar button { gap: 4px; padding: 0 3px; letter-spacing: 0; }
+  #modebar #sleepbtn, #modebar #likebtn { width: 26px; min-width: 26px; } #modebar #sleepbtn.on { font-size: 10px; } }
+@media (max-width: 380px) { #modebar button::before { display: none !important; } }

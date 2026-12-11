@@ -229,6 +229,8 @@
       { label: "На 10 треков назад", onClick: () => skipBy(-10) },
       { label: "На 10 треков вперёд", onClick: () => skipBy(10) },
       { label: "К началу списка", onClick: () => { if (trackCount()) playIndex(0); } },
+      "-",
+      { label: "Таймер сна…", onClick: () => setTimeout(sMenu, 50) },
     ];
   }
   function skinItems() {
@@ -751,6 +753,90 @@
     $("#qbtn").classList.add("open");
   }
   $("#qbtn").onclick = e => { e.stopPropagation(); qMenu(); };
+
+  // ===== Таймер сна: через N минут или в конце трека плавно приглушает звук и ставит паузу =====
+  const SLEEP_FADE = 30; // секунд плавного затухания
+  S.sleep = { at: 0, endTrack: false, vol: null };
+  const sleepCloses = () => { try { return localStorage.getItem("sleepClose") !== "0"; } catch (e) { return true; } };
+  function sleepLeft() { return S.sleep.at ? Math.max(0, (S.sleep.at - Date.now()) / 1000) : 0; }
+  const sleepCurTrack = () => { const st = state(); return st.tracks[st.playlist.currentTrack] || null; };
+  function sleepTrackLeft() { const t = sleepCurTrack(); return t && t.duration ? Math.max(0, t.duration - (state().media.timeElapsed || 0)) : Infinity; }
+  function sleepPaint() {
+    const b = $("#sleepbtn"), on = !!(S.sleep.at || S.sleep.endTrack);
+    b.classList.toggle("on", on);
+    b.textContent = !on ? "☾" : S.sleep.endTrack ? "☾♪" : String(Math.ceil(sleepLeft() / 60));
+    b.title = !on ? "Таймер сна" : S.sleep.endTrack ? "Таймер сна: пауза в конце трека" : "Таймер сна: пауза через " + Math.ceil(sleepLeft() / 60) + " мин";
+  }
+  function sleepRestoreVol() {
+    if (S.sleep.vol != null) { wa.store.dispatch({ type: "SET_VOLUME", volume: S.sleep.vol }); S.sleep.vol = null; }
+  }
+  function sleepSet(min, endTrack) {
+    sleepRestoreVol();
+    S.sleep.at = min ? Date.now() + min * 60000 : 0;
+    S.sleep.endTrack = !!endTrack;
+    S.sleep.trackId = endTrack && sleepCurTrack() ? sleepCurTrack().id : null;
+    sleepPaint();
+    if (min) toast("☾ Таймер сна: пауза через " + (min >= 60 && min % 60 === 0 ? min / 60 + " ч" : min + " мин"));
+    else if (endTrack) toast("☾ Пауза в конце этого трека");
+    else toast("Таймер сна выключен");
+  }
+  function sleepTick() {
+    if (!S.sleep.at && !S.sleep.endTrack) return;
+    const playing = wa.getMediaStatus() === "PLAYING";
+    // «в конце трека»: если трек уже сменился (проскочили конец между проверками) — останавливаем сразу
+    const left = S.sleep.endTrack ? (S.sleep.trackId != null && sleepCurTrack() && sleepCurTrack().id !== S.sleep.trackId ? 0 : playing ? sleepTrackLeft() : Infinity) : sleepLeft();
+    if (left <= 0.7) {
+      try { wa.stop(); } catch (e) { }
+      sleepRestoreVol();   // громкость возвращаем, чтобы утром не включилось тихо
+      S.sleep.at = 0; S.sleep.endTrack = false; sleepPaint();
+      if (sleepCloses()) {
+        toast("☾ Спокойной ночи — Qwidamp закрывается", 3000);
+        setTimeout(() => { if (native && native.exitApp) native.exitApp(); else window.close(); }, 1200);
+      } else toast("☾ Спокойной ночи — воспроизведение остановлено", 4000);
+      return;
+    }
+    if (left <= SLEEP_FADE && playing) {
+      if (S.sleep.vol == null) S.sleep.vol = state().media.volume;
+      wa.store.dispatch({ type: "SET_VOLUME", volume: Math.round(S.sleep.vol * left / SLEEP_FADE) });
+    } else if (left > SLEEP_FADE + 1) sleepRestoreVol();
+    if (!S.sleep.endTrack) sleepPaint();
+  }
+  setInterval(sleepTick, 500);
+  function closeSMenu() { const m = $("#smenu"); if (m) m.remove(); $("#sleepbtn").classList.remove("open"); }
+  function sMenu() {
+    if ($("#smenu")) return closeSMenu();
+    closeQMenu();
+    const m = document.createElement("div");
+    m.id = "smenu";
+    const cur = S.sleep.at ? Math.round((S.sleep.at - Date.now()) / 60000) : 0;
+    const mins = [5, 10, 15, 20, 30, 45, 60, 90, 120, 180];
+    m.innerHTML = `<div class="qh">Таймер сна</div>` +
+      (S.sleep.at || S.sleep.endTrack ? `<div class="sn">${S.sleep.endTrack ? "Пауза в конце текущего трека" : "Пауза через " + Math.ceil(sleepLeft() / 60) + " мин"} · звук плавно затихает</div>` : "") +
+      `<div class="sg">${mins.map(n => `<button data-m="${n}">${n >= 60 ? n / 60 + " ч" : n}</button>`).join("")}` +
+      `<button data-m="+15" title="Добавить 15 минут">+15</button><button data-m="+30" title="Добавить 30 минут">+30</button>` +
+      `<button class="wide${S.sleep.endTrack ? " on" : ""}" data-m="track">♪ В конце этого трека</button>` +
+      `<button class="wide" data-m="0">✕ Выключить таймер</button></div>` +
+      `<label class="sc"><input type="checkbox" ${sleepCloses() ? "checked" : ""}> Закрыть приложение, когда сработает</label>`;
+    const sc = m.querySelector(".sc input");
+    sc.onchange = () => { try { localStorage.setItem("sleepClose", sc.checked ? "1" : "0"); } catch (e) { } };
+    m.querySelectorAll("button").forEach(btn => btn.onclick = e => {
+      e.stopPropagation(); closeSMenu();
+      const v = btn.dataset.m;
+      if (v === "track") sleepSet(0, true);
+      else if (v[0] === "+") sleepSet(Math.max(0, cur) + +v.slice(1));
+      else sleepSet(+v);
+    });
+    m.onclick = e => e.stopPropagation();
+    document.body.appendChild(m);
+    const r = $("#sleepbtn").getBoundingClientRect();
+    m.style.right = Math.max(4, innerWidth - r.right - 60) + "px";
+    m.style.bottom = (innerHeight - r.top + 4) + "px";
+    $("#sleepbtn").classList.add("open");
+  }
+  $("#sleepbtn").onclick = e => { e.stopPropagation(); sMenu(); };
+  document.addEventListener("pointerdown", e => { if ($("#smenu") && !e.target.closest("#smenu, #sleepbtn")) closeSMenu(); }, true);
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closeSMenu(); });
+  addEventListener("resize", closeSMenu);
   document.addEventListener("pointerdown", e => { if ($("#qmenu") && !e.target.closest("#qmenu, #qbtn")) closeQMenu(); }, true);
   document.addEventListener("keydown", e => { if (e.key === "Escape") closeQMenu(); });
   addEventListener("resize", closeQMenu);
