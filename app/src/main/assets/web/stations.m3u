@@ -373,44 +373,6 @@ http://strm112.1.fm/spa_mobile_mp3
 http://strm112.1.fm/top40_mobile_mp3
 #EXTINF:-1 group-title="1 FM" tvg-logo="https://i.postimg.cc/yx14KkcR/unnamed.png",1 FM - Absolute Trance
 http://strm112.1.fm/trance_mobile_mp3
-#EXTINF:-1 group-title="Зайцев FM (VPN)" tvg-logo="https://cdn.onlineradiobox.com/img/l/5/345.v4.png",Rock
-http://zaycevfm.cdnvideo.ru/ZaycevFM_alternative_256.mp3
-#EXTINF:-1 group-title="Зайцев FM (VPN)" tvg-logo="https://cdn.onlineradiobox.com/img/l/5/345.v4.png",РуРок
-https://zaycevfm.cdnvideo.ru/ZaycevFM_rurock_256.mp3
-#EXTINF:-1 group-title="Зайцев FM (VPN)" tvg-logo="https://cdn.onlineradiobox.com/img/l/5/345.v4.png",Folk-Rock
-https://zaycevfm.cdnvideo.ru/ZaycevFM_folk_256.mp3
-#EXTINF:-1 group-title="Зайцев FM (VPN)" tvg-logo="https://cdn.onlineradiobox.com/img/l/5/345.v4.png",Disco
-http://zaycevfm.cdnvideo.ru/ZaycevFM_disco_256.mp3
-#EXTINF:-1 group-title="Зайцев FM (VPN)" tvg-logo="https://cdn.onlineradiobox.com/img/l/5/345.v4.png",Club
-http://zaycevfm.cdnvideo.ru/ZaycevFM_electronic_256.mp3
-#EXTINF:-1 group-title="Зайцев FM (VPN)" tvg-logo="https://cdn.onlineradiobox.com/img/l/5/345.v4.png",K-Pop
-http://zaycevfm.cdnvideo.ru/ZaycevFM_kpop_256.mp3
-#EXTINF:-1 group-title="Зайцев FM (VPN)" tvg-logo="https://cdn.onlineradiobox.com/img/l/5/345.v4.png",Pop
-http://zaycevfm.cdnvideo.ru/ZaycevFM_pop_256.mp3
-#EXTINF:-1 group-title="Зайцев FM (VPN)" tvg-logo="https://cdn.onlineradiobox.com/img/l/5/345.v4.png",Relax
-http://zaycevfm.cdnvideo.ru/ZaycevFM_relax_256.mp3
-#EXTINF:-1 group-title="Зайцев FM (VPN)" tvg-logo="https://cdn.onlineradiobox.com/img/l/5/345.v4.png",R'n'B
-http://zaycevfm.cdnvideo.ru/ZaycevFM_rnb_256.mp3
-#EXTINF:-1 group-title="Зайцев FM (VPN)" tvg-logo="https://cdn.onlineradiobox.com/img/l/5/345.v4.png",Rus
-http://zaycevfm.cdnvideo.ru/ZaycevFM_rus_256.mp3
-#EXTINF:-1 group-title="Зайцев FM (VPN)" tvg-logo="https://cdn.onlineradiobox.com/img/l/5/345.v4.png",Шансон
-http://zaycevfm.cdnvideo.ru/ZaycevFM_shanson_256.mp3
-#EXTINF:-1 group-title="Зайцев FM (VPN)" tvg-logo="https://cdn.onlineradiobox.com/img/l/5/345.v4.png",Метал
-https://zaycevfm.cdnvideo.ru/ZaycevFM_metal_256.mp3
-#EXTINF:-1 group-title="Зайцев FM (VPN)" tvg-logo="https://cdn.onlineradiobox.com/img/l/5/345.v4.png",New Rock
-https://zaycevfm.cdnvideo.ru/ZaycevFM_rock_256.mp3
-#EXTINF:-1 group-title="Зайцев FM (VPN)" tvg-logo="https://cdn.onlineradiobox.com/img/l/5/345.v4.png",Зайчата
-https://zaycevfm.cdnvideo.ru/ZaycevFM_zaychata_256.mp3
-#EXTINF:-1 group-title="Зайцев FM (VPN)" tvg-logo="https://cdn.onlineradiobox.com/img/l/5/345.v4.png",Rap
-https://zaycevfm.cdnvideo.ru/ZaycevFM_rap_256.mp3
-#EXTINF:-1 group-title="Зайцев FM (VPN)" tvg-logo="https://cdn.onlineradiobox.com/img/l/5/345.v4.png",Новый Год
-https://zaycevfm.cdnvideo.ru/ZaycevFM_newyear_256.mp3
-#EXTINF:-1 group-title="Зайцев FM (VPN)" tvg-logo="https://cdn.onlineradiobox.com/img/l/5/345.v4.png",Bass
-https://zaycevfm.cdnvideo.ru/ZaycevFM_bass_256.mp3
-#EXTINF:-1 group-title="Зайцев FM (VPN)" tvg-logo="https://cdn.onlineradiobox.com/img/l/5/345.v4.png",Love
-https://zaycevfm.cdnvideo.ru/ZaycevFM_holiday_256.mp3
-#EXTINF:-1 group-title="Зайцев FM (VPN)" tvg-logo="https://cdn.onlineradiobox.com/img/l/5/345.v4.png",Classic
-https://zaycevfm.cdnvideo.ru/ZaycevFM_classic_256.mp3
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d4626d19.jpg",1 FM
 https://stream.pcradio.ru/moya_udmurt-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d46a30a4.jpg",1 FM (Орск)
@@ -1777,30 +1739,6 @@ https://stream.pcradio.ru/fefm_ru-med
 https://stream.pcradio.ru/Zhenja_Belousov-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d657f5bc.jpg",За облаками Relax
 https://stream.pcradio.ru/zaoblakami_relax-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c695c0ee.jpg",Зайцев FM - Club
-https://stream.pcradio.ru/electro_zaycev_fm-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c3dbd459.jpg",Зайцев FM - Metal
-https://stream.pcradio.ru/rad_zcvfmmtl-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c6949a72.jpg",Зайцев FM - New Rock
-https://stream.pcradio.ru/newrock_zaycev_fm-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c3db8205.jpg",Зайцев FM - Rap
-https://stream.pcradio.ru/rad_zcvfmrp-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c6e8cebd.jpg",Зайцев FM - Relax
-https://stream.pcradio.ru/relax_zaycev_fm-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c69374d3.jpg",Зайцев FM - RnB
-https://stream.pcradio.ru/rnb_zaycev_fm-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c6e7ac9a.jpg",Зайцев FM - Rus
-https://stream.pcradio.ru/rus_zaycev_fm-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c6925dc9.jpg",Зайцев FM - Диско
-https://stream.pcradio.ru/disco_zaycev_fm-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c3db2f46.jpg",Зайцев FM - Зайчата
-https://stream.pcradio.ru/rad_zcvfmzycht-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c69159cc.jpg",Зайцев FM - Поп
-https://stream.pcradio.ru/pop_zaycev_fm-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c72f21b1.jpg",Зайцев FM - РуРок
-https://stream.pcradio.ru/rurock_zaycev_fm-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d475f30d.jpg",Зайцев FM - Шансон
-https://stream.pcradio.ru/zaycev_fm_shanson-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d2aa701b.jpg",Зара
 https://stream.pcradio.ru/Zara-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3d89c09.jpg",Застольные по-новому
