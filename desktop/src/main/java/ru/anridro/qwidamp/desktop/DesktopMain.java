@@ -201,7 +201,16 @@ public final class DesktopMain {
             cmd.add("--disable-renderer-backgrounding");
             cmd.add("--disable-backgrounding-occluded-windows");
             cmd.add("--disable-features=Translate,msEdgeSidebarV2,msHubApps,EdgeCollections");
-            if (first) cmd.add("--window-size=460,1000");
+            // размер и положение окна запоминаем сами: Edge сохраняет их только при обычном закрытии,
+            // а при выходе из программы (кнопка «Выход», трей) окно закрывается принудительно
+            String[] g = nz(store == null ? null : store.get("winGeom")).split(",");
+            if (g.length == 5 && String.join(",", g).matches("-?\\d+,-?\\d+,\\d+,\\d+,[01]")) {
+                int x = Integer.parseInt(g[0]), y = Integer.parseInt(g[1]);
+                int w = Math.max(320, Integer.parseInt(g[2])), h = Math.max(300, Integer.parseInt(g[3]));
+                cmd.add("--window-size=" + w + "," + h);
+                if (onScreen(x, y, w, h)) cmd.add("--window-position=" + x + "," + y);
+                if ("1".equals(g[4])) cmd.add("--start-maximized");
+            } else if (first) cmd.add("--window-size=460,1000");
             // для автоматической проверки при сборке (например, --remote-debugging-port)
             String extra = System.getenv("QWIDAMP_BROWSER_ARGS");
             if (extra != null) for (String a : extra.trim().split("\\s+")) if (!a.isEmpty()) cmd.add(a);
@@ -218,6 +227,21 @@ public final class DesktopMain {
         } catch (Exception e) {
             if (store != null) Diag.add(store, "окно", String.valueOf(e));
             openExternal(url);
+        }
+    }
+
+    static String nz(String s) { return s == null ? "" : s; }
+
+    /** Окно хотя бы на 100×60 точек попадает на один из мониторов (монитор могли отключить). */
+    static boolean onScreen(int x, int y, int w, int h) {
+        try {
+            for (java.awt.GraphicsDevice d : java.awt.GraphicsEnvironment.getLocalGraphicsEnvironment().getScreenDevices()) {
+                java.awt.Rectangle r = d.getDefaultConfiguration().getBounds().intersection(new java.awt.Rectangle(x, y, w, h));
+                if (r.width >= 100 && r.height >= 60) return true;
+            }
+            return false;
+        } catch (Throwable e) {
+            return true; // список мониторов недоступен — доверяем сохранённому положению
         }
     }
 
@@ -304,6 +328,9 @@ public final class DesktopMain {
             }
             case "ping":
                 lastPing = System.currentTimeMillis();
+                return null;
+            case "geom": // x,y,ширина,высота,развёрнуто — из окна, при каждом изменении
+                if (arg.matches("-?\\d{1,5},-?\\d{1,5},\\d{2,5},\\d{2,5},[01]") && store != null) store.put("winGeom", arg);
                 return null;
             case "show":
                 openWindow();

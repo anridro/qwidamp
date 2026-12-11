@@ -394,7 +394,7 @@ public class LocalServer {
                 String fn = nz(formParam(body, "fn")), arg = nz(formParam(body, "arg"));
                 String res = null;
                 try {
-                    if (nativeCall != null && fn.matches("exit|openUrl|installUpdate|download|show|ping")) res = nativeCall.apply(fn, arg);
+                    if (nativeCall != null && fn.matches("exit|openUrl|installUpdate|download|show|ping|geom")) res = nativeCall.apply(fn, arg);
                 } catch (Throwable e) {
                     Diag.add(store, "программа", fn + ": " + e);
                     res = "{\"error\":" + quote(String.valueOf(e.getMessage())) + "}";

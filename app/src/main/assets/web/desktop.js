@@ -27,6 +27,21 @@
   call("ping");
   setInterval(() => call("ping"), 20000);
 
+  // размер и положение окна — программа запустит окно с ними в следующий раз
+  let geoT = null, lastGeo = "";
+  function saveGeom() {
+    if (document.fullscreenElement || !outerWidth || !outerHeight) return; // полноэкранный визуал не запоминаем
+    // развёрнутое окно в Windows: на весь экран и чуть заходит за край (screenX ≈ −8)
+    const max = screenX <= 0 && screenY <= 0 && outerWidth >= screen.availWidth && outerHeight >= screen.availHeight;
+    const g = [Math.round(screenX), Math.round(screenY), Math.round(outerWidth), Math.round(outerHeight), max ? 1 : 0].join(",");
+    if (g === lastGeo) return;
+    lastGeo = g;
+    call("geom", g);
+  }
+  addEventListener("resize", () => { clearTimeout(geoT); geoT = setTimeout(saveGeom, 600); });
+  setInterval(saveGeom, 3000); // перемещение окна событий не даёт — сверяем раз в 3 с
+  addEventListener("pagehide", saveGeom);
+
   window.QwidampNative = {
     desktop: true,
     onTrack(json) {
@@ -46,7 +61,7 @@
     onInfo() { },
     openUrl(url) { call("openUrl", url); },
     copy(text) { if (navigator.clipboard) navigator.clipboard.writeText(text).catch(() => { }); },
-    exitApp() { call("exit"); setTimeout(() => window.close(), 300); },
+    exitApp() { saveGeom(); call("exit"); setTimeout(() => window.close(), 300); },
     installUpdate(url, ver) {
       if (window.qwidamp && window.qwidamp.toast) window.qwidamp.toast("Скачиваю Qwidamp " + (ver || "") + "… программа перезапустится сама");
       call("installUpdate", url).then(r => {
