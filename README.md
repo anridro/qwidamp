@@ -1,6 +1,6 @@
 # Qwidamp
 
-Яндекс Музыка в интерфейсе Winamp 2 — для Android.
+Яндекс Музыка в интерфейсе Winamp 2 — для Android, Windows и браузеров (Chrome, Edge, Firefox).
 
 Плеер — [Webamp](https://github.com/captbaritone/webamp) (настоящий Winamp 2.9 в браузере: эквалайзер,
 визуализатор, плейлист, классические скины `.wsz`). Музыка — из вашего аккаунта Яндекс Музыки. Протокол API
