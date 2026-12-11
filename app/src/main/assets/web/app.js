@@ -73,6 +73,16 @@
   }
 
   // ---------------------------------------------------------------- Webamp
+  // Webamp создаёт <audio> без вставки в страницу — ошибки загрузки ловим, подписываясь при создании элемента
+  const mediaErrHandlers = [];
+  {
+    const ce = document.createElement.bind(document);
+    document.createElement = function (tag, o) {
+      const el = ce(tag, o);
+      if (/^(audio|video)$/i.test(String(tag))) el.addEventListener("error", e => mediaErrHandlers.forEach(f => { try { f(e); } catch (err) {} }));
+      return el;
+    };
+  }
   const wa = new Webamp({
     initialSkin: undefined,
     windowLayout: {
@@ -575,16 +585,31 @@
   const QLABEL = { nq: "MP3 192", hq: "MP3 320", lossless: "FLAC" };
   const QNEXT = { nq: "hq", hq: "lossless", lossless: "nq" };
   S.quality = "hq";
-  function paintQuality(metered, wifiOnly) {
-    const b = $("#qbtn");
-    const eff = S.quality === "lossless" && wifiOnly && metered ? "hq" : S.quality;
-    b.textContent = QLABEL[S.quality] + (eff !== S.quality ? "*" : "");
-    b.title = eff !== S.quality ? "FLAC включится на Wi-Fi, сейчас MP3 320" : "Качество звука Яндекса";
-    b.classList.toggle("flac", S.quality === "lossless");
+  // что сейчас играет: не Яндекс — кнопка показывает формат самого файла/источника
+  function nowKind() {
+    const id = state().playlist.currentTrack, tr = id != null ? state().tracks[id] : null;
+    const u = tr && tr.url ? String(tr.url) : "";
+    if (u.startsWith("/nas/file")) return "nas";
+    if (u.startsWith("/radio")) return "radio";
+    if (u.startsWith("/stream/")) return "ym";
+    return u ? "other" : (S.source && S.source.kind) || "ym";
+  }
+  function paintQuality() {
+    const d = S.qInfo || {}, b = $("#qbtn"), lcd = $("#qbtn .lcd") || b;
+    const eff = S.quality === "lossless" && d.losslessWifiOnly && d.metered ? "hq" : S.quality;
+    const k = nowKind();
+    let text = QLABEL[S.quality] + (eff !== S.quality ? "*" : ""), flac = S.quality === "lossless";
+    let title = eff !== S.quality ? "FLAC включится на Wi-Fi, сейчас MP3 320" : "Качество звука Яндекса — нажмите, чтобы выбрать";
+    if (k === "nas") { text = S.nowFmt ? S.nowFmt.short : "NAS"; flac = !!(S.nowFmt && S.nowFmt.lossless); title = S.nowFmt ? "Файл с NAS: " + S.nowFmt.long : "Файл с NAS"; }
+    else if (k === "radio") { text = "РАДИО"; flac = false; title = "Радио: качество задаёт станция"; }
+    else if (k === "other") { text = S.source && S.source.kind === "jamendo" ? "MP3" : "ФАЙЛ"; flac = false; title = "Качество задаёт источник"; }
+    lcd.textContent = text;
+    b.title = title;
+    b.classList.toggle("flac", flac);
   }
   async function refreshQuality() {
     const d = await fetch("/api/diag/info").then(x => x.json()).catch(() => null);
-    if (d) { S.quality = d.quality; S.qInfo = d; paintQuality(d.metered, d.losslessWifiOnly); }
+    if (d) { S.quality = d.quality; S.qInfo = d; paintQuality(); }
   }
   async function setQuality(q) {
     S.quality = q;
@@ -611,7 +636,142 @@
       seekWhenReady(0);
     }
   }
-  $("#qbtn").onclick = () => setQuality(QNEXT[S.quality] || "hq");
+  // выпадающее меню качества над кнопкой (в стиле Winamp)
+  function closeQMenu() { const m = $("#qmenu"); if (m) m.remove(); $("#qbtn").classList.remove("open"); }
+  function qMenu() {
+    if ($("#qmenu")) return closeQMenu();
+    const d = S.qInfo || {}, k = nowKind();
+    const m = document.createElement("div");
+    m.id = "qmenu";
+    const opt = (q, label, hint) => `<button data-q="${q}" class="${S.quality === q ? "on" : ""}"><i></i><span>${label}</span><em>${hint}</em></button>`;
+    m.innerHTML = `<div class="qh">Качество Яндекса</div>` +
+      opt("nq", "MP3 192", "экономно") + opt("hq", "MP3 320", "обычно") + opt("lossless", "FLAC", "без потерь, Плюс") +
+      (!DESKTOP && native ? `<label class="qw"><input type="checkbox" ${d.losslessWifiOnly ? "checked" : ""}> FLAC только по Wi-Fi</label>` : "") +
+      (k === "nas" ? `<div class="qn">Сейчас NAS: ${esc(S.nowFmt ? S.nowFmt.long : "формат определяется…")}<br>Качество задаёт сам файл</div>`
+        : k === "radio" ? `<div class="qn">Сейчас радио: качество задаёт станция</div>` : "");
+    m.querySelectorAll("button[data-q]").forEach(btn => btn.onclick = e => { e.stopPropagation(); closeQMenu(); if (btn.dataset.q !== S.quality) setQuality(btn.dataset.q); });
+    const cb = m.querySelector(".qw input");
+    if (cb) cb.onchange = async () => { await post("/api/pref", { k: "losslessWifiOnly", v: cb.checked ? "1" : "0" }); refreshQuality(); };
+    m.onclick = e => e.stopPropagation();
+    document.body.appendChild(m);
+    const r = $("#qbtn").getBoundingClientRect();
+    m.style.right = Math.max(4, innerWidth - r.right) + "px";
+    m.style.bottom = (innerHeight - r.top + 4) + "px";
+    $("#qbtn").classList.add("open");
+  }
+  $("#qbtn").onclick = e => { e.stopPropagation(); qMenu(); };
+  document.addEventListener("pointerdown", e => { if ($("#qmenu") && !e.target.closest("#qmenu, #qbtn")) closeQMenu(); }, true);
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closeQMenu(); });
+  addEventListener("resize", closeQMenu);
+
+  // ---- трек не играет: Webamp при ошибке молча переходит к следующему и так пролистывает весь список.
+  // После трёх ошибок подряд останавливаемся и объясняем, что делать (чаще всего мешает антивирус на Windows).
+  let failStreak = 0, failHelpShown = 0;
+  mediaErrHandlers.push(e => {
+    const a = e.target;
+    if (!(a instanceof HTMLMediaElement) || !a.error) return;
+    const cur = state().tracks[state().playlist.currentTrack];
+    if (!cur || !String(a.currentSrc || a.src || "").endsWith(String(cur.url).replace(/^\//, ""))) return; // не основной плеер
+    const src = String(a.currentSrc || a.src || "");
+    if (!src) return;
+    let where = src;
+    try { const u = new URL(src, location.href); where = u.origin === location.origin ? u.pathname + (u.pathname.startsWith("/stream/") ? "" : u.search) : u.host; } catch (err) {}
+    const msg = "код " + a.error.code + " (" + (["", "прервано", "сеть", "не декодируется", "формат не поддерживается"][a.error.code] || "?") + ")" +
+      (a.error.message ? " — " + a.error.message : "") + ": " + decodeURIComponent(where).slice(0, 120) + " · " + navigator.userAgent.replace(/^.*\)\s*/, "").slice(0, 80);
+    const sid = (where.match(/^\/stream\/([^?]+)/) || [])[1];
+    if (sid) fetch("/api/trackinfo?id=" + sid).then(x => x.json()).catch(() => ({}))
+      .then(i => logError("воспроизведение", msg + (i && i.codec ? " · формат " + i.codec + " " + (i.bitrate || "") + " кбит/с" : "")));
+    else logError("воспроизведение", msg);
+    if (++failStreak >= 3) { failStreak = 0; setTimeout(() => wa.stop(), 0); setTimeout(() => wa.stop(), 300); playFailHelp(); }
+  });
+  wa.store.subscribe(() => { if (failStreak && state().media.timeElapsed > 2) failStreak = 0; });
+  async function playFailHelp() {
+    if (Date.now() - failHelpShown < 60000) return;
+    failHelpShown = Date.now();
+    const d = await fetch("/api/diag/info").then(x => x.json()).catch(() => ({}));
+    const av = d.interceptor || "";
+    const kasp = /kaspersky|касперск/i.test(av);
+    const steps = kasp ? `<ol>
+        <li>Откройте Касперский → ⚙ <b>Настройки</b> → <b>Параметры безопасности</b> → <b>Угрозы и исключения</b>.</li>
+        <li><b>Указать доверенные программы</b> → <b>Добавить</b> → выберите<br><code>%LOCALAPPDATA%\\Programs\\Qwidamp\\Qwidamp.exe</code></li>
+        <li>Отметьте <b>«Не проверять весь трафик»</b> (или «Не проверять зашифрованный трафик») → <b>Добавить</b>.</li>
+        <li>Перезапустите Qwidamp.</li></ol>`
+      : `<p>Добавьте Qwidamp в доверенные программы (исключения) антивируса и отключите для него проверку защищённых соединений. Программа: <code>%LOCALAPPDATA%\\Programs\\Qwidamp\\Qwidamp.exe</code></p>`;
+    const body = `<p>Три трека подряд не удалось воспроизвести — остановил, чтобы не пролистывать весь список.</p>` +
+      (av ? `<p>Защищённые соединения Qwidamp проверяет антивирус: <b>${esc(av)}</b>. Он может мешать загрузке музыки.</p>${steps}`
+          : DESKTOP ? `<p>На Windows так бывает, когда мешает антивирус (Касперский, ESET и др.) или прокси.</p>${steps}`
+          : `<p>Проверьте интернет. Если не поможет — запустите самодиагностику и пришлите отчёт.</p>`);
+    modal("Музыка не воспроизводится", body, [
+      { text: "Закрыть" },
+      { text: "Самодиагностика", cls: "primary", onClick: () => { runDiag(); return true; } }]);
+  }
+
+  // ---- настоящий формат файла с NAS: читаем заголовок (FLAC STREAMINFO / кадр MP3) — Webamp сам всегда пишет «128 kbps 44 kHz»
+  const fmtCache = new Map();
+  function parseAudioHead(b, total, name) {
+    const ext = ((name.match(/\.([a-z0-9]{2,5})$/i) || [])[1] || "").toUpperCase();
+    let i = 0;
+    if (b[0] === 0x49 && b[1] === 0x44 && b[2] === 0x33) i = 10 + (((b[6] & 127) << 21) | ((b[7] & 127) << 14) | ((b[8] & 127) << 7) | (b[9] & 127)) + ((b[5] & 0x10) ? 10 : 0);
+    if (b[i] === 0x66 && b[i + 1] === 0x4c && b[i + 2] === 0x61 && b[i + 3] === 0x43) { // fLaC
+      const s = i + 8;
+      const sr = (b[s + 10] << 12) | (b[s + 11] << 4) | (b[s + 12] >> 4);
+      const ch = ((b[s + 12] >> 1) & 7) + 1, bits = (((b[s + 12] & 1) << 4) | (b[s + 13] >> 4)) + 1;
+      const samples = (b[s + 13] & 15) * 4294967296 + ((b[s + 14] << 24) >>> 0) + (b[s + 15] << 16) + (b[s + 16] << 8) + b[s + 17];
+      const dur = samples && sr ? samples / sr : 0;
+      return { codec: "FLAC", lossless: true, sr, ch, bits, kbps: dur && total ? Math.round(total * 8 / dur / 1000) : 0 };
+    }
+    const BR1 = [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320], BR2 = [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160];
+    const SR = { 3: [44100, 48000, 32000], 2: [22050, 24000, 16000], 0: [11025, 12000, 8000] };
+    for (let j = i; j < b.length - 40; j++) {
+      if (b[j] !== 0xFF || (b[j + 1] & 0xE0) !== 0xE0) continue;
+      const ver = (b[j + 1] >> 3) & 3, layer = (b[j + 1] >> 1) & 3, bri = b[j + 2] >> 4, sri = (b[j + 2] >> 2) & 3, mode = b[j + 3] >> 6;
+      if (ver === 1 || layer !== 1 || bri === 0 || bri === 15 || sri === 3) continue;
+      const head = String.fromCharCode(...b.subarray(j + 4, j + 40));
+      return { codec: "MP3", sr: SR[ver][sri], ch: mode === 3 ? 1 : 2, kbps: (ver === 3 ? BR1 : BR2)[bri], vbr: /Xing|VBRI/.test(head) };
+    }
+    if (b[0] === 0x52 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x46) { // WAV
+      const ch = b[22] | (b[23] << 8), sr = b[24] | (b[25] << 8) | (b[26] << 16), bits = b[34] | (b[35] << 8);
+      return { codec: "WAV", lossless: true, sr, ch, bits, kbps: Math.round(sr * ch * bits / 1000) };
+    }
+    return { codec: ext === "M4A" ? "AAC" : ext || "?", lossless: /^(ALAC|APE|WV|AIFF?)$/.test(ext), avg: true };
+  }
+  function fmtLabels(f) {
+    const khz = f.sr ? (f.sr / 1000).toFixed(f.sr % 1000 ? 1 : 0).replace(".", ",") + " кГц" : "";
+    const long = [f.codec, f.bits ? f.bits + " бит" : "", khz, f.kbps ? f.kbps + " кбит/с" + (f.vbr || f.avg ? " (средн.)" : "") : ""].filter(Boolean).join(" · ");
+    const short = f.codec === "FLAC" || f.codec === "WAV" ? f.codec + (f.bits && f.sr ? " " + f.bits + "/" + Math.round(f.sr / 1000) : "") : f.codec + (f.kbps ? " " + f.kbps : "");
+    return { short, long, lossless: !!f.lossless };
+  }
+  async function nasFormat() {
+    const id = state().playlist.currentTrack, tr = id != null ? state().tracks[id] : null;
+    if (!tr || !String(tr.url).startsWith("/nas/file")) return;
+    const url = String(tr.url), name = decodeURIComponent((url.match(/[?&]p=([^&]*)/) || [])[1] || "");
+    S.nowFmt = null; paintQuality();
+    let f = fmtCache.get(url);
+    if (!f) {
+      try {
+        const r = await fetch(url, { headers: { Range: "bytes=0-131071" } });
+        const total = +((r.headers.get("Content-Range") || "").split("/")[1]) || +r.headers.get("Content-Length") || 0;
+        f = parseAudioHead(new Uint8Array(await r.arrayBuffer()), total, name);
+        f.total = total;
+        fmtCache.set(url, f);
+      } catch (e) { return; }
+    }
+    // ждём, пока Webamp загрузит файл (он в этот момент ставит свои «128 kbps / 44 kHz»), и пишем настоящие цифры
+    for (let n = 0; n < 60; n++) {
+      if (state().playlist.currentTrack !== id) return;
+      const t = state().tracks[id];
+      if (t && t.duration > 0) {
+        if ((f.vbr || f.avg || !f.kbps) && f.total) f.kbps = Math.round(f.total * 8 / t.duration / 1000);
+        wa.store.dispatch({ type: "SET_MEDIA_TAGS", id, title: t.title, artist: t.artist, album: t.album, albumArtUrl: t.albumArtUrl,
+          bitrate: f.kbps ? f.kbps * 1000 : null, sampleRate: f.sr || null, numberOfChannels: f.ch || null });
+        S.nowFmt = fmtLabels(f);
+        paintQuality();
+        sendInfo();
+        return;
+      }
+      await new Promise(r => setTimeout(r, 250));
+    }
+  }
 
   // ---------------------------------------------------------------- Milkdrop
   // Webamp управляет Milkdrop клавишами (пробел — следующий пресет, Backspace — предыдущий,
@@ -811,7 +971,7 @@
     const t = currentYm(), k = S.source && S.source.kind;
     const ym = !!(t && t.title);
     const source = k === "wave" ? "Моя волна" : k === "radio" ? "Радио" : k === "nas" ? "NAS" : k === "jamendo" ? "Jamendo" : ym ? "Яндекс Музыка" : "";
-    const quality = ym ? (realQ || QLABEL[S.quality] || "") : k === "jamendo" ? "MP3" : "";
+    const quality = ym ? (realQ || QLABEL[S.quality] || "") : k === "jamendo" ? "MP3" : k === "nas" && S.nowFmt ? S.nowFmt.short : "";
     native.onInfo(JSON.stringify({ liked: ym && S.likes.has(String(t.id)), quality, source }));
   }
   // Реальный формат трека Яндекса в окне Winamp: kbps (у FLAC — «14H», как в настоящем Winamp)
@@ -840,6 +1000,9 @@
     notifyNative();
     sendInfo();
     eqAutoApply(t);
+    S.nowFmt = null;
+    paintQuality();
+    if (nowKind() === "nas") nasFormat();
     radioWatch();
     if (t && t.title) showQuality(t);
     refreshQuality();

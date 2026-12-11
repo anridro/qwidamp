@@ -102,9 +102,26 @@ button { font: inherit; color: inherit; }
 #modebar button.on::before { background: #00ff3c; box-shadow: 0 0 5px #00ff3c; }
 #modebar button:active { border-color: #3a3a50 #e4e4f0 #f0f0fa #4a4a60; }
 /* качество — как табло kbps: чёрное окошко с зелёными цифрами */
-#modebar #qbtn { flex: none; min-width: 58px; height: 22px; padding: 0 6px; background: #000; color: #00e000;
-  font: bold 12px/1 monospace; letter-spacing: 1px; text-shadow: 0 0 4px #00ff3c80; border: 2px solid; border-color: #1a1a24 #7a7a96 #7a7a96 #1a1a24; }
-#modebar #qbtn.flac { color: #00ff3c; box-shadow: 0 0 6px #00ff3c55; }
+/* качество — выпуклая кнопка Winamp с табло внутри и стрелкой ▾ (открывает маленькое меню) */
+#modebar #qbtn { flex: none; min-width: 0; height: 24px; padding: 0 3px 0 3px; gap: 3px; }
+#modebar #qbtn .lcd { display: block; min-width: 52px; padding: 2px 4px; background: #000; color: #00e000; text-align: center;
+  font: bold 11px/1 monospace; letter-spacing: .5px; text-transform: none; text-shadow: 0 0 4px #00ff3c80;
+  border: 1px solid; border-color: #3a3a50 #e4e4f0 #f0f0fa #4a4a60; }
+#modebar #qbtn .dd { font-size: 9px; color: #20202c; text-shadow: 0 1px 0 #e8e8f2; }
+#modebar #qbtn.flac .lcd { color: #00ff3c; box-shadow: 0 0 5px #00ff3c55; }
+#modebar #qbtn.open { background: linear-gradient(#8a8aa2, #a8a8be); border-color: #3a3a50 #e4e4f0 #f0f0fa #4a4a60; }
+#qmenu { position: fixed; z-index: 60; min-width: 170px; padding: 3px; background: linear-gradient(#2c2c40, #1a1a28);
+  border: 2px solid; border-color: #7a7a96 #1a1a24 #1a1a24 #7a7a96; box-shadow: 0 4px 14px #000a; font: 12px/1.2 Arial, sans-serif; color: #d8d8e8; }
+#qmenu .qh { padding: 3px 6px 4px; font: bold 10px/1 Arial; letter-spacing: 1px; text-transform: uppercase; color: #8c8cae; }
+#qmenu button { display: flex; align-items: center; gap: 7px; width: 100%; padding: 6px 6px; background: none; border: 0; color: #e4e4f0; text-align: left; font: inherit; }
+#qmenu button:hover, #qmenu button:active { background: #3a3a5a; }
+#qmenu button i { width: 7px; height: 7px; flex: none; background: #0b3a12; border: 1px solid #000; }
+#qmenu button.on i { background: #00ff3c; box-shadow: 0 0 5px #00ff3c; }
+#qmenu button.on span { color: #00ff3c; }
+#qmenu button span { font: bold 12px/1 monospace; min-width: 60px; }
+#qmenu button em { font-style: normal; font-size: 10px; color: #8c8cae; }
+#qmenu .qw { display: flex; align-items: center; gap: 6px; padding: 6px; border-top: 1px solid #3a3a50; font-size: 11px; }
+#qmenu .qn { padding: 6px; border-top: 1px solid #3a3a50; font-size: 10.5px; color: #9ac89a; }
 
 /* --- вход --- */
 #login { position: fixed; inset: 0; background: #0b0b10ee; display: flex; align-items: center; justify-content: center; z-index: 100; padding: 16px; }

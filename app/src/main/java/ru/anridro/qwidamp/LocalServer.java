@@ -118,6 +118,7 @@ public class LocalServer {
             server = new ServerSocket(0, 50, lo);
         }
         running = true;
+        pool.execute(() -> { try { Thread.sleep(3000); } catch (InterruptedException ignored) {} interceptor(); });
         Thread t = new Thread(() -> {
             while (running) {
                 try {
@@ -368,6 +369,7 @@ public class LocalServer {
                         + ",\"quality\":" + quote(nz(store.get("quality"), "hq"))
                         + ",\"losslessWifiOnly\":" + !"0".equals(store.get("losslessWifiOnly"))
                         + ",\"metered\":" + (metered != null && metered.getAsBoolean())
+                        + ",\"interceptor\":" + quote(nz(interceptor))
                         + ",\"lines\":[";
                 StringBuilder sb = new StringBuilder(b);
                 int i = 0;
@@ -687,14 +689,30 @@ public class LocalServer {
             send(out, 404, "text/plain; charset=utf-8", String.valueOf(e.getMessage()).getBytes(StandardCharsets.UTF_8), null);
             return;
         }
-        for (int attempt = 0; attempt < 2; attempt++) {
+        // Антивирусы (Касперский, ESET…) и прокси пропускают трафик через себя: рвут повторно используемые соединения,
+        // придерживают файл на проверку. Поэтому: каждый раз новое соединение, долгое ожидание, до 4 попыток со свежей ссылкой.
+        String lastErr = null;
+        for (int attempt = 0; attempt < 4; attempt++) {
             Map<String, String> h = new HashMap<>();
             String range = r.headers.get("range");
             if (range != null) h.put("Range", range);
-            HttpURLConnection c = open("GET", link[0], h);
-            int code = c.getResponseCode();
-            if ((code == 403 || code == 410 || code == 404) && attempt == 0) {
+            h.put("Connection", "close");
+            HttpURLConnection c;
+            int code;
+            try {
+                c = open("GET", link[0], h);
+                c.setReadTimeout(45000);
+                code = c.getResponseCode();
+            } catch (IOException e) {
+                lastErr = e.getClass().getSimpleName() + ": " + e.getMessage();
+                Diag.add(store, "поток", "трек " + trackId + ", попытка " + (attempt + 1) + ": " + lastErr);
+                try { Thread.sleep(400L * (attempt + 1)); } catch (InterruptedException ignored) {}
+                try { link = resolve(trackId, true); } catch (IOException e2) { lastErr = e2.getMessage(); }
+                continue;
+            }
+            if ((code == 403 || code == 410 || code == 404) && attempt < 3) {
                 c.disconnect();
+                lastErr = "HTTP " + code;
                 try { link = resolve(trackId, true); } catch (IOException e) { break; }
                 continue;
             }
@@ -712,8 +730,18 @@ public class LocalServer {
             if (in != null) {
                 byte[] buf = new byte[65536];
                 int n;
+                long sent = 0;
                 try {
-                    while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+                    while (true) {
+                        try { n = in.read(buf); }
+                        catch (IOException e) { // оборвалась загрузка с Яндекса (окно, закрывшее поток само при перемотке, сюда не попадает)
+                            Diag.add(store, "поток", "трек " + trackId + ": загрузка с Яндекса прервалась после " + (sent / 1024) + " КБ — " + e.getClass().getSimpleName() + ": " + e.getMessage());
+                            throw e;
+                        }
+                        if (n <= 0) break;
+                        out.write(buf, 0, n);
+                        sent += n;
+                    }
                 } finally {
                     in.close();
                     c.disconnect();
@@ -722,7 +750,7 @@ public class LocalServer {
             out.flush();
             return;
         }
-        Diag.add(store, "поток", "трек " + trackId + ": сервер Яндекса не отдал файл");
+        Diag.add(store, "поток", "трек " + trackId + ": сервер Яндекса не отдал файл" + (lastErr != null ? " (" + lastErr + ")" : ""));
         send(out, 502, "text/plain", "stream failed".getBytes(), null);
     }
 
@@ -1274,6 +1302,8 @@ public class LocalServer {
         String token = store.get("token");
         boolean logged = token != null && !token.isEmpty();
         sb.append("Вход: ").append(logged ? "выполнен" : "НЕ ВЫПОЛНЕН").append('\n');
+        String av = interceptor();
+        sb.append("Защищённые соединения: ").append(av.isEmpty() ? "напрямую, без перехвата" : "ПРОВЕРЯЕТ АНТИВИРУС (" + av + ") — если треки перескакивают, добавьте Qwidamp в доверенные программы антивируса").append('\n');
         long t = System.currentTimeMillis();
         try {
             Resp res = http("GET", apiBase + "/account/status", null, null, authHeaders(null), null);
@@ -1300,14 +1330,30 @@ public class LocalServer {
                         .append(metered != null && metered.getAsBoolean() ? " (мобильный интернет)" : "").append('\n');
                 sb.append("Трек ").append(trackId).append(": ссылка получена (").append(link[2]).append(", ").append(link[3]).append(' ').append(link[4]).append(" кбит/с, ").append(link[1])
                         .append(", сервер ").append(host).append("), ").append(System.currentTimeMillis() - t).append(" мс\n");
-                Map<String, String> h = new HashMap<>();
-                h.put("Range", "bytes=0-1023");
-                t = System.currentTimeMillis();
-                HttpURLConnection c = open("GET", link[0], h);
-                int code = c.getResponseCode();
-                c.disconnect();
-                sb.append("Аудиопоток: HTTP ").append(code).append(code == 206 || code == 200 ? " ok" : " ОШИБКА")
-                        .append(", ").append(System.currentTimeMillis() - t).append(" мс\n");
+                // три загрузки подряд, как при смене треков: так ловится антивирус, который пропускает только первый трек
+                sb.append("Аудиопоток (3 загрузки подряд по 256 КБ):");
+                for (int i = 0; i < 3; i++) {
+                    t = System.currentTimeMillis();
+                    try {
+                        if (i > 0) link = resolve(trackId, true);
+                        Map<String, String> h = new HashMap<>();
+                        h.put("Range", "bytes=0-262143");
+                        h.put("Connection", "close");
+                        HttpURLConnection c = open("GET", link[0], h);
+                        c.setReadTimeout(90000);
+                        int code = c.getResponseCode();
+                        long got = 0;
+                        try (InputStream in = code >= 400 ? c.getErrorStream() : c.getInputStream()) {
+                            byte[] buf = new byte[65536]; int n;
+                            while (in != null && (n = in.read(buf)) > 0) got += n;
+                        }
+                        c.disconnect();
+                        sb.append(i == 0 ? " " : "; ").append(code == 206 || code == 200 ? "ok" : "ОШИБКА HTTP " + code).append(' ').append(got / 1024).append(" КБ за ").append(System.currentTimeMillis() - t).append(" мс");
+                    } catch (Throwable e) {
+                        sb.append(i == 0 ? " " : "; ").append("ОШИБКА ").append(e.getClass().getSimpleName()).append(": ").append(e.getMessage());
+                    }
+                }
+                sb.append('\n');
             } catch (Throwable e) {
                 sb.append("Трек ").append(trackId).append(": ОШИБКА: ").append(e.getMessage()).append('\n');
             }
@@ -1396,6 +1442,33 @@ public class LocalServer {
     // ------------------------------------------------------------------ helpers
 
     static class Resp { int code; String type; byte[] body; }
+
+    // ---- антивирус, который подменяет сертификаты (Касперский, ESET…): из-за него на Windows треки «перескакивают»
+    private volatile String interceptor = null; // null — ещё не проверяли, "" — никто не перехватывает
+    private static final Pattern AV = Pattern.compile("(?i)(kaspersky|eset|dr\\.?web|doctor web|avast|avg|bitdefender|norton|symantec|mcafee|sophos|fortinet|fortigate|trend micro|f-secure|comodo|panda|zscaler|netfilter|adguard)");
+    String interceptor() {
+        if (interceptor != null) return interceptor;
+        String found = "";
+        try {
+            javax.net.ssl.HttpsURLConnection c = (javax.net.ssl.HttpsURLConnection) new URL(apiBase + "/").openConnection();
+            c.setConnectTimeout(8000); c.setReadTimeout(8000); c.setRequestMethod("HEAD");
+            c.connect();
+            for (java.security.cert.Certificate cert : c.getServerCertificates()) {
+                if (!(cert instanceof java.security.cert.X509Certificate)) continue;
+                String dn = ((java.security.cert.X509Certificate) cert).getIssuerX500Principal().getName();
+                Matcher m = AV.matcher(dn);
+                if (m.find()) {
+                    Matcher o = Pattern.compile("(?:^|,)O=([^,]+)").matcher(dn);
+                    found = o.find() ? o.group(1).replace("\\", "") : m.group(1);
+                    break;
+                }
+            }
+            c.disconnect();
+            interceptor = found;
+            if (!found.isEmpty()) Diag.add(store, "сеть", "защищённые соединения проверяет антивирус: " + found + ". Если треки Яндекса перескакивают — добавьте Qwidamp в доверенные программы антивируса.");
+        } catch (Exception e) { return ""; } // нет сети — проверим позже
+        return found;
+    }
 
     private HttpURLConnection open(String method, String url, Map<String, String> headers) throws IOException {
         HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();

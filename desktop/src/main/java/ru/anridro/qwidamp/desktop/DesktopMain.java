@@ -112,6 +112,9 @@ public final class DesktopMain {
     public static void main(String[] args) throws Exception {
         // как Edge: через прокси Windows и с доверием к сертификатам из хранилища Windows
         System.setProperty("java.net.useSystemProxies", "true");
+        // без повторного использования соединений: антивирусы с проверкой HTTPS рвут «простаивающие» соединения,
+        // и после первого трека всё переставало играть
+        System.setProperty("http.keepAlive", "false");
         trustInfo = installTrust();
         String local = System.getenv("LOCALAPPDATA");
         dataDir = new File(local != null ? local : System.getProperty("user.home"), local != null ? "Qwidamp" : ".qwidamp");
