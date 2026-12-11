@@ -700,8 +700,7 @@ public class LocalServer {
             HttpURLConnection c;
             int code;
             try {
-                c = open("GET", link[0], h);
-                c.setReadTimeout(45000);
+                c = get(link[0], h, 45000);
                 code = c.getResponseCode();
             } catch (IOException e) {
                 lastErr = e.getClass().getSimpleName() + ": " + e.getMessage();
@@ -979,7 +978,7 @@ public class LocalServer {
         HttpURLConnection c;
         int code;
         try {
-            c = open("GET", url, h);
+            c = get(url, h, 30000);
             code = c.getResponseCode();
         } catch (IOException e) {
             Diag.add(store, "Jamendo", "поток: " + errText(e));
@@ -1034,7 +1033,7 @@ public class LocalServer {
 
     /** Загрузить плейлист HLS; мастер-плейлист разворачивается в вариант с наибольшим битрейтом. */
     Hls hlsLoad(String url, int depth) throws IOException {
-        HttpURLConnection c = open("GET", url, null);
+        HttpURLConnection c = get(url, null, 30000);
         int code = c.getResponseCode();
         if (code >= 400) { c.disconnect(); throw new IOException("HTTP " + code + (code == 404 ? " (не вещает)" : "")); }
         String finalUrl = c.getURL().toString();
@@ -1116,7 +1115,7 @@ public class LocalServer {
                 if (seq < next) continue;
                 byte[] b;
                 try {
-                    HttpURLConnection c = open("GET", hl.segments.get(i), null);
+                    HttpURLConnection c = get(hl.segments.get(i), null, 30000);
                     b = readAll(c.getInputStream());
                     c.disconnect();
                     errors = 0;
@@ -1162,9 +1161,7 @@ public class LocalServer {
         try {
             Map<String, String> h = new HashMap<>();
             h.put("Icy-MetaData", "1");
-            c = open("GET", url, h);
-            c.setConnectTimeout(8000);
-            c.setReadTimeout(8000);
+            c = get(url, h, 8000);
             int code = c.getResponseCode();
             String type = c.getContentType();
             if (code >= 400) return "{\"ok\":false,\"code\":" + code + ",\"error\":" + quote(code == 404 ? "не вещает (канал не найден на сервере)" : "HTTP " + code) + "}";
@@ -1200,15 +1197,13 @@ public class LocalServer {
         HttpURLConnection c;
         int code;
         try {
-            c = open("GET", url, h);
-            c.setReadTimeout(30000);
+            c = get(url, h, 30000);
             code = c.getResponseCode();
             if (code < 400 && isPlaylist(url, c.getContentType())) {
                 String s = resolvePlaylist(url, c.getContentType(), readAll(c.getInputStream()));
                 c.disconnect();
                 if (s == null) throw new IOException("в плейлисте нет потока");
-                c = open("GET", s, h);
-                c.setReadTimeout(30000);
+                c = get(s, h, 30000);
                 code = c.getResponseCode();
             }
         } catch (Exception e) {
@@ -1339,8 +1334,7 @@ public class LocalServer {
                         Map<String, String> h = new HashMap<>();
                         h.put("Range", "bytes=0-262143");
                         h.put("Connection", "close");
-                        HttpURLConnection c = open("GET", link[0], h);
-                        c.setReadTimeout(90000);
+                        HttpURLConnection c = get(link[0], h, 90000);
                         int code = c.getResponseCode();
                         long got = 0;
                         try (InputStream in = code >= 400 ? c.getErrorStream() : c.getInputStream()) {
@@ -1470,6 +1464,26 @@ public class LocalServer {
         return found;
     }
 
+    /** GET с переходами по адресам (301/302/303/307/308) вручную: Java на Windows не умеет 308,
+     *  а Яндекс отдаёт ссылки на треки именно через 308 — из-за этого на Windows треки «перескакивали». */
+    HttpURLConnection get(String url, Map<String, String> headers, int readTimeout) throws IOException {
+        for (int i = 0; i < 8; i++) {
+            HttpURLConnection c = open("GET", url, headers);
+            c.setInstanceFollowRedirects(false);
+            if (readTimeout > 0) c.setReadTimeout(readTimeout);
+            int code = c.getResponseCode();
+            if (code == 301 || code == 302 || code == 303 || code == 307 || code == 308) {
+                String loc = c.getHeaderField("Location");
+                c.disconnect();
+                if (loc == null || loc.isEmpty()) throw new IOException("HTTP " + code + " без адреса перехода");
+                url = new URL(new URL(url), loc).toString();
+                continue;
+            }
+            return c;
+        }
+        throw new IOException("Слишком много переадресаций");
+    }
+
     private HttpURLConnection open(String method, String url, Map<String, String> headers) throws IOException {
         HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
         c.setRequestMethod(method);
@@ -1482,7 +1496,7 @@ public class LocalServer {
     }
 
     Resp http(String method, String url, byte[] body, String contentType, Map<String, String> headers, Object unused) throws IOException {
-        HttpURLConnection c = open(method, url, headers);
+        HttpURLConnection c = "GET".equals(method) ? get(url, headers, 0) : open(method, url, headers);
         if (body != null && !method.equals("GET")) {
             c.setDoOutput(true);
             if (contentType != null) c.setRequestProperty("Content-Type", contentType);
@@ -1525,9 +1539,17 @@ public class LocalServer {
 
     /** Строковое значение ключа из JSON (без полноценного парсера — нам нужны единичные поля). */
     static String jsonStr(String json, String key) {
-        Matcher m = Pattern.compile("\"" + Pattern.quote(key) + "\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\"").matcher(json);
+        // без регулярного выражения на значение: на длинном тексте (заметки к выпуску) оно падало со StackOverflowError
+        Matcher m = Pattern.compile("\"" + Pattern.quote(key) + "\"\\s*:\\s*\"").matcher(json);
         if (!m.find()) return null;
-        return unescape(m.group(1));
+        int i = m.end(), start = i;
+        while (i < json.length()) {
+            char ch = json.charAt(i);
+            if (ch == '\\') i += 2;
+            else if (ch == '"') return unescape(json.substring(start, i));
+            else i++;
+        }
+        return null;
     }
 
     static String jsonRaw(String json, String key) {

@@ -1358,7 +1358,7 @@
         <p id="s-log">Журнал ошибок: …</p>
         <button class="btn" id="s-diag">Самодиагностика и отчёт об ошибке</button>
         <button class="btn" id="s-journal">Журнал ошибок</button>
-        <p class="muted">Сообщения об ошибках и пожелания: github.com/anridro/qwidamp/issues</p>
+        <p class="muted">Сообщения об ошибках и пожелания: <a href="#" id="s-issues">github.com/anridro/qwidamp/issues</a></p>
         <h3>СКИН WINAMP</h3>
         <p>Подходят классические скины Winamp 2 (.wsz). Тысячи скинов — на skins.webamp.org: скачайте файл, затем выберите его здесь.</p>
         <button class="btn" id="s-skin">Загрузить скин…</button>
@@ -1406,6 +1406,7 @@
       };
       $("#s-diag").onclick = runDiag;
       $("#s-journal").onclick = showJournal;
+      $("#s-issues").onclick = e => { e.preventDefault(); openExternal("https://github.com/anridro/qwidamp/issues"); };
       $("#s-skin").onclick = () => $("#skinfile").click();
       $("#s-skin-reset").onclick = async () => { await fetch("/api/skin", { method: "DELETE" }); location.reload(); };
       $("#s-museum").onclick = () => openExternal("https://skins.webamp.org/");
@@ -2532,11 +2533,17 @@
       { text: "Отмена" },
       { text: "Открыть GitHub", cls: "primary", onClick: () => {
         copyText(report);
-        let r = report;
-        if (r.length > 5500) r = r.slice(0, 5500) + "\n… (полный текст скопирован в буфер обмена — вставьте его ниже)";
         const ver = (report.match(/^Qwidamp (.+)$/m) || [, "?"])[1];
-        openExternal("https://github.com/anridro/qwidamp/issues/new?template=bug.yml&title=" + encodeURIComponent("Ошибка в Qwidamp " + ver)
-          + "&app=" + encodeURIComponent((DESKTOP ? "Windows " : "Android ") + ver) + "&log=" + encodeURIComponent(r));
+        // Windows открывает ссылки не длиннее ~2000 символов — длинный отчёт в адрес не кладём, он в буфере обмена
+        const base = "https://github.com/anridro/qwidamp/issues/new?template=bug.yml&title=" + encodeURIComponent("Ошибка в Qwidamp " + ver)
+          + "&app=" + encodeURIComponent((DESKTOP ? "Windows " : "Android ") + ver);
+        const note = "\n… (полный отчёт скопирован в буфер обмена — вставьте его сюда: Ctrl+V)";
+        let r = report, url = base + "&log=" + encodeURIComponent(r);
+        const LIMIT = DESKTOP ? 1900 : 7000;
+        while (url.length > LIMIT && r.length > 40) { r = report.slice(0, Math.floor(r.length * 0.8)); url = base + "&log=" + encodeURIComponent(r + note); }
+        if (url.length > LIMIT) url = base;
+        openExternal(url);
+        toast("Отчёт скопирован — на GitHub вставьте его в поле журнала (Ctrl+V)", 6000);
       } }]);
   }
 
