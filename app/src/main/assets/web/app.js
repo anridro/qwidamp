@@ -230,6 +230,7 @@
       { label: "На 10 треков вперёд", onClick: () => skipBy(10) },
       { label: "К началу списка", onClick: () => { if (trackCount()) playIndex(0); } },
       "-",
+      { label: "Сведения о файле…", hint: "Alt+3", onClick: () => setTimeout(fileInfo, 50) },
       { label: "Таймер сна…", onClick: () => setTimeout(sMenu, 50) },
     ];
   }
@@ -367,8 +368,9 @@
     const all = savedLists(), names = Object.keys(all).sort((a, b) => all[b].at - all[a].at);
     if (!names.length) return [{ label: "Сохранённых плейлистов пока нет", disabled: true, why: "Сохраните текущий: LIST OPTS → Сохранить плейлист" }];
     return names.map(n => ({ label: n, hint: all[n].items.length + " тр.", onClick: () => {
-      S.queue = []; S.source = { kind: "saved" };
+      S.queue = []; S.source = { kind: "saved", from: n };
       wa.setTracksToPlay(all[n].items);
+      setTimeout(srcPaint, 0);
       toast("Плейлист «" + n + "»");
     } })).concat(["-", { label: "Удалить сохранённый…", sub: () => names.map(n => ({ label: n, danger: true, onClick: () => {
       const a = savedLists(); delete a[n]; localStorage.setItem("savedLists", JSON.stringify(a)); toast("Удалён: «" + n + "»");
@@ -1147,8 +1149,11 @@
     let start = ok.indexOf(clicked);
     if (start < 0) { const after = tracks.slice(startAt || 0).find(t => ok.includes(t)); start = Math.max(0, ok.indexOf(after)); }
     S.queue = ok.slice();
-    S.source = source || { kind: "list" };
+    S.source = Object.assign({ kind: "list" }, source || {});
+    if (!S.source.from) S.source.from = S.source.kind === "wave" ? (S.wave.name || "Моя волна") : ctxLabel();
+    if (S.source.kind !== "wave") remember({ kind: "list", from: S.source.from });
     wa.setTracksToPlay(ok.map(toWebamp));
+    srcPaint();
     if (start > 0) setTimeout(() => playIndex(start), 0);
   }
   async function appendToQueue(tracks) {
@@ -1303,11 +1308,110 @@
   // позиция для виджета магнитолы и экрана блокировки (между отсылками система досчитывает сама)
   setInterval(() => { if (lastStatus === "PLAYING") sendPosition(); }, 5000);
 
+  // ===== Своя полоса прокрутки медиатеки: широкая зона захвата (22 px), тянется пальцем и мышью,
+  // нажатие на дорожку сразу переносит список в это место. Родная полоса Android почти не хватается.
+  (function fastScroll() {
+    const lib = $("#lib");
+    const tr = document.createElement("div"); tr.className = "fs-track"; tr.hidden = true;
+    const th = document.createElement("div"); th.className = "fs-thumb"; tr.appendChild(th);
+    lib.appendChild(tr);
+    let drag = null;
+    const geo = () => {
+      const h = list.clientHeight, sh = list.scrollHeight;
+      const th_h = Math.max(44, Math.round(h * h / Math.max(sh, 1)));
+      return { h, sh, th_h, room: Math.max(1, h - th_h), max: Math.max(1, sh - h) };
+    };
+    const paint = () => {
+      const g = geo();
+      tr.hidden = g.sh <= g.h + 4;
+      if (tr.hidden) return;
+      tr.style.top = list.offsetTop + "px"; tr.style.height = g.h + "px";
+      th.style.height = g.th_h + "px";
+      th.style.transform = `translateY(${Math.round(list.scrollTop / g.max * g.room)}px)`;
+    };
+    const toY = (clientY, grab) => {
+      const g = geo(), r = tr.getBoundingClientRect();
+      const y = Math.min(g.room, Math.max(0, clientY - r.top - grab));
+      list.scrollTop = y / g.room * g.max;
+    };
+    tr.addEventListener("pointerdown", e => {
+      e.preventDefault(); e.stopPropagation();
+      const tb = th.getBoundingClientRect();
+      // за бегунок — держим за то место, где взяли; по дорожке — центр бегунка прыгает под палец
+      const grab = e.clientY >= tb.top && e.clientY <= tb.bottom ? e.clientY - tb.top : tb.height / 2;
+      drag = { grab, id: e.pointerId };
+      tr.classList.add("drag");
+      try { tr.setPointerCapture(e.pointerId); } catch (x) { }
+      list.style.scrollBehavior = "auto";
+      toY(e.clientY, grab);
+    });
+    tr.addEventListener("pointermove", e => { if (drag) { e.preventDefault(); toY(e.clientY, drag.grab); } });
+    const end = () => { drag = null; tr.classList.remove("drag"); list.style.scrollBehavior = ""; };
+    tr.addEventListener("pointerup", end); tr.addEventListener("pointercancel", end);
+    list.addEventListener("scroll", () => requestAnimationFrame(paint), { passive: true });
+    new ResizeObserver(paint).observe(list);
+    new MutationObserver(() => requestAnimationFrame(paint)).observe(list, { childList: true, subtree: false });
+    addEventListener("resize", paint);
+    setInterval(paint, 1500); // подгрузка картинок и длинных списков меняет высоту
+  })();
+
+  // ===== Откуда играет текущий трек: полоса над вкладками + «Сведения о файле» =====
+  function srcLabel() {
+    const st = state(), id = st.playlist.currentTrack, tr = id != null ? st.tracks[id] : null;
+    if (!tr) return "";
+    const u = String(tr.url || ""), src = S.source || {};
+    if (u.startsWith("/radio")) return "Радио · " + (src.station ? src.station.name + (src.station.group ? " (" + src.station.group + ")" : "") : "станция");
+    if (u.startsWith("/nas/file")) {
+      const p = new URLSearchParams(u.split("?")[1] || "").get("p") || "", dir = p.split("/").slice(0, -1).join("/");
+      return "NAS «" + ((S.nasNames && S.nasNames[src.id]) || src.from || "сетевая папка") + "»" + (dir ? " · " + dir : "");
+    }
+    if (u.startsWith("/stream/")) {
+      const f = src.kind === "wave" ? (src.from || S.wave.name || "Моя волна") : src.from;
+      return "Яндекс Музыка" + (f ? " · " + f : "");
+    }
+    if (src.kind === "jamendo" || u.startsWith("/ext?")) return "Jamendo" + (src.from && src.from !== "Jamendo" ? " · " + src.from : "");
+    if (src.kind === "saved") return "Сохранённый плейлист «" + src.from + "»";
+    return DESKTOP ? "Файл с компьютера" : "Файл с устройства";
+  }
+  function srcPaint() {
+    const b = $("#srcbar"); if (!b) return;
+    const l = srcLabel();
+    b.hidden = !l;
+    $("#srcbar .st").textContent = l;
+  }
+  function fileInfo() {
+    const st = state(), id = st.playlist.currentTrack, tr = id != null ? st.tracks[id] : null;
+    if (!tr) return toast("Сейчас ничего не играет");
+    const u = String(tr.url || ""), ym = u.startsWith("/stream/") ? currentYm() : null, k = nowKind();
+    const len = tr.duration ? Math.floor(tr.duration / 60) + ":" + String(Math.floor(tr.duration % 60)).padStart(2, "0") : "";
+    let fmt = "";
+    if (k === "nas") fmt = S.nowFmt ? S.nowFmt.long : "";
+    else if (k === "ym") fmt = (S.quality === "lossless" ? "FLAC (без потерь)" : S.quality === "nq" ? "MP3 192 кбит/с" : "MP3 320 кбит/с") + (tr.kbps ? " · сейчас " + tr.kbps + " кбит/с" : "");
+    else if (tr.kbps) fmt = tr.kbps + " кбит/с" + (tr.khz ? " · " + tr.khz + " кГц" : "");
+    let where = "";
+    if (u.startsWith("/nas/file")) where = new URLSearchParams(u.split("?")[1] || "").get("p") || "";
+    else if (u.startsWith("/radio?u=")) where = decodeURIComponent(u.slice(9));
+    else if (u.startsWith("/ext?u=")) where = decodeURIComponent(u.slice(7));
+    const al = ym ? albumIdOf(ym) : null;
+    const link = ym ? (al ? `https://music.yandex.ru/album/${al}/track/${ym.id}` : `https://music.yandex.ru/track/${ym.id}`) : "";
+    const yr = ym && ym.albums && ym.albums[0] ? (ym.albums[0].year || "") : "";
+    const row = (a, b) => b ? `<tr><td>${a}</td><td>${esc(b)}</td></tr>` : "";
+    modal("Сведения о файле", `<table class="finfo">` +
+      row("Название", tr.title || tr.defaultName) + row("Исполнитель", tr.artist) + row("Альбом", (tr.album || "") + (yr ? " (" + yr + ")" : "")) +
+      row("Длительность", len) + row("Источник", srcLabel()) + row("Формат", fmt) +
+      row(k === "nas" ? "Путь" : "Адрес", where) + row("Ссылка", link) + `</table>`,
+      [link ? { text: "Скопировать ссылку", onClick: () => { copyText(link); toast("Ссылка скопирована"); } } : null, { text: "Закрыть", cls: "primary" }].filter(Boolean));
+  }
+  $("#srcbar").onclick = fileInfo;
+  wa.onTrackDidChange(() => setTimeout(srcPaint, 50));
+  document.addEventListener("keydown", e => { if (e.altKey && e.key === "3") { e.preventDefault(); fileInfo(); } });
+
   // Что играло последним — чтобы ▶ на виджете/руле или автозапуск могли продолжить
   function remember(src) { try { localStorage.setItem("lastSource", JSON.stringify(src)); } catch (e) { } }
   async function resumeLast() {
     let src = null;
     try { src = JSON.parse(localStorage.getItem("lastSource") || "null"); } catch (e) { }
+    setTimeout(() => { const l = srcLabel(); if (l) toast("▶ Продолжаю: " + l, 4000); }, 2500);
     if (src && src.kind === "radio" && src.station) return playStation(src.station);
     if (src && src.kind === "nas" && src.files && src.files.length) return playNas(src.id, src.files, src.index || 0);
     if (src && src.kind === "jamendo" && src.tracks && src.tracks.length) return playJamendo(src.tracks, src.index || 0);
@@ -1356,6 +1460,16 @@
 
   // ---------------------------------------------------------------- список
   function setHead(html) { head.innerHTML = html || ""; }
+  // Где пользователь нажал «играть»: вкладка + заголовок списка (например «Плейлисты · Для бега»)
+  function ctxLabel() {
+    const tb = $("#tabs button.on"), tab = tb ? tb.textContent.trim() : "";
+    const g = head.querySelector(".grow"), q = head.querySelector("input[type=search]");
+    let h = g ? g.textContent.replace(/\s·\s\d+$/, "").trim() : "";
+    if (!h && q && q.value.trim()) h = "«" + q.value.trim() + "»";
+    if (S.tab === "search" && $("#q") && $("#q").value.trim()) h = "«" + $("#q").value.trim() + "»";
+    if (!h) return tab;
+    return h.toLowerCase().includes(tab.toLowerCase()) ? h : tab + " · " + h;
+  }
   function msg(text) { list.innerHTML = `<div class="msg">${text}</div>`; }
   const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
@@ -2001,7 +2115,7 @@
       }
       if (!tracks.length) return toast("Волна не вернула треков");
       await playList(tracks, 0, { kind: "wave", station: S.wave.station });
-      remember({ kind: "wave", station: S.wave.station, name: S.wave.name });
+      remember({ kind: "wave", station: S.wave.station, name: S.wave.name, from: S.wave.name || "Моя волна" });
       waveFeedback("radioStarted", { from: "Qwidamp" });
       refreshWaveTab();
     } catch (e) { toast(e.message); }
@@ -2480,8 +2594,9 @@
   }
   function playStation(st) {
     S.queue = [];
-    S.source = { kind: "radio", station: st };
+    S.source = { kind: "radio", station: st, from: st.name };
     remember({ kind: "radio", station: st });
+    setTimeout(srcPaint, 0);
     S.nasCover = null;
     wa.setTracksToPlay([{ url: "/radio?u=" + encodeURIComponent(st.url), metaData: { artist: st.name, title: "в эфире", album: "Радио" } }]);
     toast("Подключаюсь к «" + st.name + "»…");
@@ -2525,8 +2640,9 @@
   function playNas(id, paths, start, coverUrl) {
     if (!paths.length) return toast("Нет аудиофайлов");
     S.queue = [];
-    S.source = { kind: "nas" };
+    S.source = { kind: "nas", id, from: (S.nasNames && S.nasNames[id]) || "NAS" };
     remember({ kind: "nas", id, files: paths.slice(0, 500), index: start || 0 });
+    setTimeout(srcPaint, 0);
     S.nasCover = coverUrl || null;
     wa.setTracksToPlay(nasTracks(id, paths));
     if (start > 0) setTimeout(() => playIndex(start), 0);
@@ -2575,6 +2691,7 @@
       const b2 = document.createElement("button"); b2.className = "btn more"; b2.textContent = "‹ К списку подключений"; b2.onclick = () => { S.nasPath = null; tabs.nas(); }; list.appendChild(b2);
       return;
     }
+    (S.nasNames = S.nasNames || {})[conn.id] = conn.name;
     if (S.tab !== "nas") return;
     const parts = p ? p.split("/") : [];
     const crumbs = [`<a href="#" data-p="">${esc(conn.name)}</a>`].concat(parts.map((x, i) => `<a href="#" data-p="${esc(parts.slice(0, i + 1).join("/"))}">${esc(x)}</a>`));
@@ -2735,8 +2852,9 @@
   function playJamendo(tracks, start) {
     if (!tracks.length) return;
     S.queue = [];
-    S.source = { kind: "jamendo" };
+    S.source = { kind: "jamendo", from: ctxLabel().replace(/^Jamendo · ?/, "") || "Jamendo" };
     S.nasCover = null;
+    setTimeout(srcPaint, 0);
     const items = tracks.map(t => {
       const url = "/ext?u=" + encodeURIComponent(t.audio);
       S.extCovers[url] = t.image;

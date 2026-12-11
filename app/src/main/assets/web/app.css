@@ -37,7 +37,7 @@ button { font: inherit; color: inherit; }
 #app.immersive #vizbar.show { opacity: 1; }
 
 /* --- медиатека --- */
-#lib { flex: 1; display: flex; flex-direction: column; min-height: 0;
+#lib { position: relative; flex: 1; display: flex; flex-direction: column; min-height: 0;
   background: #0f0f15; border-top: 2px solid #2b2b3d; }
 #tabbar { display: flex; flex: none; min-width: 0; background: linear-gradient(#3a3a52, #23232f); border-bottom: 1px solid #000; }
 #tabbar .tarr { flex: none; width: 20px; padding: 0; border: 0; color: #00ff3c; font: bold 18px/1 monospace;
@@ -285,3 +285,23 @@ body.frameless.hostwin .qw-grip { display: none; }
 @media (max-width: 440px) { #modebar { gap: 3px; padding-left: 4px; padding-right: 4px; } #modebar button { gap: 4px; padding: 0 3px; letter-spacing: 0; }
   #modebar #sleepbtn, #modebar #likebtn { width: 26px; min-width: 26px; } #modebar #sleepbtn.on { font-size: 10px; } }
 @media (max-width: 380px) { #modebar button::before { display: none !important; } }
+/* «Откуда играет» — табло над вкладками медиатеки */
+#srcbar { flex: none; display: flex; align-items: center; gap: 6px; padding: 3px 8px; background: #000; border-bottom: 1px solid #2b2b3d;
+  font: 11px/1.3 monospace; color: #00e000; cursor: pointer; min-width: 0; }
+#srcbar[hidden] { display: none; }
+#srcbar .lb { flex: none; font: bold 9px/1 Arial, sans-serif; letter-spacing: 1px; color: #6a8a6a; }
+#srcbar .st { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-shadow: 0 0 4px #00ff3c60; }
+#srcbar .i { flex: none; color: #8c8cae; font-size: 13px; }
+.finfo { width: 100%; border-collapse: collapse; font-size: 13px; }
+.finfo td { padding: 5px 6px; border-bottom: 1px solid #2a2a3a; vertical-align: top; word-break: break-all; }
+.finfo td:first-child { color: #8c8cae; white-space: nowrap; width: 1%; word-break: normal; }
+/* своя полоса прокрутки списка медиатеки (родная скрыта): широкая зона захвата справа */
+#list { scrollbar-width: none; }
+#list::-webkit-scrollbar { display: none; }
+.fs-track { position: absolute; right: 0; width: 22px; z-index: 5; touch-action: none; cursor: pointer; }
+.fs-track[hidden] { display: none; }
+.fs-track::before { content: ""; position: absolute; top: 0; bottom: 0; right: 0; width: 10px; background: #101018; border-left: 1px solid #23232f; }
+.fs-thumb { position: absolute; top: 0; right: 0; width: 10px; border-radius: 3px; border: 1px solid #0c0c12;
+  background: linear-gradient(90deg, #3d7a48, #5fae6c 50%, #3d7a48); transition: width .12s; will-change: transform; }
+.fs-track:hover .fs-thumb, .fs-track.drag .fs-thumb { width: 16px; background: linear-gradient(90deg, #2fc456, #00ff3c 50%, #2fc456); }
+#list .row, #app.land #list .row { padding-right: 24px; } /* место под полосу, чтобы ⋮ не попадал на неё */
