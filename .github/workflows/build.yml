@@ -89,6 +89,32 @@ jobs:
             --dest desktop/build/jpackage
           ls desktop/build/jpackage/Qwidamp
 
+      - name: Проверка запуска программы
+        shell: pwsh
+        run: |
+          $env:QWIDAMP_BROWSER = "$env:SystemRoot\System32\whoami.exe"   # вместо окна Edge — программа, которая сразу завершается
+          $env:LOCALAPPDATA = "$env:RUNNER_TEMP\qwtest"
+          New-Item -ItemType Directory -Force -Path $env:LOCALAPPDATA | Out-Null
+          $p = Start-Process -FilePath "desktop\build\jpackage\Qwidamp\Qwidamp.exe" -PassThru
+          $urlFile = "$env:LOCALAPPDATA\Qwidamp\url.txt"
+          for ($i = 0; $i -lt 30 -and -not (Test-Path $urlFile); $i++) { Start-Sleep 1 }
+          if (-not (Test-Path $urlFile)) { Write-Error "Программа не запустила сервер"; exit 1 }
+          $url = (Get-Content $urlFile -Raw).Trim()
+          $s = New-Object Microsoft.PowerShell.Commands.WebRequestSession
+          $page = Invoke-WebRequest -Uri $url -WebSession $s -UseBasicParsing
+          if ($page.Content -notmatch "desktop.js") { Write-Error "В странице нет desktop.js"; exit 1 }
+          $base = $url -replace "/\?k=.*$", ""
+          $head = (Invoke-WebRequest -Uri "$base/api/diag/selftest?part=head" -WebSession $s -UseBasicParsing).Content
+          Write-Output $head
+          if ($head -notmatch "Windows") { Write-Error "Самодиагностика не отвечает"; exit 1 }
+          $nas = (Invoke-WebRequest -Uri "$base/api/diag/selftest?part=nas" -WebSession $s -UseBasicParsing).Content
+          Write-Output $nas
+          Invoke-WebRequest -Uri "$base/desktop.js" -WebSession $s -UseBasicParsing | Out-Null
+          Invoke-WebRequest -Uri "$base/api/native" -Method Post -Body "fn=exit" -ContentType "application/x-www-form-urlencoded" -WebSession $s -UseBasicParsing | Out-Null
+          Start-Sleep 3
+          if (-not $p.HasExited) { Write-Error "Программа не завершилась по команде выхода"; Stop-Process $p -Force; exit 1 }
+          Write-Output "Программа запускается, отвечает и завершается — ок"
+
       - name: Установщик (Inno Setup)
         shell: pwsh
         run: |
