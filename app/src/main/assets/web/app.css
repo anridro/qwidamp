@@ -30,7 +30,7 @@ button { font: inherit; color: inherit; }
 #app.land.mode-viz #wa-wrap { grid-column: 1 / span 2; grid-row: 1; width: auto !important; }
 #app.land.mode-viz #lib { display: none !important; }
 #app.land.mode-viz #modebar { grid-column: 1 / span 2; }
-#app.land #tabs button { padding: 12px 16px; font-size: 15px; }
+#app.land #tabs button { padding: 7px 14px; font-size: 14px; }
 #app.land .row { padding: 9px 14px; }
 #app.immersive #modebar { display: none; }
 #app.immersive #vizbar { opacity: 0; transition: opacity .3s; }
@@ -42,7 +42,7 @@ button { font: inherit; color: inherit; }
 #tabs { display: flex; flex: none; overflow-x: auto; background: linear-gradient(#3a3a52, #23232f);
   border-bottom: 1px solid #000; scrollbar-width: none; }
 #tabs::-webkit-scrollbar { display: none; }
-#tabs button { flex: 1 0 auto; background: none; border: 0; padding: 9px 11px; color: #b9b9c9;
+#tabs button { flex: 1 0 auto; background: none; border: 0; padding: 5px 10px; color: #b9b9c9;
   border-right: 1px solid #15151d; white-space: nowrap; font-size: 13px; }
 #tabs button.on { color: #00ff3c; background: #0f0f15; text-shadow: 0 0 4px #00ff3c80; }
 #searchbar { flex: none; padding: 6px; background: #181822; }
@@ -84,20 +84,20 @@ button { font: inherit; color: inherit; }
 .wave-moods button.on { border-color: #00ff3c; color: #00ff3c; }
 
 /* --- нижняя панель --- */
-#modebar { flex: none; display: flex; align-items: center; gap: 6px; padding: 7px 8px calc(7px + env(safe-area-inset-bottom));
-  background: linear-gradient(#3e3e58, #23232f 55%, #1a1a24); border-top: 2px solid #7a7a96; box-shadow: inset 0 1px 0 #10101a; }
+#modebar { flex: none; display: flex; align-items: center; gap: 5px; padding: 3px 6px calc(3px + env(safe-area-inset-bottom));
+  background: linear-gradient(#3e3e58, #23232f 55%, #1a1a24); border-top: 1px solid #7a7a96; box-shadow: inset 0 1px 0 #10101a; }
 /* кнопки как EQ / PL в Winamp 2: серая фаска, светодиод слева */
 #modebar button { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 7px;
-  height: 38px; padding: 0 6px; font: bold 13px/1 "Arial Narrow", Arial, sans-serif; letter-spacing: .5px; text-transform: uppercase;
+  height: 24px; padding: 0 6px; font: bold 11px/1 "Arial Narrow", Arial, sans-serif; letter-spacing: .5px; text-transform: uppercase;
   color: #20202c; background: linear-gradient(#d6d6e4, #a2a2b8 60%, #8a8aa2); border: 2px solid; border-color: #f0f0fa #4a4a60 #3a3a50 #e4e4f0;
   border-radius: 1px; white-space: nowrap; overflow: hidden; text-shadow: 0 1px 0 #e8e8f2; }
-#modebar button:not(#qbtn)::before { content: ""; flex: none; width: 7px; height: 7px; background: #0b3a12; border: 1px solid #1a1a24; }
+#modebar button:not(#qbtn)::before { content: ""; flex: none; width: 6px; height: 6px; background: #0b3a12; border: 1px solid #1a1a24; }
 #modebar button.on { background: linear-gradient(#8a8aa2, #a8a8be); border-color: #3a3a50 #e4e4f0 #f0f0fa #4a4a60; color: #000; }
 #modebar button.on::before { background: #00ff3c; box-shadow: 0 0 5px #00ff3c; }
 #modebar button:active { border-color: #3a3a50 #e4e4f0 #f0f0fa #4a4a60; }
 /* качество — как табло kbps: чёрное окошко с зелёными цифрами */
-#modebar #qbtn { flex: none; min-width: 64px; height: 30px; padding: 0 8px; background: #000; color: #00e000;
-  font: bold 14px/1 monospace; letter-spacing: 1px; text-shadow: 0 0 4px #00ff3c80; border: 2px solid; border-color: #1a1a24 #7a7a96 #7a7a96 #1a1a24; }
+#modebar #qbtn { flex: none; min-width: 58px; height: 22px; padding: 0 6px; background: #000; color: #00e000;
+  font: bold 12px/1 monospace; letter-spacing: 1px; text-shadow: 0 0 4px #00ff3c80; border: 2px solid; border-color: #1a1a24 #7a7a96 #7a7a96 #1a1a24; }
 #modebar #qbtn.flac { color: #00ff3c; box-shadow: 0 0 6px #00ff3c55; }
 
 /* --- вход --- */
@@ -136,7 +136,50 @@ button { font: inherit; color: inherit; }
 .aitag.ai-maybe { background: #8a8a99; }
 .row.aiblk { opacity: .4; }
 .row.aiblk .t { text-decoration: line-through; }
-/* ⚙ всегда видна справа на полосе вкладок и крупнее — по ней легко попасть пальцем */
-#tabs button[data-tab=settings] { position: sticky; right: 0; z-index: 2; flex: none; min-width: 52px; padding-left: 14px; padding-right: 14px;
-  font-size: 19px; background: linear-gradient(#45455f, #2a2a38); box-shadow: -6px 0 8px #14141ccc; }
-#tabs button[data-tab=settings].on { background: #0f0f15; }
+/* NAS и ⚙ всегда видны справа на полосе вкладок и крупнее — по ним легко попасть пальцем */
+#tabs button[data-tab=settings], #tabs button[data-tab=nas] { position: sticky; z-index: 2; flex: none; box-sizing: border-box;
+  background: linear-gradient(#45455f, #2a2a38); }
+#tabs button[data-tab=settings] { right: 0; width: 48px; min-width: 48px; padding-left: 0; padding-right: 0; font-size: 16px; }
+#tabs button[data-tab=nas] { right: 48px; min-width: 64px; padding-left: 14px; padding-right: 14px; box-shadow: -6px 0 8px #14141ccc; border-right: 1px solid #14141c; }
+#tabs button[data-tab=settings].on, #tabs button[data-tab=nas].on { background: #0f0f15; }
+/* Визуал: Milkdrop без рамки окна и без крестика — картинка на всё окно */
+#app.mode-viz #webamp .gen-window .gen-top,
+#app.mode-viz #webamp .gen-window .gen-middle-left,
+#app.mode-viz #webamp .gen-window .gen-middle-right,
+#app.mode-viz #webamp .gen-window .gen-bottom,
+#app.mode-viz #webamp .gen-window #gen-resize-target { visibility: hidden !important; pointer-events: none !important; }
+#app.mode-viz #webamp .gen-window .gen-middle { position: static !important; }
+#app.mode-viz #webamp .gen-window .gen-middle-center { position: absolute !important; inset: 0 !important; width: auto !important; height: auto !important; z-index: 1; }
+#app.mode-viz #webamp .gen-window .gen-middle-center canvas { width: 100% !important; height: 100% !important; }
+/* крестик окна Milkdrop не нужен ни в каком режиме: закрыть можно только всё приложение */
+#webamp .gen-window .gen-close { display: none !important; }
+/* Сенсорные меню (вместо меню Webamp) — лист снизу в стиле Winamp 2 */
+#sheet { position: fixed; inset: 0; z-index: 900; background: #0008; display: flex; align-items: flex-end; justify-content: center; }
+#sheet[hidden] { display: none !important; }
+#sheet .sh-box { width: 100%; max-width: 560px; max-height: 82%; display: flex; flex-direction: column; background: linear-gradient(#3b3b52, #23232f);
+  border: 2px solid #7a7a96; border-bottom: 0; border-radius: 6px 6px 0 0; box-shadow: 0 -6px 24px #000a; padding-bottom: env(safe-area-inset-bottom); }
+#sheet .sh-head { display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-bottom: 1px solid #14141c; background: linear-gradient(#5a5a74, #3a3a50); }
+#sheet .sh-title { flex: 1; color: #00ff3c; font: bold 14px/1.2 monospace; letter-spacing: 1px; text-transform: uppercase; text-align: center; }
+#sheet .sh-back, #sheet .sh-x { width: 40px; height: 34px; font-size: 20px; color: #20202c; background: linear-gradient(#d6d6e4, #8a8aa2);
+  border: 2px solid; border-color: #f0f0fa #3a3a50 #3a3a50 #e4e4f0; border-radius: 1px; }
+#sheet .sh-back[hidden] { visibility: hidden; display: block; }
+#sheet .sh-list { overflow-y: auto; padding: 4px 0 8px; }
+#sheet .sh-item { display: flex; align-items: center; width: 100%; min-height: 46px; padding: 0 14px 0 6px; gap: 6px; text-align: left;
+  color: #e8e8f2; font-size: 16px; background: none; border: 0; border-bottom: 1px solid #ffffff10; transition: background .12s; }
+#sheet .sh-item:active, #sheet .sh-item.tap { background: #00ff3c33; }
+#sheet .sh-item.danger .sh-label { color: #ff7a7a; }
+#sheet .sh-item.off { opacity: .45; }
+#sheet .sh-check { width: 22px; flex: none; color: #00ff3c; font-weight: bold; text-align: center; }
+#sheet .sh-label { flex: 1; }
+#sheet .sh-hint { color: #8a8aa0; font-size: 13px; }
+#sheet .sh-more { color: #00ff3c; font-size: 22px; }
+#sheet .sh-sep { height: 6px; border-bottom: 1px solid #00000060; margin-bottom: 4px; }
+/* Webamp свои меню больше не показывает */
+#webamp-context-menu, #webamp .context-menu { display: none !important; }
+/* самодиагностика: шкала */
+.diag-prog .dp-bar { height: 16px; background: #000; border: 2px solid; border-color: #1a1a24 #7a7a96 #7a7a96 #1a1a24; margin: 6px 0 10px; }
+.diag-prog .dp-fill { height: 100%; width: 0; background: repeating-linear-gradient(90deg, #00ff3c 0 8px, #00b82b 8px 10px); transition: width .4s; box-shadow: 0 0 8px #00ff3c80; }
+.diag-prog .dp-step { color: #00ff3c; }
+.ok-big { color: #00ff3c; font-size: 20px; }
+/* любая кнопка заметно нажимается */
+.btn:active, #modebar button:active, #tabs button:active { filter: brightness(1.35); transform: translateY(1px); }

@@ -370,7 +370,7 @@ public class LocalServer {
                 return;
             }
             case "/api/diag/selftest": {
-                send(out, 200, "text/plain; charset=utf-8", selfTest(r.param("track")).getBytes(StandardCharsets.UTF_8), null);
+                send(out, 200, "text/plain; charset=utf-8", selfTest(r.param("track"), r.param("part")).getBytes(StandardCharsets.UTF_8), null);
                 return;
             }
             case "/api/pref": {
@@ -1223,8 +1223,13 @@ public class LocalServer {
     }
 
     /** Полная самодиагностика (сетевые запросы — вызывается не из главного потока). */
-    String selfTest(String trackId) {
+    String selfTest(String trackId) { return selfTest(trackId, null); }
+
+    /** part — одна часть проверки (для шкалы прогресса): head, yandex, nas, radio, updates, journal; null — всё сразу. */
+    String selfTest(String trackId, String part) {
         StringBuilder sb = new StringBuilder();
+        boolean all = part == null || part.isEmpty();
+        if (all || part.equals("head")) {
         sb.append("Qwidamp ").append(appVersion).append('\n');
         try {
             if (deviceInfo != null) sb.append(deviceInfo.call());
@@ -1232,7 +1237,9 @@ public class LocalServer {
             sb.append("Устройство: ошибка — ").append(e).append('\n');
         }
         sb.append("Время: ").append(Diag.now(System.currentTimeMillis())).append("\n");
+        }
 
+        if (all || part.equals("yandex")) {
         sb.append("\n— Яндекс Музыка\n");
         String token = store.get("token");
         boolean logged = token != null && !token.isEmpty();
@@ -1277,7 +1284,10 @@ public class LocalServer {
         } else {
             sb.append("Трек: не проверялся (ничего не играет)\n");
         }
+        }
 
+        if (all || part.equals("nas")) {
+        long t;
         sb.append("\n— Сетевые папки (NAS)\n");
         java.util.List<String> ids = nasIds();
         if (ids.isEmpty()) sb.append("Подключений нет\n");
@@ -1294,21 +1304,31 @@ public class LocalServer {
             }
         }
 
+        }
+
+        if (all || part.equals("radio")) {
         sb.append("\n— Радио\n");
         String rc = radioCheck("https://hls-01-radiorecord.hostingradio.ru/record-party/96/playlist.m3u8");
         sb.append("Радио Record (Party 24/7): ").append("true".equals(jsonRaw(rc, "ok")) ? "в эфире, " + nz(jsonRaw(rc, "ms")) + " мс" : nz(jsonStr(rc, "error"), "не вещает")).append('\n');
 
+        }
+
+        if (all || part.equals("updates")) {
         sb.append("\n— Обновления\n");
         sb.append("GitHub: ").append(probe("GET", githubApi + "/repos/anridro/qwidamp", null)).append('\n');
         sb.append("Автопроверка: ").append("0".equals(store.get("autoUpdate")) ? "выключена" : "раз в сутки").append('\n');
         String checked = store.get("updateChecked");
         sb.append("Последняя проверка: ").append(checked == null || checked.isEmpty() ? "не было" : Diag.now(Long.parseLong(checked))).append('\n');
 
+        }
+
+        if (all || part.equals("journal")) {
         String crash = Diag.lastCrash(store);
         if (!crash.isEmpty()) sb.append("\n— Последний сбой приложения\n").append(crash).append('\n');
         java.util.List<String> log = Diag.lines(store);
         sb.append("\n— Журнал ошибок (").append(log.size()).append(", новые сверху)\n");
         for (int i = 0; i < Math.min(log.size(), 25); i++) sb.append(log.get(i)).append('\n');
+        }
         return sb.toString();
     }
 

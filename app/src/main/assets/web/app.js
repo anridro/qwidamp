@@ -85,15 +85,309 @@
   window.webamp = wa;
 
   // Крестик главного окна Winamp: не прятать плеер, а спросить и закрыть всё приложение
-  wa.onWillClose(cancel => {
-    cancel();
+  function askExit() {
     modal("Закрыть Qwidamp?", "Музыка остановится, приложение закроется полностью.", [
       { text: "Отмена" },
       { text: "Закрыть", cls: "danger", onClick: () => {
         try { wa.stop(); } catch (e) { }
         if (native && native.exitApp) native.exitApp(); else window.close();
       } }]);
-  });
+  }
+  wa.onWillClose(cancel => { cancel(); askExit(); });
+
+  // ---------------------------------------------------------------- сенсорные меню вместо меню Webamp
+  // Меню Webamp рассчитаны на мышь: подменю открываются наведением и уезжают за край экрана.
+  // Перехватываем их кнопки и показываем свои меню — по-русски, крупно, пальцем.
+  const waDispatch = a => wa.store.dispatch(a);
+  const waState = () => wa.store.getState();
+  function sheet(title, items, back) {
+    let el = $("#sheet");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "sheet";
+      el.innerHTML = `<div class="sh-box"><div class="sh-head"><button class="sh-back" aria-label="Назад">‹</button><span class="sh-title"></span><button class="sh-x" aria-label="Закрыть">✕</button></div><div class="sh-list"></div></div>`;
+      document.body.appendChild(el);
+      el.addEventListener("click", e => { if (e.target === el) el.hidden = true; });
+      $(".sh-x", el).onclick = () => { el.hidden = true; };
+    }
+    $(".sh-title", el).textContent = title;
+    const bk = $(".sh-back", el);
+    bk.hidden = !back;
+    bk.onclick = back || null;
+    const list = $(".sh-list", el);
+    list.innerHTML = "";
+    items.filter(Boolean).forEach(it => {
+      if (it === "-") { list.insertAdjacentHTML("beforeend", `<div class="sh-sep"></div>`); return; }
+      const b = document.createElement("button");
+      b.className = "sh-item" + (it.danger ? " danger" : "") + (it.disabled ? " off" : "");
+      b.innerHTML = `<span class="sh-check">${it.checked === true ? "✓" : it.checked === false ? "" : ""}</span><span class="sh-label">${esc(it.label)}</span>${it.hint ? `<span class="sh-hint">${esc(it.hint)}</span>` : ""}${it.sub ? `<span class="sh-more">›</span>` : ""}`;
+      b.onclick = async () => {
+        b.classList.add("tap");
+        setTimeout(() => b.classList.remove("tap"), 180);
+        if (it.disabled) { if (it.why) toast(it.why); return; }
+        if (it.sub) return sheet(it.label, typeof it.sub === "function" ? it.sub() : it.sub, () => sheet(title, items, back));
+        if (!it.keep) el.hidden = true;
+        try { await it.onClick(); } catch (e) { toast(e.message || String(e)); logError("меню", e && (e.stack || e.message)); }
+      };
+      list.appendChild(b);
+    });
+    el.hidden = false;
+  }
+  const closeSheet = () => { const el = $("#sheet"); if (el) el.hidden = true; };
+
+  function trackCount() { return waState().playlist.trackOrder.length; }
+  function selectedIds() { return [...(waState().playlist.selectedTracks || [])]; }
+  function seekBy(sec) { const m = waState().media; wa.seekToTime(Math.max(0, (m.timeElapsed || 0) + sec)); }
+  function skipBy(n) {
+    const order = waState().playlist.trackOrder, cur = waState().playlist.currentTrack;
+    const i = Math.max(0, Math.min(order.length - 1, order.indexOf(cur) + n));
+    if (order.length) playIndex(i);
+  }
+
+  function playbackItems() {
+    return [
+      { label: "Предыдущий", onClick: () => wa.previousTrack() },
+      { label: "Играть", onClick: () => wa.play() },
+      { label: "Пауза", onClick: () => wa.pause() },
+      { label: "Стоп", onClick: () => wa.stop() },
+      { label: "Следующий", onClick: () => wa.nextTrack() },
+      "-",
+      { label: "Назад на 5 секунд", keep: true, onClick: () => seekBy(-5) },
+      { label: "Вперёд на 5 секунд", keep: true, onClick: () => seekBy(5) },
+      { label: "На 10 треков назад", onClick: () => skipBy(-10) },
+      { label: "На 10 треков вперёд", onClick: () => skipBy(10) },
+      { label: "К началу списка", onClick: () => { if (trackCount()) playIndex(0); } },
+    ];
+  }
+  function skinItems() {
+    return [
+      { label: "Загрузить скин (.wsz)…", onClick: () => $("#skinfile").click() },
+      { label: "Стандартный скин", onClick: async () => { await fetch("/api/skin", { method: "DELETE" }); location.reload(); } },
+      { label: "Галерея скинов (сайт)", onClick: () => openExternal("https://skins.webamp.org/") },
+    ];
+  }
+  function mainMenu() {
+    const m = waState().media;
+    const eqOpen = !!(waState().windows.genWindows.equalizer || {}).open;
+    sheet("Меню Qwidamp", [
+      { label: "О Qwidamp (GitHub)", onClick: () => openExternal("https://github.com/anridro/qwidamp") },
+      "-",
+      { label: "Воспроизведение", sub: playbackItems },
+      { label: "Добавить в плейлист", sub: addItems },
+      "-",
+      { label: "Эквалайзер", checked: eqOpen, onClick: () => { if (S.mode !== "player") setMode("player"); waDispatch({ type: "TOGGLE_WINDOW", windowId: "equalizer" }); setTimeout(layout, 50); } },
+      { label: "Визуализация Milkdrop", checked: S.mode === "viz", onClick: () => setMode(S.mode === "viz" ? "player" : "viz") },
+      { label: "Медиатека", checked: S.mode === "lib", onClick: () => setMode("lib") },
+      { label: "Скины", sub: skinItems },
+      "-",
+      { label: "Повтор", checked: !!m.repeat, onClick: () => { waDispatch({ type: "TOGGLE_REPEAT" }); toast("Повтор " + (waState().media.repeat ? "включён" : "выключен")); } },
+      { label: "Перемешивание", checked: !!m.shuffle, onClick: () => { waDispatch({ type: "TOGGLE_SHUFFLE" }); toast("Перемешивание " + (waState().media.shuffle ? "включено" : "выключено")); } },
+      { label: "Время: " + (m.timeMode === "REMAINING" ? "оставшееся" : "прошедшее"), hint: "сменить", keep: true, onClick: () => { waDispatch({ type: "TOGGLE_TIME_MODE" }); mainMenu(); } },
+      "-",
+      { label: "Настройки", onClick: () => { setMode("lib"); switchTab("settings"); } },
+      { label: "Выход", danger: true, onClick: askExit },
+    ]);
+  }
+
+  // ---- плейлист Winamp: ADD / REM / SEL / MISC / LIST OPTS
+  let localFileInput = null;
+  function addLocalFiles() {
+    if (!localFileInput) {
+      localFileInput = document.createElement("input");
+      localFileInput.type = "file";
+      localFileInput.accept = "audio/*,.mp3,.flac,.ogg,.m4a,.aac,.wav,.opus";
+      localFileInput.multiple = true;
+      localFileInput.hidden = true;
+      document.body.appendChild(localFileInput);
+      localFileInput.onchange = () => {
+        const files = [...localFileInput.files];
+        localFileInput.value = "";
+        if (!files.length) return;
+        wa.appendTracks(files.map(f => ({ blob: f, defaultName: baseName(f.name) })));
+        toast("Добавлено файлов: " + files.length);
+      };
+    }
+    localFileInput.click();
+  }
+  function addUrl() {
+    modal("Добавить по ссылке", `<div class="form"><label>Ссылка на файл или поток</label><input id="add-url" placeholder="https://…/music.mp3" autocapitalize="off" autocomplete="off"></div>`, [
+      { text: "Отмена" },
+      { text: "Добавить", cls: "primary", onClick: () => {
+        const u = ($("#add-url").value || "").trim();
+        if (!/^https?:\/\/\S+/i.test(u)) { toast("Нужна ссылка, начинающаяся с http:// или https://"); return true; }
+        // http и потоки — через сервер приложения (WebView не открывает http напрямую)
+        wa.appendTracks([{ url: /^http:/i.test(u) || /\/(stream|live|radio)|\.m3u8?$|\.pls$/i.test(u) ? "/radio?u=" + encodeURIComponent(u) : u, defaultName: decodeURIComponent(u.split("/").pop() || u) }]);
+        toast("Добавлено в плейлист");
+      } }]);
+    setTimeout(() => $("#add-url") && $("#add-url").focus(), 50);
+  }
+  function addItems() {
+    return [
+      { label: "Файлы с телефона…", onClick: addLocalFiles },
+      { label: "По ссылке (URL)…", onClick: addUrl },
+      { label: "Папку с NAS", onClick: () => { setMode("lib"); switchTab("nas"); } },
+    ];
+  }
+  const needSel = why => ({ disabled: !selectedIds().length, why: why || "Сначала выделите треки: коснитесь их в плейлисте" });
+  function remItems() {
+    return [
+      Object.assign({ label: "Удалить выделенные", onClick: () => { const ids = selectedIds(); waDispatch({ type: "REMOVE_TRACKS", ids }); toast("Удалено: " + ids.length); } }, needSel()),
+      Object.assign({ label: "Оставить только выделенные", onClick: () => { const keep = new Set(selectedIds()); waDispatch({ type: "REMOVE_TRACKS", ids: waState().playlist.trackOrder.filter(id => !keep.has(id)) }); } }, needSel()),
+      { label: "Удалить повторы", onClick: () => {
+        const st = waState(), seen = new Set(), dup = [];
+        st.playlist.trackOrder.forEach(id => { const u = st.tracks[id] && st.tracks[id].url; if (u && seen.has(u)) dup.push(id); else seen.add(u); });
+        if (dup.length) waDispatch({ type: "REMOVE_TRACKS", ids: dup });
+        toast(dup.length ? "Удалено повторов: " + dup.length : "Повторов нет");
+      } },
+      { label: "Очистить плейлист", danger: true, onClick: () => { waDispatch({ type: "STOP" }); waDispatch({ type: "REMOVE_ALL_TRACKS" }); } },
+    ];
+  }
+  function selItems() {
+    return [
+      { label: "Выделить все", onClick: () => { waDispatch({ type: "SELECT_ALL" }); toast("Выделено: " + trackCount()); } },
+      { label: "Снять выделение", onClick: () => waDispatch({ type: "SELECT_ZERO" }) },
+      { label: "Обратить выделение", onClick: () => { waDispatch({ type: "INVERT_SELECTION" }); toast("Выделено: " + selectedIds().length); } },
+    ];
+  }
+  function sortBy(key) {
+    const st = waState(), tracks = st.tracks;
+    const order = st.playlist.trackOrder.slice().sort((a, b) => key(tracks[a]).localeCompare(key(tracks[b]), "ru", { numeric: true }));
+    waDispatch({ type: "SET_TRACK_ORDER", trackOrder: order });
+  }
+  function miscItems() {
+    return [
+      { label: "Сортировать по названию", onClick: () => sortBy(t => `${t.title || t.defaultName || ""}`.toLowerCase()) },
+      { label: "Сортировать по исполнителю", onClick: () => sortBy(t => `${t.artist || ""} ${t.title || ""}`.toLowerCase()) },
+      { label: "Сортировать по имени файла", onClick: () => sortBy(t => `${t.defaultName || decodeURIComponent((t.url || "").split("/").pop())}`.toLowerCase()) },
+      { label: "Перевернуть список", onClick: () => waDispatch({ type: "REVERSE_LIST" }) },
+      { label: "Перемешать список", onClick: () => waDispatch({ type: "RANDOMIZE_LIST" }) },
+      "-",
+      { label: "Сведения о текущем треке", onClick: () => {
+        const st = waState(), t = st.tracks[st.playlist.currentTrack];
+        if (!t) return toast("Ничего не играет");
+        const m = st.media, fmt = x => x > 0 ? Math.floor(x / 60) + ":" + String(Math.floor(x % 60)).padStart(2, "0") : "—";
+        const src = S.source && S.source.kind, where = src === "nas" ? "NAS" : src === "radio" ? "Радио" : src === "jamendo" ? "Jamendo" : /\/stream\//.test(t.url || "") ? "Яндекс Музыка" : "файл";
+        modal("Сведения о треке", `<p><b>${esc(t.title || t.defaultName || "")}</b></p><p>${esc(t.artist || "")}${t.album ? " · " + esc(t.album) : ""}</p>
+          <p class="muted">Источник: ${where}<br>Длительность: ${fmt(t.duration || m.length)}<br>Качество: ${m.kbps ? esc(String(m.kbps)) + " кбит/с" : "—"}${m.khz ? ", " + esc(String(m.khz)) + " кГц" : ""}</p>`);
+      } },
+    ];
+  }
+  // сохранённые плейлисты — в памяти приложения
+  const savedLists = () => { try { return JSON.parse(localStorage.getItem("savedLists") || "{}"); } catch (e) { return {}; } };
+  function saveList() {
+    const st = waState();
+    const items = st.playlist.trackOrder.map(id => st.tracks[id]).filter(t => t && t.url && !/^blob:/.test(t.url))
+      .map(t => ({ url: t.url, defaultName: t.defaultName, duration: t.duration || 0, metaData: { title: t.title, artist: t.artist, album: t.album } }));
+    if (!items.length) return toast(trackCount() ? "Файлы с телефона сохранить нельзя — только треки из сети, NAS и радио" : "Плейлист пуст");
+    const t0 = st.tracks[st.playlist.trackOrder[0]];
+    modal("Сохранить плейлист", `<div class="form"><label>Название</label><input id="list-name" value="${esc((t0 && (t0.album || t0.artist)) || "Мой плейлист")}"></div><p class="muted">Треков: ${items.length}</p>`, [
+      { text: "Отмена" },
+      { text: "Сохранить", cls: "primary", onClick: () => {
+        const name = ($("#list-name").value || "").trim() || "Мой плейлист";
+        const all = savedLists(); all[name] = { items, at: Date.now() };
+        try { localStorage.setItem("savedLists", JSON.stringify(all)); toast("Сохранено: «" + name + "»"); } catch (e) { toast("Не хватило места для сохранения"); }
+      } }]);
+  }
+  function openListItems() {
+    const all = savedLists(), names = Object.keys(all).sort((a, b) => all[b].at - all[a].at);
+    if (!names.length) return [{ label: "Сохранённых плейлистов пока нет", disabled: true, why: "Сохраните текущий: LIST OPTS → Сохранить плейлист" }];
+    return names.map(n => ({ label: n, hint: all[n].items.length + " тр.", onClick: () => {
+      S.queue = []; S.source = { kind: "saved" };
+      wa.setTracksToPlay(all[n].items);
+      toast("Плейлист «" + n + "»");
+    } })).concat(["-", { label: "Удалить сохранённый…", sub: () => names.map(n => ({ label: n, danger: true, onClick: () => {
+      const a = savedLists(); delete a[n]; localStorage.setItem("savedLists", JSON.stringify(a)); toast("Удалён: «" + n + "»");
+    } })) }]);
+  }
+  function listItems() {
+    return [
+      { label: "Новый плейлист (очистить)", onClick: () => { waDispatch({ type: "STOP" }); waDispatch({ type: "REMOVE_ALL_TRACKS" }); } },
+      { label: "Сохранить плейлист…", onClick: saveList },
+      { label: "Открыть сохранённый", sub: openListItems },
+    ];
+  }
+
+  // ---- пресеты эквалайзера (дБ на полосах 60…16К; классический набор Winamp)
+  const EQ_BANDS = [60, 170, 310, 600, 1000, 3000, 6000, 12000, 14000, 16000];
+  const EQ_PRESETS = {
+    "Классика": [0, 0, 0, 0, 0, 0, -7.2, -7.2, -7.2, -9.6],
+    "Клуб": [0, 0, 8, 5.6, 5.6, 5.6, 3.2, 0, 0, 0],
+    "Танцевальная": [9.6, 7.2, 2.4, 0, 0, -5.6, -7.2, -7.2, 0, 0],
+    "Много басов": [-8, 9.6, 9.6, 5.6, 1.6, -4, -8, -10.4, -11.2, -11.2],
+    "Басы и верха": [7.2, 5.6, 0, -7.2, -4.8, 1.6, 8, 11.2, 12, 12],
+    "Много верхов": [-9.6, -9.6, -9.6, -4, 2.4, 11.2, 12, 12, 12, 12],
+    "Наушники": [4.8, 11.2, 5.6, -3.2, -2.4, 1.6, 4.8, 9.6, 12, 12],
+    "Большой зал": [10.4, 10.4, 5.6, 5.6, 0, -4.8, -4.8, -4.8, 0, 0],
+    "Концерт": [-4.8, 0, 4, 5.6, 5.6, 5.6, 4, 2.4, 2.4, 2.4],
+    "Вечеринка": [7.2, 7.2, 0, 0, 0, 0, 0, 0, 7.2, 7.2],
+    "Поп": [-1.6, 4.8, 7.2, 8, 5.6, 0, -2.4, -2.4, -1.6, -1.6],
+    "Регги": [0, 0, 0, -5.6, 0, 6.4, 6.4, 0, 0, 0],
+    "Рок": [8, 4.8, -5.6, -8, -3.2, 4, 8.8, 11.2, 11.2, 11.2],
+    "Ска": [-2.4, -4.8, -4, 0, 4, 5.6, 8.8, 9.6, 11.2, 9.6],
+    "Мягкая": [4.8, 1.6, 0, -2.4, 0, 4, 8, 9.6, 11.2, 12],
+    "Мягкий рок": [4, 4, 2.4, 0, -4, -5.6, -3.2, 0, 2.4, 8.8],
+    "Техно": [8, 5.6, 0, -5.6, -4.8, 0, 8, 9.6, 9.6, 8.8],
+  };
+  const dbToSlider = db => Math.max(0, Math.min(100, Math.round(50 + db / 12 * 50)));
+  function applyEq(values, preamp) {
+    waDispatch({ type: "SET_EQ_ON" });
+    waDispatch({ type: "SET_BAND_VALUE", band: "preamp", value: preamp == null ? 50 : preamp });
+    EQ_BANDS.forEach((b, i) => waDispatch({ type: "SET_BAND_VALUE", band: b, value: values[i] }));
+  }
+  const userEq = () => { try { return JSON.parse(localStorage.getItem("eqPresets") || "{}"); } catch (e) { return {}; } };
+  function eqMenu() {
+    const mine = userEq(), names = Object.keys(mine);
+    const st = waState().equalizer;
+    sheet("Пресеты эквалайзера", [
+      { label: "Эквалайзер включён", checked: !!st.on, keep: true, onClick: () => { waDispatch({ type: st.on ? "SET_EQ_OFF" : "SET_EQ_ON" }); eqMenu(); } },
+      { label: "Ровно (сбросить в 0 дБ)", onClick: () => { applyEq(EQ_BANDS.map(() => 50)); toast("Эквалайзер: ровно"); } },
+      "-",
+      ...Object.keys(EQ_PRESETS).map(n => ({ label: n, onClick: () => { applyEq(EQ_PRESETS[n].map(dbToSlider)); toast("Эквалайзер: " + n); } })),
+      names.length ? "-" : null,
+      ...names.map(n => ({ label: n, hint: "мой", onClick: () => { applyEq(mine[n].bands, mine[n].preamp); toast("Эквалайзер: " + n); } })),
+      "-",
+      { label: "Сохранить текущие настройки…", onClick: () => {
+        modal("Сохранить пресет", `<div class="form"><label>Название</label><input id="eq-name" value="Мой пресет"></div>`, [
+          { text: "Отмена" },
+          { text: "Сохранить", cls: "primary", onClick: () => {
+            const n = ($("#eq-name").value || "").trim() || "Мой пресет", sl = waState().equalizer.sliders;
+            const all = userEq(); all[n] = { bands: EQ_BANDS.map(b => sl[b]), preamp: sl.preamp };
+            localStorage.setItem("eqPresets", JSON.stringify(all)); toast("Пресет «" + n + "» сохранён");
+          } }]);
+      } },
+      names.length ? { label: "Удалить мой пресет…", sub: () => names.map(n => ({ label: n, danger: true, onClick: () => { const a = userEq(); delete a[n]; localStorage.setItem("eqPresets", JSON.stringify(a)); toast("Удалён: «" + n + "»"); } })) } : null,
+    ]);
+  }
+
+  // ---- перехват: кнопки меню Webamp открывают наши меню
+  const MENU_TARGETS = [
+    ["#option-context", mainMenu],
+    ["#presets-context", eqMenu],
+    ["#playlist-add-menu", () => sheet("Добавить", addItems())],
+    ["#playlist-remove-menu", () => sheet("Удалить", remItems())],
+    ["#playlist-selection-menu", () => sheet("Выделение", selItems())],
+    ["#playlist-misc-menu", () => sheet("Разное", miscItems())],
+    ["#playlist-list-menu", () => sheet("Плейлисты", listItems())],
+  ];
+  const menuTarget = e => {
+    if (!e.target || !e.target.closest || !e.target.closest("#webamp")) return null;
+    for (const [sel, fn] of MENU_TARGETS) if (e.target.closest("#webamp " + sel)) return fn;
+    return null;
+  };
+  ["pointerdown", "mousedown", "touchstart", "mouseup", "pointerup"].forEach(t =>
+    document.addEventListener(t, e => { if (menuTarget(e)) e.stopPropagation(); }, true));
+  document.addEventListener("click", e => {
+    const fn = menuTarget(e);
+    if (!fn) return;
+    e.stopPropagation(); e.preventDefault();
+    fn();
+  }, true);
+  // долгое нажатие (правая кнопка) на окнах Winamp — тоже наше меню
+  document.addEventListener("contextmenu", e => {
+    if (!e.target.closest || !e.target.closest("#webamp")) return;
+    e.stopPropagation(); e.preventDefault();
+    mainMenu();
+  }, true);
 
   // Окна Webamp складываем столбиком на ширину экрана: главное, эквалайзер (если открыт), плейлист до низа.
   let arranging = false;
@@ -823,8 +1117,7 @@
         $("#s-lwifi").checked = d.losslessWifiOnly;
         $("#s-qnote").textContent = d.quality === "lossless" && d.losslessWifiOnly && d.metered ? "Сейчас мобильный интернет — играет MP3 320." : "Если у трека нет FLAC, играет MP3 320. Быстро переключать — кнопкой качества внизу экрана.";
         $("#s-log").textContent = "Журнал ошибок: " + d.log + (d.lastCrash ? " · был сбой приложения" : "");
-        $("#s-journal").onclick = () => modal("Журнал ошибок (" + d.lines.length + ")", d.lines.length ? `<pre>${esc(d.lines.join("\n\n"))}</pre>` : "Ошибок нет 👍" +
-          (d.lastCrash ? `<p>Последний сбой:</p><pre>${esc(d.lastCrash)}</pre>` : ""));
+
       }).catch(() => { });
       document.querySelectorAll("input[name=ai]").forEach(r => {
         r.checked = r.value === S.aiMode;
@@ -841,6 +1134,7 @@
         if (r) $("#upd-status").textContent = "Последняя версия: " + r.latest;
       };
       $("#s-diag").onclick = runDiag;
+      $("#s-journal").onclick = showJournal;
       $("#s-skin").onclick = () => $("#skinfile").click();
       $("#s-skin-reset").onclick = async () => { await fetch("/api/skin", { method: "DELETE" }); location.reload(); };
       $("#s-museum").onclick = () => openExternal("https://skins.webamp.org/");
@@ -1402,7 +1696,14 @@
   const nasUrl = (id, p) => "/nas/file?id=" + encodeURIComponent(id) + "&p=" + encodeURIComponent(p);
   const baseName = n => n.replace(/\.[^.]+$/, "");
   function nasTracks(id, paths) {
-    return paths.map(p => ({ url: nasUrl(id, p), defaultName: baseName(p.split("/").pop()) }));
+    // теги даём сразу (из имени файла и папки): иначе Webamp сам скачивает каждый файл плейлиста ради тегов,
+    // занимает все соединения WebView, и папки перестают открываться, а следующий трек — запускаться
+    return paths.map(p => {
+      const parts = p.split("/"), file = parts.pop(), folder = parts.pop() || "NAS";
+      const name = baseName(file).replace(/^\d{1,3}[\s.\-_]+/, "") || baseName(file);
+      // duration задаём сразу: без неё Webamp открывает каждый файл скрытым плеером, чтобы узнать длину
+      return { url: nasUrl(id, p), duration: 0, defaultName: baseName(file), metaData: { title: name, artist: folder, album: folder } };
+    });
   }
   function playNas(id, paths, start, coverUrl) {
     if (!paths.length) return toast("Нет аудиофайлов");
@@ -1728,10 +2029,31 @@
     return lines.join("\n");
   }
   async function runDiag() {
-    modal("Самодиагностика", `<p class="muted">Проверяю вход, Яндекс Музыку, NAS, радио, обновления… до 30 секунд.</p>`, [{ text: "Закрыть" }]);
+    // проверяем по частям — шкала показывает, что идёт и сколько осталось
+    const STAGES = [["head", "Устройство"], ["yandex", "Яндекс Музыка"], ["nas", "Сетевые папки (NAS)"], ["radio", "Радио"], ["updates", "Обновления"], ["journal", "Журнал ошибок"]];
+    modal("Самодиагностика", `<div class="diag-prog"><div class="dp-bar"><div class="dp-fill"></div></div>
+      <p class="dp-step">Начинаю…</p><p class="muted dp-time"></p></div>`, [{ text: "Отмена" }]);
     const t = currentYm();
     const track = t && t.id ? t.id : "";
-    const text = await fetch("/api/diag/selftest" + (track ? "?track=" + encodeURIComponent(track) : "")).then(x => x.text()).catch(e => "Сервер приложения не ответил: " + e);
+    const t0 = Date.now();
+    const timer = setInterval(() => { const el = $(".dp-time"); if (el) el.textContent = "Прошло " + Math.round((Date.now() - t0) / 1000) + " с"; }, 500);
+    const parts = [];
+    try {
+      for (let i = 0; i < STAGES.length; i++) {
+        if ($("#modal").hidden || !$(".diag-prog")) return;
+        const [part, name] = STAGES[i];
+        $(".dp-step").textContent = `Шаг ${i + 1} из ${STAGES.length}: ${name}…`;
+        $(".dp-fill").style.width = Math.round(i / STAGES.length * 100 + 4) + "%";
+        const q = new URLSearchParams({ part });
+        if (track) q.set("track", track);
+        parts.push(await Promise.race([
+          fetch("/api/diag/selftest?" + q).then(x => x.text()),
+          new Promise(r => setTimeout(() => r(`\n— ${name}\nОШИБКА: нет ответа за 45 секунд\n`), 45000)),
+        ]).catch(e => `\n— ${name}\nОШИБКА: сервер приложения не ответил: ${e}\n`));
+      }
+      $(".dp-fill").style.width = "100%";
+    } finally { clearInterval(timer); }
+    const text = parts.join("");
     const report = text.replace(/\n— Сетевые папки/, "\n" + webInfo() + "\n\n— Сетевые папки");
     if ($("#modal").hidden) return;
     const warn = /ОШИБКА|НЕ ВЫПОЛНЕН|ЗАПРЕЩЕНЫ|НЕТ —|НЕТ ПОДКЛЮЧЕНИЯ/.test(report);
@@ -1744,6 +2066,18 @@
       { text: "Очистить журнал", onClick: async () => { await post("/api/diag/clear"); toast("Журнал очищен"); } },
       { text: "Отправить на GitHub", cls: "primary", onClick: () => { sendReport(report); return true; } },
       { text: "Закрыть" }]);
+  }
+  async function showJournal() {
+    modal("Журнал ошибок", `<p class="muted">Загружаю…</p>`);
+    let d = null;
+    try { d = await fetch("/api/diag/info").then(x => x.json()); } catch (e) { }
+    if ($("#modal").hidden) return;
+    if (!d) return modal("Журнал ошибок", "Не удалось прочитать журнал: сервер приложения не ответил.");
+    const lines = d.lines || [];
+    modal("Журнал ошибок (" + lines.length + ")", (lines.length ? `<pre>${esc(lines.join("\n\n"))}</pre>` : `<p class="ok-big">✓ Ошибок нет</p><p class="muted">Журнал пуст — приложение не записало ни одной ошибки.</p>`) +
+      (d.lastCrash ? `<p>Последний сбой:</p><pre>${esc(d.lastCrash)}</pre>` : ""),
+      lines.length || d.lastCrash ? [{ text: "Копировать", onClick: () => { copyText(lines.join("\n\n") + (d.lastCrash ? "\n\n" + d.lastCrash : "")); toast("Журнал скопирован"); return true; } },
+        { text: "Очистить", onClick: async () => { await post("/api/diag/clear"); toast("Журнал очищен"); } }, { text: "Закрыть" }] : [{ text: "Закрыть" }]);
   }
   function copyText(t) {
     if (native && native.copy) native.copy(t);
