@@ -27,6 +27,7 @@ with sync_playwright() as p:
         if pages: pg = pages[0]; break
         time.sleep(1)
     if pg is None:
+        print("страницы:", [x.url for c in b.contexts for x in c.pages], "| адрес программы:", url)
         print("::error::Страница плеера не открылась за 90 с"); sys.exit(1)
     errs = []
     pg.on("console", lambda m: errs.append(m.type + ": " + m.text) if m.type in ("error",) else None)
