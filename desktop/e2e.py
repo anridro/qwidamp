@@ -30,10 +30,17 @@ with sync_playwright() as p:
     pg.on("console", lambda m: errs.append(m.type + ": " + m.text) if m.type in ("error",) else None)
     pg.wait_for_timeout(5000)
     print("desktop:", pg.evaluate("!!(window.QwidampNative && QwidampNative.desktop)"))
-    r = pg.evaluate("""fetch('/api/jamendo/tracks?order=popularity_month&limit=3&audioformat=mp32&durationbetween=35_75').then(r=>r.json())""")
-    tracks = r.get("results", [])
+    # Jamendo — чужой сервис и иногда лежит (Cloudflare 522): пробуем несколько раз, а при долгом сбое
+    # не валим сборку — проверка воспроизведения пропускается с предупреждением
+    tracks = []
+    for attempt in range(6):
+        r = pg.evaluate("""fetch('/api/jamendo/tracks?order=popularity_month&limit=3&audioformat=mp32&durationbetween=35_75').then(r=>r.text())""")
+        try: tracks = json.loads(r).get("results", [])
+        except Exception: print(f"Jamendo не отвечает (попытка {attempt + 1}): {r[:80]!r}")
+        if len(tracks) >= 3: break
+        time.sleep(20)
     print("Jamendo:", [(t["name"], t["duration"]) for t in tracks])
-    if len(tracks) < 3: print("::error::Jamendo не вернул треки"); ok = False
+    if len(tracks) < 3: print("::warning::Jamendo недоступен — сквозная проверка воспроизведения пропущена")
     else:
         pg.evaluate("ts => webamp.setTracksToPlay(ts.map(t => ({url: '/ext?u=' + encodeURIComponent(t.audio), duration: +t.duration, metaData: {title: t.name, artist: t.artist_name, album: 'Jamendo'}})))", tracks)
         st = "(()=>{const s=webamp.store.getState();return [s.playlist.trackOrder.indexOf(s.playlist.currentTrack), webamp.getMediaStatus(), Math.round(s.media.timeElapsed)]})()"
