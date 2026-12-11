@@ -5,7 +5,7 @@
   "use strict";
   const $ = (s, el = document) => el.querySelector(s);
   const native = window.QwidampNative || null;
-  const DESKTOP = !!(native && native.desktop); // программа для компьютера (Windows)
+  const DESKTOP = !!(native && native.desktop); // программа для компьютера (Windows) или расширение браузера
   const DEVICE = DESKTOP ? "компьютере" : "телефоне";
   const app = $("#app"), list = $("#list"), head = $("#listhead");
 
@@ -1033,6 +1033,10 @@
       list.appendChild(b);
     },
     async nas() {
+      if (native && native.noNas) {
+        setHead(`<span class="grow">Сетевые папки</span>`);
+        return msg("Браузер не умеет открывать сетевые папки (SMB), поэтому в расширении NAS недоступен.<br><br>Музыку с NAS слушайте в Qwidamp для Windows или на Android — там всё работает.");
+      }
       if (S.nasPath) {
         const conns = await nasApi("list").catch(() => []);
         const c = conns.find(x => x.id === S.nasPath.id);

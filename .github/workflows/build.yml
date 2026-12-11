@@ -1,4 +1,4 @@
-name: Сборка Android и Windows
+name: Сборка Android, Windows и расширений
 
 on:
   push:
@@ -131,8 +131,57 @@ jobs:
           name: windows
           path: out/*
 
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Версия
+        run: echo "QWIDAMP_VERSION=$(cat VERSION | tr -d '[:space:]')" >> $GITHUB_ENV
+
+      - name: Сборка расширений
+        run: |
+          bash browser/build.sh "$QWIDAMP_VERSION" browser/dist
+          mkdir -p out
+          (cd browser/dist/chrome && zip -qr "../../../out/Qwidamp-${QWIDAMP_VERSION}-chrome.zip" .)
+          (cd browser/dist/firefox && zip -qr "../../../out/Qwidamp-${QWIDAMP_VERSION}-firefox.zip" .)
+          browser/.tools/node_modules/.bin/web-ext lint --self-hosted -s browser/dist/firefox || true
+
+      - name: Подпись для Firefox (если заданы ключи Mozilla)
+        env:
+          AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
+          AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+        run: |
+          if [ -z "$AMO_JWT_ISSUER" ] || [ -z "$AMO_JWT_SECRET" ]; then
+            echo "::warning::Ключи Mozilla (AMO_JWT_ISSUER, AMO_JWT_SECRET) не заданы — расширение для Firefox не подписано"
+            exit 0
+          fi
+          (cd browser/.tools && npm install --no-audit --no-fund web-ext@8 >/dev/null)
+          mkdir -p signed
+          if browser/.tools/node_modules/.bin/web-ext sign -s browser/dist/firefox -a signed --channel=unlisted \
+               --api-key="$AMO_JWT_ISSUER" --api-secret="$AMO_JWT_SECRET" --timeout=900000; then
+            XPI=$(ls signed/*.xpi | head -1)
+            cp "$XPI" "out/Qwidamp-${QWIDAMP_VERSION}-firefox.xpi"
+            rm -f "out/Qwidamp-${QWIDAMP_VERSION}-firefox.zip"
+            cat > out/firefox-updates.json <<JSON
+          {"addons":{"qwidamp@anridro.github.io":{"updates":[{"version":"${QWIDAMP_VERSION}","update_link":"https://github.com/${{ github.repository }}/releases/download/v${QWIDAMP_VERSION}/Qwidamp-${QWIDAMP_VERSION}-firefox.xpi"}]}}}
+          JSON
+          else
+            echo "::warning::Mozilla не подписала расширение (подробности выше) — выложено неподписанным"
+          fi
+          ls -la out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: browser
+          path: out/*
+
   release:
-    needs: [android, windows]
+    needs: [android, windows, browser]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -153,6 +202,8 @@ jobs:
             echo
             echo "- **Android** (телефон, магнитола, Android 8+): **Qwidamp-${QWIDAMP_VERSION}.apk**"
             echo "- **Windows 10/11**: установщик **Qwidamp-${QWIDAMP_VERSION}-windows-setup.exe** (обновляется сам) или переносная версия **…-windows-portable.zip**"
+            echo "- **Chrome / Edge / Яндекс Браузер**: **Qwidamp-${QWIDAMP_VERSION}-chrome.zip** — как установить, см. [README](https://github.com/${{ github.repository }}#установка)"
+            echo "- **Firefox**: **Qwidamp-${QWIDAMP_VERSION}-firefox.xpi** (или .zip, если ещё не подписано Mozilla)"
             echo
             echo "### Что нового"
             awk -v v="## ${QWIDAMP_VERSION}" '$0==v{f=1;next} /^## /{f=0} f' CHANGELOG.md
