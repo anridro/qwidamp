@@ -448,6 +448,15 @@
     if (on) { toast("AUTO: пресет подбирается по жанру трека"); eqAutoApply(currentYm(), true); }
     else toast("AUTO выключен — эквалайзер остаётся как есть");
   }
+  // EQ в «Медиатеке»: окно эквалайзера там не видно — открываем его в «Плеере»
+  {
+    let eqWas = null;
+    wa.store.subscribe(() => {
+      const w = waState().windows.genWindows.equalizer, open = !!(w && w.open);
+      if (eqWas === false && open && S.mode === "lib" && !S.land) setTimeout(() => { setMode("player"); setTimeout(layout, 50); }, 0);
+      eqWas = open;
+    });
+  }
   // настройки эквалайзера переживают перезапуск
   (function eqPersist() {
     try {
