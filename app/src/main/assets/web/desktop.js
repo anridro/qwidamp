@@ -78,6 +78,7 @@
     },
     // окно без заголовка и трей
     windowDrag(mode) { call("drag", mode); },
+    windowDragEnd() { call("dragEnd"); },
     maximize() { call("maximize"); },
     minimize() { call("minimize"); },
     hideToTray() { call("hide"); },

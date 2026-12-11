@@ -413,6 +413,9 @@ public final class DesktopMain {
         t.start();
     }
 
+    static volatile boolean pageDragging; // страница держит кнопку мыши (её сигнал «отпустили» — dragEnd)
+    static volatile String dragInfo = "";
+
     static boolean leftDown() {
         int vk = U32.I.GetSystemMetrics(23) != 0 ? 0x02 : 0x01; // кнопки мыши поменяны местами
         return (U32.I.GetAsyncKeyState(vk) & 0x8000) != 0;
@@ -436,7 +439,13 @@ public final class DesktopMain {
         }
         int minW = 320, minH = 300;
         long until = System.currentTimeMillis() + 60_000;
-        while (leftDown() && System.currentTimeMillis() < until) {
+        // тянем, пока страница не скажет «отпустили»; если Windows видит кнопку мыши — заодно следим и за ней
+        boolean osSaw = false;
+        int steps = 0;
+        while (pageDragging && System.currentTimeMillis() < until) {
+            boolean down = leftDown();
+            if (down) osSaw = true; else if (osSaw) break;
+            steps++;
             int[] p = new int[2];
             U32.I.GetCursorPos(p);
             int dx = p[0] - p0[0], dy = p[1] - p0[1];
@@ -449,6 +458,7 @@ public final class DesktopMain {
             }
             try { Thread.sleep(8); } catch (InterruptedException e) { return; }
         }
+        dragInfo = mode + ": шагов " + steps + ", Windows видела кнопку: " + osSaw;
     }
 
     /** «Развернуть»: страница занимает всю рабочую область экрана (без панели задач); ещё раз — прежний размер. */
@@ -678,7 +688,10 @@ public final class DesktopMain {
                 new Thread(() -> hideToTray(false)).start();
                 return null;
             case "drag": // заголовок Winamp / уголок: тянем окно, пока зажата кнопка мыши
-                if (WINDOWS && arg.matches("move|r|b|rb")) new Thread(() -> dragLoop(arg)).start();
+                if (WINDOWS && arg.matches("move|r|b|rb")) { pageDragging = true; new Thread(() -> dragLoop(arg)).start(); }
+                return null;
+            case "dragEnd":
+                pageDragging = false;
                 return null;
             case "maximize":
                 if (WINDOWS) new Thread(DesktopMain::toggleMaximize).start();
@@ -692,7 +705,7 @@ public final class DesktopMain {
                 if (windowHidden()) { hiddenWins = new ArrayList<>(); refreshTray(); }
                 return null;
             case "trayState":
-                return "{\"hidden\":" + windowHidden() + ",\"tray\":" + (tray != null) + ",\"track\":" + LocalServerJson.quote(nowTrack) + ",\"state\":" + LocalServerJson.quote(nowState) + "}";
+                return "{\"hidden\":" + windowHidden() + ",\"tray\":" + (tray != null) + ",\"track\":" + LocalServerJson.quote(nowTrack) + ",\"state\":" + LocalServerJson.quote(nowState) + ",\"drag\":" + LocalServerJson.quote(dragInfo) + "}";
             case "openUrl":
                 if (arg.matches("(?i)^https?://\\S+")) openExternal(arg);
                 return null;

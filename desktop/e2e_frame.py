@@ -90,6 +90,7 @@ with sync_playwright() as p:
         time.sleep(1)
     pg.wait_for_timeout(5000)
     nat = lambda fn, arg="": pg.evaluate("([f,a]) => fetch('/api/native',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({fn:f,arg:a})}).then(r=>r.json())", [fn, arg])
+    pg.evaluate("window.__pd = 0; document.addEventListener('pointerdown', () => window.__pd++, true)")
     h = None
     for _ in range(20):
         h = qwindow()
@@ -107,6 +108,8 @@ with sync_playwright() as p:
     tb = pg.evaluate("(() => { const r = document.querySelector('#main-window #title-bar').getBoundingClientRect(); return [r.left + 60, r.top + 6, devicePixelRatio]; })()")
     x0, y0 = cr[0] + tb[0] * tb[2], cr[1] + tb[1] * tb[2]
     drag(x0, y0, 150, 90)
+    pt = W.POINT(); u32.GetCursorPos(ctypes.byref(pt))
+    print("курсор после перетаскивания:", pt.x, pt.y, "ожидали", int(x0 + 150), int(y0 + 90), "| нажатий дошло до страницы:", pg.evaluate("window.__pd"), "| передний план:", u32.GetForegroundWindow() == h, "|", nat("trayState").get("drag"))
     wr2 = rect(h)
     check("окно двигается за заголовок Winamp", abs((wr2[0] - wr[0]) - 150) < 25 and abs((wr2[1] - wr[1]) - 90) < 25, [wr2[0] - wr[0], wr2[1] - wr[1]])
     shot("frame-2-moved.png")
@@ -131,6 +134,32 @@ with sync_playwright() as p:
     cr = content(h); mouse(cr[0] + 100, cr[1] + 8); u32.mouse_event(2, 0, 0, 0, 0); u32.mouse_event(4, 0, 0, 0, 0); time.sleep(0.05); u32.mouse_event(2, 0, 0, 0, 0); u32.mouse_event(4, 0, 0, 0, 0)
     time.sleep(1.2)
     check("вернуть прежний размер", (rect(h)[2] - rect(h)[0]) == (wr3[2] - wr3[0]), rect(h))
+
+    # перетаскивание «нажатием в странице»: кнопку держит страница, курсор двигаем Windows — программа ведёт окно за курсором
+    cr = content(h); wa0 = rect(h)
+    mouse(cr[0] + tb[0] * tb[2], cr[1] + tb[1] * tb[2])
+    pg.mouse.move(tb[0], tb[1]); pg.mouse.down(); time.sleep(0.4)
+    for i in range(1, 21): mouse(cr[0] + tb[0] * tb[2] - 4 * i, cr[1] + tb[1] * tb[2] + 3 * i); time.sleep(0.03)
+    time.sleep(0.3); pg.mouse.up(); time.sleep(0.5)
+    wa1 = rect(h)
+    check("окно двигается за заголовок (нажатие в странице)", abs((wa1[0] - wa0[0]) + 80) < 15 and abs((wa1[1] - wa0[1]) - 60) < 15, [wa1[0] - wa0[0], wa1[1] - wa0[1], nat("trayState").get("drag")])
+    cr = content(h); wb0 = rect(h)
+    g = pg.evaluate("(() => { const r = document.querySelector('.qw-grip-rb').getBoundingClientRect(); return [r.left + 7, r.top + 7]; })()")
+    mouse(cr[0] + g[0] * tb[2], cr[1] + g[1] * tb[2])
+    pg.mouse.move(g[0], g[1]); pg.mouse.down(); time.sleep(0.4)
+    for i in range(1, 21): mouse(cr[0] + g[0] * tb[2] + 5 * i, cr[1] + g[1] * tb[2] + 3 * i); time.sleep(0.03)
+    time.sleep(0.3); pg.mouse.up(); time.sleep(0.8)
+    wb1 = rect(h)
+    check("размер уголком (нажатие в странице)", abs(((wb1[2] - wb1[0]) - (wb0[2] - wb0[0])) - 100) < 15 and abs(((wb1[3] - wb1[1]) - (wb0[3] - wb0[1])) - 60) < 15, [wb1[2] - wb1[0] - (wb0[2] - wb0[0]), wb1[3] - wb1[1] - (wb0[3] - wb0[1])])
+    wr3 = rect(h)
+
+    # то же — щелчками внутри страницы (не зависят от того, доходит ли «мышь Windows» на машине сборки)
+    tbx = pg.evaluate("(() => { const r = document.querySelector('#main-window #title-bar').getBoundingClientRect(); return [r.left + 60, r.top + 6]; })()")
+    pg.mouse.dblclick(tbx[0], tbx[1]); time.sleep(1.5)
+    cr = content(h)
+    check("развернуть (двойной щелчок в странице)", cr[0] <= 1 and cr[1] <= 1 and cr[2] >= sw - 1, cr)
+    pg.mouse.dblclick(tbx[0], tbx[1]); time.sleep(1.5)
+    check("вернуть (двойной щелчок в странице)", (rect(h)[2] - rect(h)[0]) == (wr3[2] - wr3[0]), rect(h))
 
     # трей: спрятать и показать; музыка играет дальше; команды из меню у значка
     pg.evaluate("""(() => {
@@ -160,8 +189,12 @@ with sync_playwright() as p:
     check("окно вернулось из трея", h2 is not None and nat("trayState").get("hidden") is False)
     # кнопка «_» Winamp при включённом «Сворачивать в трей» — тоже в трей
     mn = pg.evaluate("(() => { const r = document.querySelector('#main-window #minimize').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()")
-    cr = content(h2); mouse(cr[0] + mn[0] * tb[2], cr[1] + mn[1] * tb[2]); u32.mouse_event(2, 0, 0, 0, 0); u32.mouse_event(4, 0, 0, 0, 0); time.sleep(1.5)
-    check("кнопка «_» убирает в трей", qwindow() is None, nat("trayState"))
+    pg.mouse.click(mn[0], mn[1]); time.sleep(1.5)
+    check("кнопка «_» убирает в трей (щелчок в странице)", qwindow() is None, nat("trayState"))
+    nat("show"); time.sleep(1)
+    tr = pg.evaluate("(() => { const r = document.querySelector('#qw-tray').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()")
+    pg.mouse.click(tr[0], tr[1]); time.sleep(1.5)
+    check("кнопка ▾ убирает в трей (щелчок в странице)", qwindow() is None, nat("trayState"))
     nat("show"); time.sleep(1)
     # вторая копия программы не открывает второе окно, а показывает первое
     nat("hide"); time.sleep(1)

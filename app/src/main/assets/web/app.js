@@ -130,10 +130,17 @@
     document.body.appendChild(strip);
     ["r", "b", "rb"].forEach(m => { const g = document.createElement("div"); g.className = "qw-grip qw-grip-" + m; g.dataset.m = m; document.body.appendChild(g); });
     const isBtn = t => t.closest("#option-context, #minimize, #shade, #close, #qw-tray, #qw-wc button");
+    // программа двигает окно за курсором, пока страница не скажет «отпустили» (захват указателя — отпускание видно и за окном)
+    function startDrag(e, mode) {
+      try { e.target.setPointerCapture(e.pointerId); } catch (err) { }
+      native.windowDrag(mode);
+      const end = () => { native.windowDragEnd(); removeEventListener("pointerup", end, true); removeEventListener("pointercancel", end, true); removeEventListener("blur", end); };
+      addEventListener("pointerup", end, true); addEventListener("pointercancel", end, true); addEventListener("blur", end);
+    }
     document.addEventListener("pointerdown", e => {
       if (!document.body.classList.contains("frameless") || e.button !== 0) return;
       const t = e.target;
-      if (t.closest(".qw-grip")) { e.preventDefault(); e.stopPropagation(); native.windowDrag(t.closest(".qw-grip").dataset.m); return; }
+      if (t.closest(".qw-grip")) { e.preventDefault(); e.stopPropagation(); startDrag(e, t.closest(".qw-grip").dataset.m); return; }
       if (t.closest("#qw-tray")) { e.preventDefault(); e.stopPropagation(); native.hideToTray(); return; }
       if (t.closest("#qw-wc button")) {
         e.preventDefault(); e.stopPropagation();
@@ -143,7 +150,7 @@
       }
       if ((t.closest("#main-window #title-bar") || t.closest("#qw-drag")) && !isBtn(t)) {
         e.preventDefault(); e.stopPropagation(); // Webamp не двигает своё окно внутри страницы — двигаем само окно Windows
-        native.windowDrag("move");
+        startDrag(e, "move");
       }
     }, true);
     document.addEventListener("dblclick", e => { // двойной щелчок по заголовку — развернуть / вернуть
@@ -1339,6 +1346,22 @@
       await picksRoot();
     },
     async jamendo() { await jamendoRoot(); },
+    // Зайцев FM — отдельной вкладкой: станции из каталога радио (их потоки и через PC Radio)
+    async zaycev() {
+      checkGen++;
+      msg("Загрузка станций…");
+      await loadCatalog();
+      const st = allStations().filter(s => /Зайцев/i.test(s.group) || /zaycev|zcvfm/i.test(s.url));
+      setHead(`<span class="grow">Зайцев FM · ${st.length} станций</span><button class="btn" id="h-zsite" title="Сайт радио">zaycev.fm ↗</button>`);
+      $("#h-zsite").onclick = () => openExternal("https://www.zaycev.fm/");
+      list.innerHTML = "";
+      if (!st.length) { list.innerHTML = `<div class="msg">Станции Зайцев FM не найдены в каталоге</div>`; return; }
+      const frag = document.createDocumentFragment();
+      st.forEach(s => frag.appendChild(stationRow(s)));
+      list.appendChild(frag);
+      markPlaying();
+      checkStations(st.slice(0, 40));
+    },
     async radio() {
       checkGen++;
       S.radioSearch = "";
