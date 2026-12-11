@@ -22,10 +22,12 @@ ok = True
 with sync_playwright() as p:
     b = p.chromium.connect_over_cdp("http://127.0.0.1:9333")
     pg = None
-    for _ in range(30):
+    for _ in range(90):  # своё окно (WebView2) иногда поднимается дольше окна Edge
         pages = [x for c in b.contexts for x in c.pages if "127.0.0.1:38457" in x.url]
         if pages: pg = pages[0]; break
         time.sleep(1)
+    if pg is None:
+        print("::error::Страница плеера не открылась за 90 с"); sys.exit(1)
     errs = []
     pg.on("console", lambda m: errs.append(m.type + ": " + m.text) if m.type in ("error",) else None)
     pg.wait_for_timeout(5000)
