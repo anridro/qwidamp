@@ -14,7 +14,7 @@
     tab: "wave", mode: "lib",
     queue: [],           // треки Яндекса в том же порядке, что и плейлист Webamp
     source: null,        // откуда текущая очередь: {kind:'wave'|'list', ...}
-    wave: { batchId: null, loading: false, mood: localStorage.getItem("waveMood") || "all" },
+    wave: { batchId: null, loading: false, mood: localStorage.getItem("waveMood") || "all", station: "user:onyourwave", name: "Моя волна" },
     shown: [],           // треки текущего списка на экране
     aiMode: localStorage.getItem("aiMode") || "skip", // off | mark | skipSure | skip
     ai: new Map(),       // id трека → "full" | "partial" | "maybe" | "" (без метки)
@@ -1209,7 +1209,7 @@
     if (src && src.kind === "radio" && src.station) return playStation(src.station);
     if (src && src.kind === "nas" && src.files && src.files.length) return playNas(src.id, src.files, src.index || 0);
     if (src && src.kind === "jamendo" && src.tracks && src.tracks.length) return playJamendo(src.tracks, src.index || 0);
-    if (S.uid) return waveStart();
+    if (S.uid) return src && src.kind === "wave" && src.station && src.station !== WAVE ? waveStart(src.station, src.name) : waveStart();
     toast("Выберите, что слушать");
   }
 
@@ -1336,15 +1336,31 @@
     async wave() {
       setHead("");
       const moods = [["all", "Любое"], ["active", "Бодрое"], ["fun", "Весёлое"], ["calm", "Спокойное"], ["sad", "Грустное"]];
-      list.innerHTML = `<div class="wave-start"><button class="wave-btn" id="wave-go">▶ Моя волна</button>
-        <div class="wave-moods">${moods.map(([k, n]) => `<button data-m="${k}" class="${S.wave.mood === k ? "on" : ""}">${n}</button>`).join("")}</div>
-        <p class="muted">Бесконечный поток под ваш вкус. Новые треки подгружаются сами.</p></div>`;
-      $("#wave-go").onclick = waveStart;
+      list.innerHTML = ""; newList();
+      list.insertAdjacentHTML("beforeend", `<div class="wave-start"><button class="wave-btn${S.source && S.source.kind === "wave" && S.wave.station === WAVE ? " on" : ""}" id="wave-go">▶ Моя волна</button>
+        <div class="wave-moods">${moods.map(([k, n]) => `<button data-m="${k}" class="${S.wave.mood === k ? "on" : ""}">${n}</button>`).join("")}</div></div>`);
+      $("#wave-go").onclick = () => waveStart();
       list.querySelectorAll(".wave-moods button").forEach(b => b.onclick = () => {
         S.wave.mood = b.dataset.m; localStorage.setItem("waveMood", b.dataset.m);
         list.querySelectorAll(".wave-moods button").forEach(x => x.classList.toggle("on", x === b));
-        if (S.source && S.source.kind === "wave") waveStart();
+        if (S.source && S.source.kind === "wave" && S.wave.station === WAVE) waveStart();
       });
+      waveList(true);
+    },
+    async genres() {
+      setHead("");
+      list.innerHTML = ""; newList();
+      list.insertAdjacentHTML("beforeend", `<div class="wave-start"><div class="crumbs" style="padding:0">Волна по жанру — бесконечный поток Яндекс Музыки</div><div class="wave-moods genre-list">Загрузка жанров…</div></div>`);
+      const box = list.querySelector(".genre-list");
+      const gs = await loadGenres();
+      if (S.tab !== "genres") return;
+      box.innerHTML = gs.map(g => `<button data-g="${esc(g.id)}" class="${S.source && S.source.kind === "wave" && S.wave.station === g.id ? "on" : ""}">${esc(g.name)}</button>`).join("");
+      box.querySelectorAll("button").forEach(b => b.onclick = () => {
+        if (!S.uid) return toast("Нужен вход в Яндекс Музыку (⚙ → Войти)");
+        box.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+        waveStart(b.dataset.g, b.textContent);
+      });
+      waveList(false);
     },
     async likes() {
       msg("Загрузка…");
@@ -1839,20 +1855,25 @@
   async function waveFeedback(type, extra) {
     try {
       const q = S.wave.batchId ? "?batch-id=" + encodeURIComponent(S.wave.batchId) : "";
-      await api(`rotor/station/${WAVE}/feedback${q}`, { json: Object.assign({ type, timestamp: new Date().toISOString(), from: "Qwidamp" }, extra || {}) });
+      await api(`rotor/station/${S.wave.station}/feedback${q}`, { json: Object.assign({ type, timestamp: new Date().toISOString(), from: "Qwidamp" }, extra || {}) });
     } catch (e) { /* не критично */ }
   }
   async function waveBatch(lastId) {
     const p = new URLSearchParams({ settings2: "true" });
     if (lastId) p.set("queue", lastId);
-    const r = await api(`rotor/station/${WAVE}/tracks?` + p);
+    const r = await api(`rotor/station/${S.wave.station}/tracks?` + p);
     S.wave.batchId = r && r.batchId;
     return unwrap(r && r.sequence);
   }
-  async function waveStart() {
+  // station — «user:onyourwave» (Моя волна) или жанровая станция «genre:rock» и т. п.
+  async function waveStart(station, name) {
+    if (typeof station !== "string") station = null;
+    S.wave.station = station || WAVE;
+    S.wave.name = station ? (name || station) : "Моя волна";
+    S.wave.batchId = null;
     try {
-      toast("Запускаю «Мою волну»…");
-      try {
+      toast("Запускаю «" + S.wave.name + "»…");
+      if (S.wave.station === WAVE) try {
         await api(`rotor/station/${WAVE}/settings3`, { json: { moodEnergy: S.wave.mood, diversity: "default", language: "any" } });
       } catch (e) { /* настройки не обязательны */ }
       let tracks = await waveBatch();
@@ -1862,11 +1883,38 @@
         tracks = await waveBatch(waveTrackId(tracks[tracks.length - 1]));
       }
       if (!tracks.length) return toast("Волна не вернула треков");
-      await playList(tracks, 0, { kind: "wave" });
-      remember({ kind: "wave" });
+      await playList(tracks, 0, { kind: "wave", station: S.wave.station });
+      remember({ kind: "wave", station: S.wave.station, name: S.wave.name });
       waveFeedback("radioStarted", { from: "Qwidamp" });
-      if (S.tab === "wave") { renderTracks(S.queue, { source: { kind: "wave" } }); headActions("Моя волна", S.queue); }
+      refreshWaveTab();
     } catch (e) { toast(e.message); }
+  }
+  // Список играющей волны — под кнопками, а не вместо них
+  function waveList(isMyWave) {
+    if (!(S.source && S.source.kind === "wave" && S.queue.length)) return;
+    if ((S.wave.station === WAVE) !== isMyWave) return;
+    list.querySelectorAll(".row, .wave-now").forEach(x => x.remove());
+    list.insertAdjacentHTML("beforeend", `<div class="crumbs wave-now">Сейчас играет: ${esc(S.wave.name)} · ${S.queue.length}</div>`);
+    renderTracks(S.queue, { source: { kind: "wave", station: S.wave.station }, append: true });
+  }
+  function refreshWaveTab() {
+    if (S.tab === "wave") { waveList(true); const b = $("#wave-go"); if (b) b.classList.toggle("on", S.wave.station === WAVE); }
+    else if (S.tab === "genres") { waveList(false); list.querySelectorAll(".genre-list button").forEach(x => x.classList.toggle("on", x.dataset.g === S.wave.station)); }
+  }
+  const GENRES_FALLBACK = [["pop", "Поп"], ["rock", "Рок"], ["electronics", "Электроника"], ["rap", "Рэп и хип-хоп"], ["indie", "Инди"], ["alternative", "Альтернатива"],
+    ["metal", "Метал"], ["dance", "Танцевальная"], ["rnb", "R&B"], ["jazz", "Джаз"], ["classicalmusic", "Классика"], ["folk", "Фолк"], ["soundtrack", "Саундтреки"],
+    ["relax", "Для отдыха"], ["estrada", "Эстрада"], ["shanson", "Шансон"], ["reggae", "Регги"], ["blues", "Блюз"], ["country", "Кантри"], ["children", "Детская"]]
+    .map(([t, n]) => ({ id: "genre:" + t, name: n }));
+  let genresCache = null;
+  async function loadGenres() {
+    if (genresCache) return genresCache;
+    try {
+      const r = await api("rotor/stations/list?language=ru");
+      const g = (r || []).map(x => x && x.station).filter(st => st && st.id && st.id.type === "genre" && !st.parentId)
+        .map(st => ({ id: st.id.type + ":" + st.id.tag, name: st.name }));
+      if (g.length >= 5) return (genresCache = g);
+    } catch (e) { /* без входа или сеть — берём встроенный список */ }
+    return GENRES_FALLBACK;
   }
   async function waveMore() {
     if (S.wave.loading) return;
@@ -1881,7 +1929,7 @@
         const have = new Set(S.queue.map(t => String(t.id)));
         await appendToQueue(tracks.filter(t => !have.has(String(t.id))));
       }
-      if (S.tab === "wave") renderTracks(S.queue, { source: { kind: "wave" } });
+      refreshWaveTab();
     } catch (e) { /* попробуем на следующем треке */ }
     S.wave.loading = false;
   }
