@@ -91,6 +91,12 @@ with sync_playwright() as p:
     pg.wait_for_timeout(5000)
     nat = lambda fn, arg="": pg.evaluate("([f,a]) => fetch('/api/native',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({fn:f,arg:a})}).then(r=>r.json())", [fn, arg])
     pg.evaluate("window.__pd = 0; document.addEventListener('pointerdown', () => window.__pd++, true)")
+    pg.evaluate("""window.__nat = []; const of = window.fetch; window.fetch = (u, o) => { if (String(u).includes('/api/native') && o && o.body) { const f = new URLSearchParams(o.body).get('fn'); if (!/ping|poll|state|track|liked|geom/.test(f)) window.__nat.push(f); } return of(u, o); };""")
+    print("диагностика:", pg.evaluate("""(() => { const tb = document.querySelector('#main-window #title-bar'); const r = tb && tb.getBoundingClientRect();
+      const el = r && document.elementFromPoint(r.left + 60, r.top + 6);
+      return { frameless: document.body.classList.contains('frameless'), desktop: !!(window.QwidampNative && QwidampNative.desktop),
+        windowDrag: typeof (window.QwidampNative || {}).windowDrag, tray: !!document.querySelector('#qw-tray'),
+        under: el ? (el.id || el.className || el.tagName) + ' < ' + (el.parentElement ? (el.parentElement.id || el.parentElement.className) : '') : null }; })()"""))
     h = None
     for _ in range(20):
         h = qwindow()
@@ -157,7 +163,7 @@ with sync_playwright() as p:
     tbx = pg.evaluate("(() => { const r = document.querySelector('#main-window #title-bar').getBoundingClientRect(); return [r.left + 60, r.top + 6]; })()")
     pg.mouse.dblclick(tbx[0], tbx[1]); time.sleep(1.5)
     cr = content(h)
-    check("развернуть (двойной щелчок в странице)", cr[0] <= 1 and cr[1] <= 1 and cr[2] >= sw - 1, cr)
+    check("развернуть (двойной щелчок в странице)", cr[0] <= 1 and cr[1] <= 1 and cr[2] >= sw - 1, [cr, pg.evaluate("window.__nat")])
     pg.mouse.dblclick(tbx[0], tbx[1]); time.sleep(1.5)
     check("вернуть (двойной щелчок в странице)", (rect(h)[2] - rect(h)[0]) == (wr3[2] - wr3[0]), rect(h))
 
