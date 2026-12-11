@@ -2640,10 +2640,20 @@
         list.innerHTML = ""; newList();
         setHead(`<button class="btn" id="h-back">‹</button><span class="grow">Радио Jamendo</span>`);
         $("#h-back").onclick = back;
-        radios.forEach(rd => folderRow(rd.dispname || rd.name, "в эфире", "📻", async () => {
-          const st = await jam("radios/stream", { name: rd.name });
-          if (st[0] && st[0].stream) playStation({ name: "Jamendo " + (rd.dispname || rd.name), url: st[0].stream });
-          else toast("Радио не отвечает");
+        // Потоки streaming.jamendo.com больше не вещают — «радио» собираем сами:
+        // случайная подборка популярных треков жанра, перемешанная, играет подряд.
+        radios.forEach(rd => folderRow(rd.dispname || rd.name, "бесконечная подборка по жанру", "📻", async () => {
+          toast("Собираю радио «" + (rd.dispname || rd.name) + "»…");
+          try {
+            const tag = ({ bestof: "", songwriting: "singersongwriter" })[rd.name] ?? String(rd.name || "").toLowerCase();
+            const q = tag ? { fuzzytags: tag, order: "popularity_total" } : { order: "popularity_total" };
+            let tr = await jTracks(Object.assign({ offset: Math.floor(Math.random() * 5) * 100 }, q));
+            if (tr.length < 20) tr = tr.concat(await jTracks(q));
+            const seen = new Set(), a = tr.filter(t => t.audio && !seen.has(t.id) && seen.add(t.id));
+            if (!a.length) return toast("Для этого радио треков не нашлось");
+            for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+            playJamendo(a, 0);
+          } catch (e) { toast("Jamendo не ответил: " + e.message); }
         }, rd.image));
       } catch (e) { msg(esc(e.message)); }
     });

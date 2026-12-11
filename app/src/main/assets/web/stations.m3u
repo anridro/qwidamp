@@ -1,4 +1,92 @@
 #EXTM3U
+#EXTINF:-1 group-title="Узбекистан",O'zbegim Taronasi
+https://fm101.uz:9943/fm101_low.aac
+#EXTINF:-1 group-title="Узбекистан",Oriat Dono
+https://live.oriatdono.uz/dono/shoutcast
+#EXTINF:-1 group-title="Казахстан",Радио NS
+https://icecast.ns.kz/radions
+#EXTINF:-1 group-title="Казахстан",Lux FM
+https://icecast.luxfm.kz/luxfm
+#EXTINF:-1 group-title="Казахстан",Қазақ радиосы
+https://radio-streams.kaztrk.kz/qazradio/qazradio/icecast.audio
+#EXTINF:-1 group-title="Казахстан",Радио Classic (Казахстан)
+https://radio-streams.kaztrk.kz/classic/classic/icecast.audio
+#EXTINF:-1 group-title="Казахстан",Радио 7 Казахстан
+https://myradio24.org/8334
+#EXTINF:-1 group-title="Казахстан",Zhana FM
+https://s0.radioheart.ru:8000/RH41867
+#EXTINF:-1 group-title="Казахстан",90s Eurodance
+https://myradio24.org/5967
+#EXTINF:-1 group-title="Кыргызстан",Европа Плюс Кыргызстан
+https://cdn.radioplayer.kg:8443/europa64
+#EXTINF:-1 group-title="Кыргызстан",Хит FM Кыргызстан
+https://cdn.radioplayer.kg:8443/hitfm64
+#EXTINF:-1 group-title="Кыргызстан",Ретро FM Кыргызстан
+https://cdn.radioplayer.kg:8443/retro64
+#EXTINF:-1 group-title="Кыргызстан",Кыргызстан Обондору
+https://cdn.radioplayer.kg:8443/obondoru64
+#EXTINF:-1 group-title="Кыргызстан",Сүйүнчү FM
+https://cdn.radioplayer.kg:8443/suiunchu64
+#EXTINF:-1 group-title="Кыргызстан",Радио Пирамида 102.5
+https://prm.volna.top/256
+#EXTINF:-1 group-title="Таджикистан",Радио Диёр
+https://c16.radioboss.fm:18234/stream
+#EXTINF:-1 group-title="Таджикистан",Радио Озоди
+https://stream.radiojar.com/mn1ukbapn3quv
+#EXTINF:-1 group-title="Россия",Европа Плюс (320)
+https://europaplus.hostingradio.ru:8014/europaplus320.mp3
+#EXTINF:-1 group-title="Россия",Европа Плюс Light
+https://europaplus.hostingradio.ru:8014/ep-light128.mp3
+#EXTINF:-1 group-title="Россия",Европа Плюс Top 40
+http://eptop128server.streamr.ru:8033/eptop128
+#EXTINF:-1 group-title="Россия",Русское Радио
+https://rusradio.hostingradio.ru/rusradio128.mp3
+#EXTINF:-1 group-title="Россия",Русское Радио Азия
+https://rusradioreg.hostingradio.ru/asia.rusradio128.mp3
+#EXTINF:-1 group-title="Россия",Русское Радио Covers
+https://rr-covers.hostingradio.ru/rrcovers96.aacp
+#EXTINF:-1 group-title="Россия",Русское Радио Советская классика
+https://rr-sovclass.hostingradio.ru/sovclass96.aacp
+#EXTINF:-1 group-title="Россия",Love Radio
+https://stream2.n340.com/12_love_28?type=.aac
+#EXTINF:-1 group-title="Россия",Радио Дача
+https://stream2.n340.com/12_dacha_28?type=.aac
+#EXTINF:-1 group-title="Россия",Радио СИ
+https://online.radioc.ru/radioc_aacplus
+#EXTINF:-1 group-title="Россия",Радио Пилот
+https://online.pilotfm.ru/pilot
+#EXTINF:-1 group-title="Россия",Радио Пилот (Пермь)
+https://online.permpilotfm.ru/PilotPermAcc
+#EXTINF:-1 group-title="Radio Paradise",Radio Paradise Main Mix
+https://stream.radioparadise.com/aac-320
+#EXTINF:-1 group-title="Radio Paradise",Radio Paradise Mellow
+https://stream.radioparadise.com/mellow-320
+#EXTINF:-1 group-title="Radio Paradise",Radio Paradise Rock
+https://stream.radioparadise.com/rock-320
+#EXTINF:-1 group-title="Radio Paradise",Radio Paradise Global
+https://stream.radioparadise.com/global-320
+#EXTINF:-1 group-title="FIP",FIP
+https://icecast.radiofrance.fr/fip-hifi.aac
+#EXTINF:-1 group-title="FIP",FIP Jazz
+https://icecast.radiofrance.fr/fipjazz-hifi.aac
+#EXTINF:-1 group-title="FIP",FIP Rock
+https://icecast.radiofrance.fr/fiprock-hifi.aac
+#EXTINF:-1 group-title="FIP",FIP Groove
+https://icecast.radiofrance.fr/fipgroove-hifi.aac
+#EXTINF:-1 group-title="FIP",FIP Reggae
+https://icecast.radiofrance.fr/fipreggae-hifi.aac
+#EXTINF:-1 group-title="FIP",FIP Nouveautés
+https://icecast.radiofrance.fr/fipnouveautes-hifi.aac
+#EXTINF:-1 group-title="Мир",KEXP (Сиэтл)
+https://kexp.streamguys1.com/kexp160.aac
+#EXTINF:-1 group-title="Мир",Radio Swiss Jazz
+https://stream.srg-ssr.ch/m/rsj/mp3_128
+#EXTINF:-1 group-title="Мир",Radio Swiss Classic
+https://stream.srg-ssr.ch/m/rsc_de/mp3_128
+#EXTINF:-1 group-title="Мир",Radio Swiss Pop
+https://stream.srg-ssr.ch/m/rsp/mp3_128
+#EXTINF:-1 group-title="Мир",Nightride FM (synthwave)
+https://stream.nightride.fm/nightride.mp3
 #EXTINF:-1 group-title="FLAC" tvg-logo="https://add-groups.com/uploads/mini/short/a7/9151_original.jpg",SECTOR Progressive FLAC (VPN RUS)
 http://89.223.45.5:8000/progressive-flac
 #EXTINF:-1 group-title="FLAC" tvg-logo="https://add-groups.com/uploads/mini/short/a7/9151_original.jpg",SECTOR Classical (VPN RUS)
@@ -76,7 +164,7 @@ http://air.verdure.net:8881/radio/192/
 #EXTINF:-1 group-title="Ambient" tvg-logo="https://i.postimg.cc/3NWY0KZV/30425588dbb82b4e0bd4dd2d5cfcc764.jpg",A_m Ambient
 https://radio.stereoscenic.com/ama-s
 #EXTINF:-1 group-title="Ambient" tvg-logo="https://i.postimg.cc/3NWY0KZV/30425588dbb82b4e0bd4dd2d5cfcc764.jpg",Lovers Only
-https://radio.stereoscenic.com/ama-shttps://14133.live.streamtheworld.com/SP_R2103906.mp3
+https://14133.live.streamtheworld.com/SP_R2103906.mp3
 #EXTINF:-1 group-title="Ambient" tvg-logo="https://i.postimg.cc/3NWY0KZV/30425588dbb82b4e0bd4dd2d5cfcc764.jpg",Cassiopeia Station
 https://centaurus.s02.radio-tochka.com:5015/stream
 #EXTINF:-1 group-title="Ambient" tvg-logo="https://i.postimg.cc/3NWY0KZV/30425588dbb82b4e0bd4dd2d5cfcc764.jpg",Psybient Sunset (MixLive)
@@ -109,8 +197,6 @@ http://ice1.lagrosseradio.info/lagrosseradio-metal-192.mp3
 https://s5.citrus3.com:8358/stream
 #EXTINF:-1 group-title="Metal" tvg-logo="https://i.postimg.cc/nr4zRjZQ/8189-5l-LPn-L.png",Idobi Howl
 http://idobihowl.idobi.com/;
-#EXTINF:-1 group-title="Metal" tvg-logo="https://i.postimg.cc/nr4zRjZQ/8189-5l-LPn-L.png",Epic Rock Radio
-https://str1.pcradio.ru/epic_rock_radio-med
 #EXTINF:-1 group-title="Metal" tvg-logo="https://i.postimg.cc/nr4zRjZQ/8189-5l-LPn-L.png",Prog Palace Radio
 https://cheetah.streemlion.com:4775/stream
 #EXTINF:-1 group-title="Metal" tvg-logo="https://i.postimg.cc/nr4zRjZQ/8189-5l-LPn-L.png",Metal shop
@@ -147,16 +233,24 @@ https://listen2.myradio24.com/4156
 https://listen1.myradio24.com/8234
 #EXTINF:-1 group-title="My Radio 24" tvg-logo="https://i.postimg.cc/QxCwpCcC/1.png",Ataman FM
 https://listen5.myradio24.com/ataman
-#EXTINF:-1 group-title="My Radio 24" tvg-logo="https://i.postimg.cc/QxCwpCcC/1.png",Dushevnoe radio
-https://listen1.myradio24.com/171028
 #EXTINF:-1 group-title="My Radio 24" tvg-logo="https://i.postimg.cc/QxCwpCcC/1.png",Mega Night RADIO
 https://listen5.myradio24.com/meganight
 #EXTINF:-1 group-title="My Radio 24" tvg-logo="https://i.postimg.cc/QxCwpCcC/1.png",TRANCE IS STAR RADIO
 https://listen7.myradio24.com/tisradio
-#EXTINF:-1 group-title="My Radio 24" tvg-logo="https://i.postimg.cc/QxCwpCcC/1.png",-ЖаRа-
-https://myradio24.org/6870
 #EXTINF:-1 group-title="My Radio 24" tvg-logo="https://i.postimg.cc/QxCwpCcC/1.png",Radio HAYK
 https://listen7.myradio24.com/radiohayk
+#EXTINF:-1 group-title="My Radio 24" tvg-logo="https://i.postimg.cc/QxCwpCcC/1.png",Best Deep FM
+https://myradio24.org/5129
+#EXTINF:-1 group-title="My Radio 24" tvg-logo="https://i.postimg.cc/QxCwpCcC/1.png",Радио Норм
+https://myradio24.org/71400
+#EXTINF:-1 group-title="My Radio 24" tvg-logo="https://i.postimg.cc/QxCwpCcC/1.png",FMD Station
+https://myradio24.org/fmd
+#EXTINF:-1 group-title="My Radio 24" tvg-logo="https://i.postimg.cc/QxCwpCcC/1.png",Неслабое радио
+https://myradio24.org/neslaboe
+#EXTINF:-1 group-title="My Radio 24" tvg-logo="https://i.postimg.cc/QxCwpCcC/1.png",Zuno Radio
+https://myradio24.org/41782
+#EXTINF:-1 group-title="My Radio 24" tvg-logo="https://i.postimg.cc/QxCwpCcC/1.png",Радио A
+https://myradio24.org/40905
 #EXTINF:-1 group-title="Record" tvg-logo="https://cdn.onlineradiobox.com/img/l/0/250.v37.png",Radio Record
 https://hls-01-radiorecord.hostingradio.ru/record-ps/96/playlist.m3u8
 #EXTINF:-1 group-title="Record" tvg-logo="https://cdn.onlineradiobox.com/img/l/0/250.v37.png",Party 24/7
@@ -309,118 +403,10 @@ https://hls-01-radiorecord.hostingradio.ru/record-naft/96/playlist.m3u8
 https://hls-01-radiorecord.hostingradio.ru/record-gast/96/playlist.m3u8
 #EXTINF:-1 group-title="Record" tvg-logo="https://cdn.onlineradiobox.com/img/l/0/250.v37.png",Симфония FM
 https://hls-01-radiorecord.hostingradio.ru/record-symph/96/playlist.m3u8
-#EXTINF:-1 group-title="1 FM" tvg-logo="https://i.postimg.cc/yx14KkcR/unnamed.png",1 FM - Back To The 50s & 60s
-http://strm112.1.fm/60s_70s_mobile_mp3
-#EXTINF:-1 group-title="1 FM" tvg-logo="https://i.postimg.cc/yx14KkcR/unnamed.png",1 FM - All Euro 80s
-http://strm112.1.fm/80s_90s_mobile_mp3
-#EXTINF:-1 group-title="1 FM" tvg-logo="https://i.postimg.cc/yx14KkcR/unnamed.png",1 FM - Absolute 90s
-http://strm112.1.fm/90s_mobile_mp3
-#EXTINF:-1 group-title="1 FM" tvg-logo="https://i.postimg.cc/yx14KkcR/unnamed.png",1 FM - Absolute Country Hits
-http://strm112.1.fm/acountry_mobile_mp3
-#EXTINF:-1 group-title="1 FM" tvg-logo="https://i.postimg.cc/yx14KkcR/unnamed.png",1 FM - Acappella
-http://strm112.1.fm/acpl_mobile_mp3
-#EXTINF:-1 group-title="1 FM" tvg-logo="https://i.postimg.cc/yx14KkcR/unnamed.png",1 FM - Adore Vocal Jazz
-http://strm112.1.fm/ajazz_mobile_mp3
-#EXTINF:-1 group-title="1 FM" tvg-logo="https://i.postimg.cc/yx14KkcR/unnamed.png",1 FM - A List 80s
-http://strm112.1.fm/back280s_mobile_mp3
-#EXTINF:-1 group-title="1 FM" tvg-logo="https://i.postimg.cc/yx14KkcR/unnamed.png",1 FM - Blues
-http://strm112.1.fm/blues_mobile_mp3
-#EXTINF:-1 group-title="1 FM" tvg-logo="https://i.postimg.cc/yx14KkcR/unnamed.png",1 FM - Bombay Beats India
-http://strm112.1.fm/bombaybeats_mobile_mp3
-#EXTINF:-1 group-title="1 FM" tvg-logo="https://i.postimg.cc/yx14KkcR/unnamed.png",1 FM - Classic Country
-http://strm112.1.fm/ccountry_mobile_mp3
-#EXTINF:-1 group-title="1 FM" tvg-logo="https://i.postimg.cc/yx14KkcR/unnamed.png",1 FM - Chillout Lounge
-http://strm112.1.fm/chilloutlounge_mobile_mp3
-#EXTINF:-1 group-title="1 FM" tvg-logo="https://i.postimg.cc/yx14KkcR/unnamed.png",1 FM - Circuit Pride
-http://strm112.1.fm/circuitpride_mobile_mp3
-#EXTINF:-1 group-title="1 FM" tvg-logo="https://i.postimg.cc/yx14KkcR/unnamed.png",1 FM - Club 1 Radio
-http://strm112.1.fm/club_mobile_mp3
-#EXTINF:-1 group-title="1 FM" tvg-logo="https://i.postimg.cc/yx14KkcR/unnamed.png",1 FM - Chillout Costa Del Ma
-http://strm112.1.fm/costadelmarchillout_mobile_mp3
-#EXTINF:-1 group-title="1 FM" tvg-logo="https://i.postimg.cc/yx14KkcR/unnamed.png",1 FM - Country One
-http://strm112.1.fm/country_mobile_mp3
-#EXTINF:-1 group-title="1 FM" tvg-logo="https://i.postimg.cc/yx14KkcR/unnamed.png",1 FM - Classic Rock Replay
-http://strm112.1.fm/crock_mobile_mp3
-#EXTINF:-1 group-title="1 FM" tvg-logo="https://i.postimg.cc/yx14KkcR/unnamed.png",1 FM - Dance One
-http://strm112.1.fm/dance_mobile_mp3
-#EXTINF:-1 group-title="1 FM" tvg-logo="https://i.postimg.cc/yx14KkcR/unnamed.png",1 FM - Deep House
-http://strm112.1.fm/deephouse_mobile_mp3
-#EXTINF:-1 group-title="1 FM" tvg-logo="https://i.postimg.cc/yx14KkcR/unnamed.png",1 FM - Disco Ball 70s-80s
-http://strm112.1.fm/disco_mobile_mp3
-#EXTINF:-1 group-title="1 FM" tvg-logo="https://i.postimg.cc/yx14KkcR/unnamed.png",1 FM - Dubstep Forward
-http://strm112.1.fm/dubstep_mobile_mp3
-#EXTINF:-1 group-title="1 FM" tvg-logo="https://i.postimg.cc/yx14KkcR/unnamed.png",1 FM - Afterbeat Electronica
-http://strm112.1.fm/electronica_mobile_mp3
-#EXTINF:-1 group-title="1 FM" tvg-logo="https://i.postimg.cc/yx14KkcR/unnamed.png",1 FM - All Times Urban Gospe
-http://strm112.1.fm/gospel_mobile_mp3
-#EXTINF:-1 group-title="1 FM" tvg-logo="https://i.postimg.cc/yx14KkcR/unnamed.png",1 FM - High Voltage
-http://strm112.1.fm/highvoltage_mobile_mp3
-#EXTINF:-1 group-title="1 FM" tvg-logo="https://i.postimg.cc/yx14KkcR/unnamed.png",1 FM - Adult Urban Hits Choice
-http://strm112.1.fm/oldschool_mobile_mp3
-#EXTINF:-1 group-title="1 FM" tvg-logo="https://i.postimg.cc/yx14KkcR/unnamed.png",1 FM - Americas Best Ballads
-http://strm112.1.fm/onelive_mobile_mp3
-#EXTINF:-1 group-title="1 FM" tvg-logo="https://i.postimg.cc/yx14KkcR/unnamed.png",1 FM - Ottos Opera House Music
-http://strm112.1.fm/opera_mobile_mp3
-#EXTINF:-1 group-title="1 FM" tvg-logo="https://i.postimg.cc/yx14KkcR/unnamed.png",1 FM - Eternal Praise Worship
-http://strm112.1.fm/praise_mobile_mp3
-#EXTINF:-1 group-title="1 FM" tvg-logo="https://i.postimg.cc/yx14KkcR/unnamed.png",1 FM - Reggae Trade
-http://strm112.1.fm/reggae_mobile_mp3
-#EXTINF:-1 group-title="1 FM" tvg-logo="https://i.postimg.cc/yx14KkcR/unnamed.png",1 FM - Bay Smooth Jazz Radio
-http://strm112.1.fm/smoothjazz_mobile_mp3
-#EXTINF:-1 group-title="1 FM" tvg-logo="https://i.postimg.cc/yx14KkcR/unnamed.png",1 FM - Destination SPA
-http://strm112.1.fm/spa_mobile_mp3
-#EXTINF:-1 group-title="1 FM" tvg-logo="https://i.postimg.cc/yx14KkcR/unnamed.png",1 FM - Absolute TOP 40 Radio
-http://strm112.1.fm/top40_mobile_mp3
-#EXTINF:-1 group-title="1 FM" tvg-logo="https://i.postimg.cc/yx14KkcR/unnamed.png",1 FM - Absolute Trance
-http://strm112.1.fm/trance_mobile_mp3
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d4626d19.jpg",1 FM
-https://stream.pcradio.ru/moya_udmurt-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d46a30a4.jpg",1 FM (Орск)
-https://stream.pcradio.ru/dfm_orsk-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c5ae944b.jpg",1 FM (Уссурийск)
-https://stream.pcradio.ru/dfm_ussur-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c5ad707a.jpg",1 FM)
-https://stream.pcradio.ru/primorvolna_lzv-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cbe6402c.jpg",12 Port
-https://stream.pcradio.ru/port_12-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d2b2df3b.jpg",140 Ударов в минуту
 https://stream.pcradio.ru/sto40_udarov_v_minutu-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d568540b.jpg",161 FM
-https://stream.pcradio.ru/hundred61_fm-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/62c306bcce2cc.jpg",164FM - Твой Регион
-https://stream.pcradio.ru/rad_sttv164-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cafa64c4.jpg",16Bit FM - Cafe
-https://stream.pcradio.ru/bit16_cafe-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cafacc2b.jpg",16Bit FM - I.D.E.A.
-https://stream.pcradio.ru/bit16_idea-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cafa05ec.jpg",16Bit FM - ProBeat
-https://stream.pcradio.ru/bit16_probeat-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d46ab538.jpg",2 (Сургут)
-https://stream.pcradio.ru/hitfm_surgut-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3e5b24e.jpg",2 FM
-https://stream.pcradio.ru/radiola_1062-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cbda4b5e.jpg",2 FM)
-https://stream.pcradio.ru/radio54_1062fm-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cd70ea1d.jpg",3 (Костомукша)
-https://stream.pcradio.ru/vtorayavolna_1023-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c903b2b5.jpg",3 FM (Самара)
-https://stream.pcradio.ru/radiola_samara-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c5ae0342.jpg",3 FM)
-https://stream.pcradio.ru/primorvolna_pzsk-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c7b3b793.jpg",32 радио
-https://stream.pcradio.ru/radio_32-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cd695817.jpg",4 (Костомукша)
-https://stream.pcradio.ru/mestnoe_1004-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d34954ea.jpg",4Dance Radio
 https://stream.pcradio.ru/for_dance-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d731d75e.jpg",5 (Казань)
-https://stream.pcradio.ru/tatarradio-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c6541c8e.jpg",5 FM
-https://stream.pcradio.ru/rad_ruada-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cbf5800d.jpg",8 (Нижний Новгород)
-https://stream.pcradio.ru/nrg_nn-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c48a80c8.jpg",8FM
-https://stream.pcradio.ru/rad_horoshee-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d2af1923.jpg",90RU
 https://stream.pcradio.ru/ru90pcradio-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d2b09bef.jpg",90s Hits
@@ -439,66 +425,26 @@ https://stream.pcradio.ru/Acid_Jazz-med
 https://stream.pcradio.ru/After_Party-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d35491e7.jpg",After Party 2
 https://stream.pcradio.ru/After_Party_2-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d5af02d3.jpg",Afterhours FM
-https://stream.pcradio.ru/afterhours-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d1d02edd.jpg",AlexFM
-https://stream.pcradio.ru/alexfmradio_tk-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d55805b6.jpg",Anison FM
-https://stream.pcradio.ru/ansion_fm-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d61d89c9.jpg",ARSU - Anime Radio
-https://stream.pcradio.ru/animeradio_su-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c924509e.jpg",Art City Radio
-https://stream.pcradio.ru/artcity-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c5bbab95.jpg",ArtRemixRadio
-https://stream.pcradio.ru/art_remix-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d4907591.jpg",Asterios
-https://stream.pcradio.ru/asterious_tm-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d4b6e387.jpg",Atm.Fm
-https://stream.pcradio.ru/atmfm_ru-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3481036.jpg",Aura Radio
 https://stream.pcradio.ru/aura_radio_pcradio-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cb1bee58.jpg",Aurum Inutile Radio
-https://stream.pcradio.ru/aurum_inutil-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cbd5644f.jpg",Baby FM
-https://stream.pcradio.ru/baby_fm-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3720851.jpg",Backstreet Boys
 https://stream.pcradio.ru/Backstreet_Boys-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d200aa91.jpg",Bad Balance
 https://stream.pcradio.ru/bad_balance-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cbf65432.jpg",BadBeatRadio
-https://stream.pcradio.ru/badbeat_16-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d344480b.jpg",Balance Radio
 https://stream.pcradio.ru/balance_radio_electro-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cbf203c2.jpg",Bananastreet
-https://stream.pcradio.ru/banana_street-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d345741d.jpg",Bargrooves Radio
 https://stream.pcradio.ru/bargrooves_pcradio-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cbb5f07b.jpg",BB-Radio
-https://stream.pcradio.ru/bbnews_ru-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d35d8c09.jpg",BDSM Radio
 https://stream.pcradio.ru/Bdsmradio-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3c120de.jpg",Best Hit
 https://stream.pcradio.ru/Best_Hit-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d27c8b6a.jpg",Big Noise
-https://stream.pcradio.ru/bignoise_club-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d05a5bd6.jpg",Billy’s Band
 https://stream.pcradio.ru/billys_band-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c758bd76.jpg",Blow Back Radio
-https://stream.pcradio.ru/blow47_com-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d367c612.jpg",Bollywood Radio
 https://stream.pcradio.ru/Bollywood-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3699ee6.jpg",Boney M.
 https://stream.pcradio.ru/BoneyM-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/62bca388d89ae.jpg",BREAKBEATZONE Radio Station
-https://stream.pcradio.ru/rad_brkbtznr-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09ca1e90a4.jpg",Buryad FM
-https://stream.pcradio.ru/buryad_fm-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d55108f4.jpg",Capital FM (Moscow FM)
-https://stream.pcradio.ru/capitalfm_moscow-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c4a4141f.jpg",Cassiopeia Station
-https://stream.pcradio.ru/cassiopeia_station-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/62bdc8048b8ff.jpg",Cassiopeia Station (Наука)
-https://stream.pcradio.ru/rad_csspsttnscnc-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d2a11f39.jpg",CD FM
 https://stream.pcradio.ru/cd_fm-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d2290577.jpg",Centr
@@ -507,178 +453,44 @@ https://stream.pcradio.ru/centr-med
 https://stream.pcradio.ru/Chocolat_fm-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d35c8e7f.jpg",Coffee FM
 https://stream.pcradio.ru/Vintazh_kafe-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d784b297.jpg",Comedy radio
-https://stream.pcradio.ru/comedy_club-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d4b68a11.jpg",Core Radio!
-https://stream.pcradio.ru/coreradio_ru-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c7136dfa.jpg",Cosmic Waves - Ambient
-https://stream.pcradio.ru/cosmicwaves_ru-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c712e215.jpg",Cosmic Waves - Chill
-https://stream.pcradio.ru/cosmicwaves_chill-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c7125a7c.jpg",Cosmic Waves - Progressive
-https://stream.pcradio.ru/cosmicwa_progress-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d73d3076.jpg",Crocus City Hall Radio
-https://stream.pcradio.ru/crocus_city-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d03cad0e.jpg",Dance Boom
-https://stream.pcradio.ru/dance_boom-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cb183b41.jpg",Dance Wave Retro!
-https://stream.pcradio.ru/dance_wave_retro-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d1e58d72.jpg",Dance Wave!
-https://stream.pcradio.ru/dance_wave-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c7622018.jpg",Dancefloor
-https://stream.pcradio.ru/dancefloor_live-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d0366e0c.jpg",Deep Box
 https://stream.pcradio.ru/deep_box-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d036eace.jpg",Deep House
 https://stream.pcradio.ru/deep_house-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c7067897.jpg",Deep One
-https://stream.pcradio.ru/rad_deepone-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d0375007.jpg",Deep Radio
 https://stream.pcradio.ru/deep_radioo-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d03944af.jpg",Deep Stream
 https://stream.pcradio.ru/deep_stream-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d03a0ac5.jpg",DeepPort
 https://stream.pcradio.ru/deepport_radio-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/629fca2d8af81.jpg",Deepzone Radio
-https://stream.pcradio.ru/rad_dpzne-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d2296e69.jpg",Deform
 https://stream.pcradio.ru/deform-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c41b660f.jpg",Delight Radio
-https://stream.pcradio.ru/rad_dlig-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cae34def.jpg",Dendy-Collection
-https://stream.pcradio.ru/dendy_collection-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c41eed34.jpg",Dens Radio Tver
-https://stream.pcradio.ru/rad_myr-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d790056e.jpg",DFM 101.2 (Москва)
-https://stream.pcradio.ru/dfm_moscow-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cf1a6dbf.jpg",DFM 104.7 (Казань)
-https://stream.pcradio.ru/dfm_kazan-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c56ceec1.jpg",DFM 106.6 (Бийск)
-https://stream.pcradio.ru/dfm_biysk-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/6216125a2ff16.jpg",DFM Avicii
-https://stream.pcradio.ru/rad_dfmvci-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c3d8b90d.jpg",DFM Chill
-https://stream.pcradio.ru/rad_dfmchll-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/627dae2d5344e.jpg",DFM Gansta Deep
-https://stream.pcradio.ru/rad_dfmgnstdp-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d417ff88.jpg",DFM Russian Dance
-https://stream.pcradio.ru/dfm_russian_dance-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d41855af.jpg",DFM Trap
-https://stream.pcradio.ru/dfm_trap-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c401d725.jpg",DFM Грустный Дэнс
-https://stream.pcradio.ru/rad_rudfgrudnc-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cf47f1da.jpg",DNB FM
-https://stream.pcradio.ru/dnbfm_ru-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c80c7fde.jpg",Donat FM - Зарубежные хиты
-https://stream.pcradio.ru/donat_whits-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c80d0208.jpg",Donat FM - Музыка СССР
-https://stream.pcradio.ru/donat_ussr-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c80d9053.jpg",Donat FM - Русская поп-музыка
-https://stream.pcradio.ru/donat_rupop-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c80b83ab.jpg",Donat FM - Русский Рок
-https://stream.pcradio.ru/donat_rusrock-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c80c0c03.jpg",Donat FM - Шансон
-https://stream.pcradio.ru/donat_shanson-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3c59751.jpg",Dream Радио
 https://stream.pcradio.ru/Dream-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cf2b7b10.jpg",Drop The Bass
-https://stream.pcradio.ru/drop_the_bass-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3c39458.jpg",Drum
 https://stream.pcradio.ru/Drum_n_Bass-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d337a7ce.jpg",Dupleks
 https://stream.pcradio.ru/Dupleks-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d2a18dea.jpg",Duplex Pop FM
 https://stream.pcradio.ru/Duplex_pop_fm-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c58a718c.jpg",Dzed Bardaitis Radio
-https://stream.pcradio.ru/dzed_bardaitis-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c4bdf5c5.jpg",Dzhon Radio
-https://stream.pcradio.ru/dzhon_radio-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cbfa4320.jpg",Edem UKV
-https://stream.pcradio.ru/edem_ukv-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d65dc735.jpg",EDM Radio
-https://stream.pcradio.ru/edmradioru-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c40b8ac7.jpg",EDM Radio
-https://stream.pcradio.ru/rad_ruedm-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3670996.jpg",Electro Dreams
 https://stream.pcradio.ru/Electrodreams-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c5c179ee.jpg",ELF Radio (Moscow)
-https://stream.pcradio.ru/elfradio_moscow-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3733d96.jpg",Eminem
 https://stream.pcradio.ru/Eminem-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cf3abab1.jpg",Enigmatic station I
-https://stream.pcradio.ru/enigmatic_su1-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cf3b66a8.jpg",Enigmatic station III
-https://stream.pcradio.ru/enigmatic_su3-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/627dae2d2ec85.jpg",Esperante Radio
-https://stream.pcradio.ru/rad_sprntrd-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c75b7a0d.jpg",Ethno Music Internet radio
-https://stream.pcradio.ru/ethnomusic_info-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3c869ae.jpg",EuroDance Hit
 https://stream.pcradio.ru/EuroDance-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d59f1b8a.jpg",EuropaRussia
-https://stream.pcradio.ru/europarussia_ru-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d49508ea.jpg",Euroradio FM - Alternative
-https://stream.pcradio.ru/euroradio_fm-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d35de0d4.jpg",Eurovision Radio
 https://stream.pcradio.ru/Eurovision-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09ccaccc82.jpg",Excite Bit
-https://stream.pcradio.ru/excitebit_vgm-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3c8d61d.jpg",Fashion Радио
 https://stream.pcradio.ru/Fashion-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d348e434.jpg",FitDance
 https://stream.pcradio.ru/fit_dance_pcradio-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c41ae9aa.jpg",FM Free
-https://stream.pcradio.ru/rad_radfree-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cbcb7817.jpg",Fomenko Fake Radio
-https://stream.pcradio.ru/fomenko_fake-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3c9a1f9.jpg",Frank Duval
 https://stream.pcradio.ru/Frank_Duval-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d1dc96b4.jpg",Freedom
-https://stream.pcradio.ru/freedom_radio-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c8ef0365.jpg",Freelance FM
-https://stream.pcradio.ru/freelance_fm-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d02ddb2f.jpg",Fresh FM 105.0
-https://stream.pcradio.ru/fresh_fm_sosna-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d36ee94b.jpg",Funky House
 https://stream.pcradio.ru/Funky_House-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d5aa4855.jpg",Game Play
-https://stream.pcradio.ru/radiogameplay_ru-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c74bd7bd.jpg",GarageFM
-https://stream.pcradio.ru/garagefm_promo-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3ca5ebf.jpg",Giga-Dance
 https://stream.pcradio.ru/Giga_Dance-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c9ee57ac.jpg",Gimadut Radio Book
-https://stream.pcradio.ru/gimadut_book-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c7f70e0e.jpg",Givin School Radiо
-https://stream.pcradio.ru/givin_school-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/62a1306be5c43.jpg",Gold Radio
-https://stream.pcradio.ru/rad_gldrad-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c714ee01.jpg",Gospel Radio Nebesa
-https://stream.pcradio.ru/gospel_nebesa-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d414d0f4.jpg",Graal Radio Future
-https://stream.pcradio.ru/graal_future-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d284a215.jpg",Graal Radio Goodtimes
-https://stream.pcradio.ru/graal_goodtimes-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d2843ce6.jpg",Graal Radio Highway
-https://stream.pcradio.ru/graal_highway-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c806e2f8.jpg",Graal Radio Melt
-https://stream.pcradio.ru/graal_melt-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d4152581.jpg",Graal Radio Sensual
-https://stream.pcradio.ru/graal_sensual-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d284f2ea.jpg",Graal Radio Space
-https://stream.pcradio.ru/graal_space-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d4b9435a.jpg",GreenMusic Radio
-https://stream.pcradio.ru/green_music_radio-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61e9c52f0c505.jpg",Grindoteka Death
-https://stream.pcradio.ru/rad_grndtkdth-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61ffcdd2ae635.jpg",Grindoteka Sludge
-https://stream.pcradio.ru/rad_grndtksldg-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61cbf4552dfde.jpg",GTF Fusion
-https://stream.pcradio.ru/rad_gtffsn-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61cbf4552f191.jpg",GTF Instrumental
-https://stream.pcradio.ru/rad_gtfnstrmntl-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c67eb8d0.jpg",GTI Radio
-https://stream.pcradio.ru/gtiradio_ru-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d343c2bb.jpg",GU Blue Радио
 https://stream.pcradio.ru/gu_blue_radio-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3433210.jpg",GU Green Радио
@@ -687,16 +499,8 @@ https://stream.pcradio.ru/gu_green_radio-med
 https://stream.pcradio.ru/gu_red_radio-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d2cb0953.jpg",Guf
 https://stream.pcradio.ru/Guf-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c63020a9.jpg",HardRockFM
-https://stream.pcradio.ru/hardrockfm_ru-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d2b74fc1.jpg",Hi-Fi
 https://stream.pcradio.ru/Hi_fi-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c7ab7a46.jpg",Hip Hop Radio
-https://stream.pcradio.ru/hiphopradio_ru-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d40df341.jpg",HipHopBy
-https://stream.pcradio.ru/hiphop_by-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61d7bc49ad562.jpg",Hit Dance
-https://stream.pcradio.ru/rad_htdnc-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d295b97a.jpg",Hit Rock FM
 https://stream.pcradio.ru/hit_rock_fm-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d296143e.jpg",Hit Zone FM
@@ -707,610 +511,80 @@ https://stream.pcradio.ru/house_bit_radio-med
 https://stream.pcradio.ru/housegroove_pcradio-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d03b0868.jpg",House radio
 https://stream.pcradio.ru/housee_radio-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/62c3eb1c56215.jpg",HyperYaderi Radio
-https://stream.pcradio.ru/rad_hprydrr-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d64b5ca4.jpg",Imagination
-https://stream.pcradio.ru/imagination_ru-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d543e90a.jpg",Instyle
-https://stream.pcradio.ru/instyleradio_ru-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cbd319a0.jpg",iRadio
-https://stream.pcradio.ru/iradio_pro-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c49e7ea7.jpg",Iskra FM
-https://stream.pcradio.ru/iskrafm_com-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09ce4d7977.jpg",JamZONE - Для Тех Кому Не По
-https://stream.pcradio.ru/jamzone_dtknp-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09ce4cfbd7.jpg",JamZONE - КАВЕРадио
-https://stream.pcradio.ru/jamzone_cover-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d362e42f.jpg",Jean Michel Jarre
 https://stream.pcradio.ru/Jean_Michel_Jarre-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d363854d.jpg",Jessica Jay
 https://stream.pcradio.ru/Jessica_Jay-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c56c4093.jpg",Jesus
-https://stream.pcradio.ru/jesuslord_ru-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c5aa8563.jpg",Karma Sound
-https://stream.pcradio.ru/karma_sound-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c7eb987c.jpg",Keygen FM
-https://stream.pcradio.ru/keygen_fm-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c4a0fb17.jpg",Kids Hits
-https://stream.pcradio.ru/kids_hits-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c5a41bae.jpg",Kids Stars
-https://stream.pcradio.ru/kids_stars-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c49355da.jpg",KIPO91
-https://stream.pcradio.ru/kipo91_ru-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09ca2e39f3.jpg",Kontinental TV
-https://stream.pcradio.ru/kontinental_tv-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c6d930e4.jpg",Kovalev FM
-https://stream.pcradio.ru/kovalev_fm-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3d20550.jpg",Krec
 https://stream.pcradio.ru/Krec-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3d2cac9.jpg",Lana Del Rey
 https://stream.pcradio.ru/Lana_Del_rey-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cc870ff0.jpg",Legend FM - Game Radio
-https://stream.pcradio.ru/legendfm_game-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cbd7e3b9.jpg",Leproradio
-https://stream.pcradio.ru/leproradio-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c7bc106b.jpg",LightRadio
-https://stream.pcradio.ru/lightra_profm-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d48474a7.jpg",Like FM 87.9
-https://stream.pcradio.ru/radiolikefm_ru-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61e9c52eeece4.jpg",Look Inside Russian Avantgarde
-https://stream.pcradio.ru/rad_grndtk-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d325c592.jpg",Louna
 https://stream.pcradio.ru/Louna-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09ce6c4a7e.jpg",Lounge Chill 1
 https://stream.pcradio.ru/lounge_chillout-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09ce6c9f0d.jpg",Lounge Chill 2
 https://stream.pcradio.ru/lounge_chillout2-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cdb6e39a.jpg",Love Is Radio
-https://stream.pcradio.ru/loveis_by-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3464291.jpg",Love Parade
 https://stream.pcradio.ru/love_parade_pcradio-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c424c790.jpg",Lradio
-https://stream.pcradio.ru/rad_irad-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cc7db464.jpg",M.Deep Radio
-https://stream.pcradio.ru/rad_mde-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c49bc5d6.jpg",Made in Russia Dance Radio
-https://stream.pcradio.ru/madeinrus_dance-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3d4197c.jpg",Madonna
 https://stream.pcradio.ru/Madonna-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c9ed12c9.jpg",Maks Radio
-https://stream.pcradio.ru/maksradio_ru-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d40c7303.jpg",Maximum - 90е
-https://stream.pcradio.ru/maximum_90s-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c6d9dee9.jpg",Maximum - Heavy Monday
-https://stream.pcradio.ru/maximum_heavymonday-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d40cd30f.jpg",Maximum - Rock Hits
-https://stream.pcradio.ru/maximum_rock-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d644ea77.jpg",Maximum 103.7 FM
-https://stream.pcradio.ru/fm_maximum-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cb1d09ac.jpg",Maximum 98.8 (Томск)
-https://stream.pcradio.ru/maximum_tomsk-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c42d9fe9.jpg",Maximum 99.2 FM (Волгоград)
-https://stream.pcradio.ru/maxi_volg-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09ccd57ac6.jpg",Maxxx Radio
-https://stream.pcradio.ru/maxxx_radio_ru-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d2badd26.jpg",Mazzy Star
 https://stream.pcradio.ru/Mazzy_Star-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d614fb24.jpg",Megapolis FM 89.5
-https://stream.pcradio.ru/megapolisfm_ru-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c711d968.jpg",Megapolis Night Radio
-https://stream.pcradio.ru/megapolis_night-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c4102ab0.jpg",Melon Radio - Alternative
-https://stream.pcradio.ru/rad_melal-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c4125a5b.jpg",Melon Radio - Lounge
-https://stream.pcradio.ru/rad_melru-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3d59288.jpg",Metallica
 https://stream.pcradio.ru/Metallica-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/627dae2d48bb5.jpg",MFM 105.0 (Гродно)
-https://stream.pcradio.ru/rad_mfm105fmb-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61d7bc49b4fd3.jpg",MFM Russia
-https://stream.pcradio.ru/rad_mfmrss-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c3f798a1.jpg",Minibar
-https://stream.pcradio.ru/rad_mnbr-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d344a7d1.jpg",Minimal Techno
 https://stream.pcradio.ru/minimal_techno_pcradio-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cf0348fe.jpg",Minsk House
-https://stream.pcradio.ru/minsk_house_by-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d4b9d604.jpg",Mix FM (Хабаровск)
-https://stream.pcradio.ru/mixfmonline_ru-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d33884e7.jpg",Mix Party
 https://stream.pcradio.ru/MixParty-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c6f41362.jpg",Mixadance Fm
-https://stream.pcradio.ru/mixadance_fm-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cdb34ea6.jpg",Mixadance Jazz
-https://stream.pcradio.ru/mixadance_jazz-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cba9496a.jpg",MixCult - Main
-https://stream.pcradio.ru/mixcult_main-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cba9a7bb.jpg",MixCult - Spitzer
-https://stream.pcradio.ru/mixcult_spitzer-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c4cf25ad.jpg",Modul FM
-https://stream.pcradio.ru/modul_fm-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c4e0bf8b.jpg",Monaco FM
-https://stream.pcradio.ru/monacofm_ru-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d047bc8f.jpg",Monte Carlo Lounge
-https://stream.pcradio.ru/montecarlo_cf-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cc838ce4.jpg",MotoRadio.Online
-https://stream.pcradio.ru/motoradio-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d2bb8305.jpg",Mr. Credo
 https://stream.pcradio.ru/mr_CREDO-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d344fe51.jpg",MT Радио
 https://stream.pcradio.ru/mt_pcradio-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d669ae0d.jpg",Music In Paradise
-https://stream.pcradio.ru/musicinparadise_ru-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d540c8ed.jpg",Musical Decadence
-https://stream.pcradio.ru/musicaldecadence_ru-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c3ff0c4d.jpg",NAGO Radio V.2.0
-https://stream.pcradio.ru/rad_runafnrlsk-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d61de2a8.jpg",Nami
-https://stream.pcradio.ru/radio_nami-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c584f2df.jpg",NDH FM Online
-https://stream.pcradio.ru/ndh_fm-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c3f1eefe.jpg",NDRadio
-https://stream.pcradio.ru/rad_nshdl-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/627dae2d3c2a0.jpg",NETradioWOT
-https://stream.pcradio.ru/rad_ntrdb-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d636954d.jpg",NG Radio Show
-https://stream.pcradio.ru/ngradioshowrussia_org-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d6619f0f.jpg",Noise FM
-https://stream.pcradio.ru/noisefmru-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d2155f0e.jpg",Noize MC
 https://stream.pcradio.ru/noize_mc-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d481cc9e.jpg",Nomercy Radio
-https://stream.pcradio.ru/nomercy_radio-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d6f1bbb5.jpg",Nostalgia FM 98.6
-https://stream.pcradio.ru/nostalgiafm_986-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c68531be.jpg",Nostalgie (Махачкала)
-https://stream.pcradio.ru/rad_nost-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d61ac3ea.jpg",NRJ FM (Energy FM)
-https://stream.pcradio.ru/energyfm_ru-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cea881c1.jpg",NRJ FM (Санкт-Петербург)
-https://stream.pcradio.ru/energy_spb-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09ca388199.jpg",Nu Euphoria Trance Radio
-https://stream.pcradio.ru/nu_euphoria-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09ce6e68cd.jpg",Office Chillout 1
 https://stream.pcradio.ru/office_chillout1-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09ce6a4ba4.jpg",Office Chillout 2
 https://stream.pcradio.ru/office_chillout2-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d47ebd54.jpg",OkoloJazza
-https://stream.pcradio.ru/okolojazza_radio-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cf307fc0.jpg",OK-радио (Калининград)
-https://stream.pcradio.ru/ok_radio_kal-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d2b0f19f.jpg",OldTime Radio
 https://stream.pcradio.ru/oldtimeradiopcradio-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d489da59.jpg",Oldxit (Олдхит)
-https://stream.pcradio.ru/oldxit_ru-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c697cb57.jpg",Olegator-FM
-https://stream.pcradio.ru/olegator_fm-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d47794c7.jpg",Omdaru Visual Neoclassical
-https://stream.pcradio.ru/omdaru_visual_neo-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d35e92d1.jpg",Opera Radio
 https://stream.pcradio.ru/Opera_radio-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c67bf9d5.jpg",Orgasma
-https://stream.pcradio.ru/orgasma_main-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c4b876c3.jpg",Orgasma - Relaxforyou
-https://stream.pcradio.ru/orgasma_relax4u-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c67cdfde.jpg",Orgasma Black
-https://stream.pcradio.ru/orgasma_black-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d719fc01.jpg",Orgasma Late
-https://stream.pcradio.ru/orgasma_late-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d35eeaa6.jpg",Papua Radio
 https://stream.pcradio.ru/PapuaRadio-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d03ba434.jpg",Party Maker
 https://stream.pcradio.ru/party_maker_radio-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d34a7822.jpg",Piano Relax Radio
-https://stream.pcradio.ru/piano_relax_radio_pcradio-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d34a0456.jpg",Piano радио
 https://stream.pcradio.ru/piano_radio_pcradio-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d4bdd892.jpg",Pilot FM
-https://stream.pcradio.ru/pilotfm_com-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d368bbea.jpg",Pink Floyd
 https://stream.pcradio.ru/Pink_Floyd-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d272a982.jpg",Plazma
 https://stream.pcradio.ru/plazma-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3e83668.jpg",Polygon.FM
-https://stream.pcradio.ru/polygon_fm-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3dc0e13.jpg",Pop Club
 https://stream.pcradio.ru/Pop_Club-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c3f55931.jpg",POWER FM (Россия)
-https://stream.pcradio.ru/rad_rupwr-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cba8e14e.jpg",PRG Radio
-https://stream.pcradio.ru/prgradio_com-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61cbf4552cf26.jpg",ProficaMag - магазин красоты
-https://stream.pcradio.ru/proficamag-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d347a644.jpg",Progressive FM
 https://stream.pcradio.ru/progressive_fm_pcradio-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d033482b.jpg",Promo DJ - 186mph
-https://stream.pcradio.ru/promo_186mph-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d40b8f81.jpg",Promo DJ - 300 kmh
-https://stream.pcradio.ru/promo_300kmh-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d40a320a.jpg",Promo DJ - Channel 5
-https://stream.pcradio.ru/promo_channel5-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d40b1a6e.jpg",Promo DJ - Deep
-https://stream.pcradio.ru/promo_deep-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d03243da.jpg",Promo DJ - Full Moon
-https://stream.pcradio.ru/promo_full_moon-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d0342bc7.jpg",Promo DJ - Mini
-https://stream.pcradio.ru/promo_mini-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d030fcb6.jpg",Promo DJ - Nu
-https://stream.pcradio.ru/promo_nu-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d03525f2.jpg",Promo DJ - Old-School
-https://stream.pcradio.ru/promo_old_school-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d034b102.jpg",Promo DJ - Pop
-https://stream.pcradio.ru/promo_pop-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d0357ebe.jpg",Promo DJ - Strange
-https://stream.pcradio.ru/promo_strange-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d033a429.jpg",Promo DJ - Too Deep
-https://stream.pcradio.ru/promo_too_deep-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d0316fd3.jpg",Promo DJ - Too Nu
-https://stream.pcradio.ru/promo_too_nu-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d40a9c27.jpg",Promo DJ - Top 100
-https://stream.pcradio.ru/promo_top100-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d032d018.jpg",Promo DJ - Vata
-https://stream.pcradio.ru/promo_vata-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d031c8df.jpg",Promo DJ - Yo
-https://stream.pcradio.ru/promo_yo-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d03085f3.jpg",Promo DJ - Dubstep
-https://stream.pcradio.ru/promo_dubstep-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c669162a.jpg",Promo DJ - Klubb
-https://stream.pcradio.ru/promo_klubb-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c3f8ba40.jpg",Queer HD Radio
-https://stream.pcradio.ru/rad_qrhd-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d62b839e.jpg",Radio 13
-https://stream.pcradio.ru/radio13_ru-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c425ac61.jpg",Radio 19-22
-https://stream.pcradio.ru/rad_19-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c70c8d20.jpg",Radio 4you
-https://stream.pcradio.ru/fouryou_bel-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c58574b8.jpg",Radio 97 (Радио 97)
-https://stream.pcradio.ru/radio97_net-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/62bc957a6ed10.jpg",Radio 9Plus
-https://stream.pcradio.ru/rad_rd9plsr-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/627dae2d4270d.jpg",Radio Air TOUCH
-https://stream.pcradio.ru/rad_rdrtch-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c6200bf8.jpg",Radio ANNA-News
-https://stream.pcradio.ru/anna_news-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d792a73d.jpg",Radio Cafe
-https://stream.pcradio.ru/radio_cafe-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c3e1bb4d.jpg",Radio Cafe (Москва)
-https://stream.pcradio.ru/rad_mgcfrd-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c58bd2fd.jpg",Radio Caprice - 1990s Collection
-https://stream.pcradio.ru/caprice_90s-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c7fbb84b.jpg",Radio Caprice - Breakcore
-https://stream.pcradio.ru/caprice_breakcore-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cca520f6.jpg",Radio Caprice - Classical Choral / Vocal
-https://stream.pcradio.ru/caprice_claschoral-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cca43ced.jpg",Radio Caprice - Classical Crossover
-https://stream.pcradio.ru/caprice_classcross-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cbbb99b2.jpg",Radio Caprice - Drum and Bass
-https://stream.pcradio.ru/caprice_dnb-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c58b1a00.jpg",Radio Caprice - FuturePop
-https://stream.pcradio.ru/caprice_futpop-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61c57570c01d6.jpg",Radio Caprice - Glam Rock / Metal
-https://stream.pcradio.ru/rad_cpglm-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c56965e9.jpg",Radio Caprice - Instrumental
-https://stream.pcradio.ru/caprice_instrum-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cb2f3fdc.jpg",Radio Caprice - Melodic Black Metal
-https://stream.pcradio.ru/caprice_mbm-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d48d551d.jpg",Radio Caprice - Minimal Techno
-https://stream.pcradio.ru/caprice_minitech-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c8d003d6.jpg",Radio Caprice - Neoclassical Metal
-https://stream.pcradio.ru/caprice_neoclmetal-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cca4b276.jpg",Radio Caprice - Neoclassical music
-https://stream.pcradio.ru/caprice_neoclass-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cdb2bad4.jpg",Radio Caprice - Power Metal
-https://stream.pcradio.ru/caprice_powermetal-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c404ed0b.jpg",Radio Caprice - Psychobilly
-https://stream.pcradio.ru/rad_psychcap-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c408d5d8.jpg",Radio Caprice - Pumping House
-https://stream.pcradio.ru/rad_rupmphs-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cca81246.jpg",Radio Caprice - Spacesynth - Synthdance
-https://stream.pcradio.ru/radcap_spacesynth-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d1d2d506.jpg",Radio Caprice - Uplifiting Trance
-https://stream.pcradio.ru/caprice_uplift_trance-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09ccd19b3e.jpg",Radio Caprice - Witch House
-https://stream.pcradio.ru/caprice_witchhouse-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cbf40db7.jpg",Radio Caprice - Русский Панк Рок
-https://stream.pcradio.ru/caprice_ruspunk-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c8dd46c4.jpg",Radio Caprice - Русский Постшансон
-https://stream.pcradio.ru/caprice_postshans-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c8dd9bb9.jpg",Radio Caprice - Русский шансон
-https://stream.pcradio.ru/caprice_russhans-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09ce9ed2bd.jpg",Radio Caprice - Dark Psytrance
-https://stream.pcradio.ru/caprice_darkpsy-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cdb7ca01.jpg",Radio Caprice - NeuroFunk/TechnoID
-https://stream.pcradio.ru/caprice_neurofunk-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09ceb3170a.jpg",Radio Caprice - Русская народная
-https://stream.pcradio.ru/caprice_rusfolk-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/621c240066bb2.jpg",Radio Deepa.Net - 90 Hits
-https://stream.pcradio.ru/rad_rddp90-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cf2ad86d.jpg",Radio Essential
-https://stream.pcradio.ru/radioessential-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/627dae2d5d663.jpg",Radio Go Light
-https://stream.pcradio.ru/rgo_light-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c75bd00f.jpg",Radio Jah (Радио Джа)
-https://stream.pcradio.ru/radiojah_ru-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c5b9a2d8.jpg",Radio LUCH!
-https://stream.pcradio.ru/luch_exclam-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cbf90393.jpg",Radio Metro 102.4
-https://stream.pcradio.ru/metro_1024-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/627dae2d5a751.jpg",Radio Office
-https://stream.pcradio.ru/rad_rdffc-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09ca0228ac.jpg",Radio Plato
-https://stream.pcradio.ru/rad_bypla-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09ccbed411.jpg",Radio Province
-https://stream.pcradio.ru/rad_ruprovince-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c64b0ce7.jpg",Radio Sharmanka
-https://stream.pcradio.ru/sharmanka_moz-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/627dae2d07ebb.jpg",Radio SPB1
-https://stream.pcradio.ru/rad_rdspb1r-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c4bedcbc.jpg",Radio Tourist
-https://stream.pcradio.ru/tourist_ru-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61ef1414c1559.jpg",Radio Under
-https://stream.pcradio.ru/rad_rdnde-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c4c08eda.jpg",Radio VEGA
-https://stream.pcradio.ru/vegaradio_ru-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/628d02d3e714e.jpg",RADIO24.RU
-https://stream.pcradio.ru/rad_rd24r-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/627dae2d59715.jpg",RadioDeepa.Net - 90 Hits
-https://stream.pcradio.ru/rad_dpnt90hts-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c4974d72.jpg",RadioDeepa.Net - Disco (RDN)
-https://stream.pcradio.ru/deepa_discohouse-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c497b0b2.jpg",RadioDeepa.Net - DnB (RDN)
-https://stream.pcradio.ru/deepa_dnb-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c4968a52.jpg",RadioDeepa.Net - Electro (RDN)
-https://stream.pcradio.ru/deepa_electro-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c4825f77.jpg",RadioDeepa.Net – House
-https://stream.pcradio.ru/deepa_house-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c496e228.jpg",RadioDeepa.Net - Progressive (RDN)
-https://stream.pcradio.ru/deepa_progressive-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c8cd9399.jpg",RadioDeepa.Net FM (RDN)
-https://stream.pcradio.ru/deepanet_fm-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d04337b5.jpg",Radiogora Electro
-https://stream.pcradio.ru/radiogora_electro-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d47f2d2a.jpg",Radiolife
-https://stream.pcradio.ru/radiolife_su-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61dfee02e6f3e.jpg",RadioMinor - Russian Pop Music
-https://stream.pcradio.ru/rad_mnr-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c5874695.jpg",RadioMIX
-https://stream.pcradio.ru/radiomix_dance-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/62ba40b768b31.jpg",RadioSpinner - Buddha Bar Сhill
-https://stream.pcradio.ru/rad_bddhbrchll-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/6208c6f423e75.jpg",RadioSpinner - Chillstep
-https://stream.pcradio.ru/rad_spnrchllstp-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c3f66331.jpg",RadioSpinner - Deep House Box
-https://stream.pcradio.ru/rad_spnrdphbx-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c404437f.jpg",RadioSpinner - LoFi Hip-Hop
-https://stream.pcradio.ru/rad_spnnrlf-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c3f48f9f.jpg",RadioSpinner - Pop Cover Hit
-https://stream.pcradio.ru/rad_spnnrcvrhts-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c40599a8.jpg",RadioSpinner – Супер Дискач 90-х
-https://stream.pcradio.ru/rad_spinnersupdiscach-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d047460b.jpg",RadioStar Five
-https://stream.pcradio.ru/radio_star5-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cbb59cdd.jpg",RCM Deep FM
-https://stream.pcradio.ru/rcm_deep_fm-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d640d8d6.jpg",Real FM
-https://stream.pcradio.ru/radioreal_ru-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c8f48acc.jpg",Real FM Lights
-https://stream.pcradio.ru/realfmpro_lights-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cc7d5a78.jpg",RealFM
-https://stream.pcradio.ru/realfm_spb-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cb1ca6b9.jpg",RealFM Relax
-https://stream.pcradio.ru/realfmsp_relax-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cbbf2019.jpg",Record (Казань)
-https://stream.pcradio.ru/record_kazan-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cae9832f.jpg",Record 104.0 FM (Тольятти)
-https://stream.pcradio.ru/record_tolyatti-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c9f53ee9.jpg",Record 1970-е
-https://stream.pcradio.ru/record_70s-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09ca32f986.jpg",Record 2-Step
-https://stream.pcradio.ru/record_2step-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61ffcdd2ac869.jpg",Record 60
-https://stream.pcradio.ru/rad_rcrd60dnc-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61ffdafa4020e.jpg",Record Ambient
-https://stream.pcradio.ru/rad_rcrdmbnt-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d6541693.jpg",Record Black
-https://stream.pcradio.ru/record_yo-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d72d7aad.jpg",Record Breaks
-https://stream.pcradio.ru/record_breaks-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d72de64d.jpg",Record Chillout
-https://stream.pcradio.ru/record_chillout-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c3dc63af.jpg",Record Christmas
-https://stream.pcradio.ru/rad_rcrchrstms-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61dfee02f0f23.jpg",Record Complextro
-https://stream.pcradio.ru/rad_rcrdcmplxtr-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d72d0d4b.jpg",Record Dancecore
-https://stream.pcradio.ru/record_dancecore-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09ca313416.jpg",Record Darkside
-https://stream.pcradio.ru/record_darkside-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d64da9d5.jpg",Record Deep
-https://stream.pcradio.ru/radiorecord_deep-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09ca353b6d.jpg",Record Disco/Funk
-https://stream.pcradio.ru/record_disfunk-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c9f6cb28.jpg",Record DnB Classics
-https://stream.pcradio.ru/record_dnb-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/621c24006f0f5.jpg",Record Dream Pop
-https://stream.pcradio.ru/rad_rcrddrmpp-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d6517cf3.jpg",Record Dubstep
-https://stream.pcradio.ru/record_dubstep-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09ca32469f.jpg",Record EDM Classic
-https://stream.pcradio.ru/record_edmhits-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cbbd98aa.jpg",Record Electro
-https://stream.pcradio.ru/record_electro-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09ca342a23.jpg",Record Eurodance
-https://stream.pcradio.ru/record_eurdance-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cc8e8074.jpg",Record Future Bass
-https://stream.pcradio.ru/record_futbass-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d1d69b68.jpg",Record Future House
-https://stream.pcradio.ru/record_futurehouse-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cf03f81b.jpg",Record GOA/PSY
-https://stream.pcradio.ru/record_psy_goa-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09ce9e1487.jpg",Record Gold
-https://stream.pcradio.ru/record_gold-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cc906449.jpg",Record Hard Bass
-https://stream.pcradio.ru/record_hbass-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d72cba46.jpg",Record Hardstyle
-https://stream.pcradio.ru/record_hardstyle-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09ca31ec85.jpg",Record House Classics
-https://stream.pcradio.ru/record_hoclas-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09ca30d14b.jpg",Record Hypnotic
-https://stream.pcradio.ru/record_hypnotic-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c633a1ad.jpg",Record Innocence
-https://stream.pcradio.ru/record_innocence-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c9f6525d.jpg",Record Jungle
-https://stream.pcradio.ru/record_jungle-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c414cb49.jpg",Record Liquid Funk
-https://stream.pcradio.ru/rad_liqrec-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d64d04de.jpg",Record Megamix
-https://stream.pcradio.ru/radiorecord_mega-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d71936d6.jpg",Record Minimal/Tech
-https://stream.pcradio.ru/record_minimal-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09ca2f1c68.jpg",Record Neurofunk
-https://stream.pcradio.ru/record_neurofunk-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d652b84b.jpg",Record Old School
-https://stream.pcradio.ru/record_pump-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c3de3cec.jpg",Record Organic
-https://stream.pcradio.ru/rad_rcrdrgnc-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c3f2a0bf.jpg",Record Party 24/7
-https://stream.pcradio.ru/rad_rcrprt24-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/627dae2d10a34.jpg",Record Phonk
-https://stream.pcradio.ru/rcrdphnk-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d65f1d40.jpg",Record Rap Hits
-https://stream.pcradio.ru/record_raphits-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d1d7154c.jpg",Record Rave FM
-https://stream.pcradio.ru/record_rave_fm-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cc8ee4d5.jpg",Record Remix
-https://stream.pcradio.ru/record_remix-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d65326f5.jpg",Record Rock
-https://stream.pcradio.ru/record_rock-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09ca33c68a.jpg",Record Russian Gold
-https://stream.pcradio.ru/record_rusgold-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c4001e6f.jpg",Record Tech House
-https://stream.pcradio.ru/rad_rectchnhos-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c4cdc699.jpg",Record Techno
-https://stream.pcradio.ru/record_techno-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09ca34dc49.jpg",Record Technopop
-https://stream.pcradio.ru/record_techpop-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09ca30456a.jpg",Record Tecktonik
-https://stream.pcradio.ru/record_tecktonik-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c4e79055.jpg",Record Trancehouse
-https://stream.pcradio.ru/record_tranhouse-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09ce9be9ff.jpg",Record Tropical
-https://stream.pcradio.ru/record_trop-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09ca319141.jpg",Record Uplifting
-https://stream.pcradio.ru/record_uplift-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c8dcf299.jpg",Record Веснушка FM
-https://stream.pcradio.ru/record_vesnush-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cc901156.jpg",Record Гастарбайтер
-https://stream.pcradio.ru/record_gast-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d78b5f18.jpg",Record Гоп FM
-https://stream.pcradio.ru/record_gopfm-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d65381d0.jpg",Record Медляк FM
-https://stream.pcradio.ru/record_medlyak-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09ce9c5fb6.jpg",Record Нафталин FM
-https://stream.pcradio.ru/record_naft-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/62910ec624015.jpg",Record Нулевых
-https://stream.pcradio.ru/rad_rcrd00-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cbbd43e9.jpg",Record Симфония FM
-https://stream.pcradio.ru/record_symph-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d650fb6c.jpg",Record Супердискотека 90-х
-https://stream.pcradio.ru/record_superdisco-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d218d2a4.jpg",Red Hot Chili Peppers
 https://stream.pcradio.ru/red_hot_chili_peppers-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d615e8d8.jpg",Relax FM (Москва)
-https://stream.pcradio.ru/relax_fm_ru-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61d7bc49c23d7.jpg",Relax FM Christmas
-https://stream.pcradio.ru/rad_rlxfmchrstms-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d64208af.jpg",Relax FM Gold
-https://stream.pcradio.ru/relax_fm_gold-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d632c7b0.jpg",Relax FM Jazz
-https://stream.pcradio.ru/relax_fm_jazz-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d6414c39.jpg",Relax FM Latino
-https://stream.pcradio.ru/relax_fm_latino-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d58e1a48.jpg",Relax FM Life
-https://stream.pcradio.ru/relax_fm_life-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d6692645.jpg",Relax FM Nature
-https://stream.pcradio.ru/relax_fm_nature-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c3e68b59.jpg",Remix FM
-https://stream.pcradio.ru/rad_rmxfm-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c74235fa.jpg",Republic Radio 102.4
-https://stream.pcradio.ru/republic_radio-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d56c2852.jpg",Revolution Radio
-https://stream.pcradio.ru/revolutionradio_ru-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c4d2c6af.jpg",Rock
-https://stream.pcradio.ru/rnr_fm-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d78be960.jpg",Rock FM 95.2
-https://stream.pcradio.ru/rockfm_moscow-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d2a7abcb.jpg",Rock Mania FM
 https://stream.pcradio.ru/Rock_maniy_fm-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/629fd22a2c0a5.jpg",Rock Space Station
-https://stream.pcradio.ru/rad_rckspcsttn-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c7e6f5a9.jpg",Rock станция - Cover 18+
-https://stream.pcradio.ru/rock_station_cover-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c49ee524.jpg",RockEusRoll Irratia
-https://stream.pcradio.ru/rad_rocke-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c7ea41a1.jpg",RockTime Radio
-https://stream.pcradio.ru/rocktime_ru-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3dec2dd.jpg",Romantic Радио
 https://stream.pcradio.ru/Romantic-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d793e210.jpg",Romantika
-https://stream.pcradio.ru/romantica-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cd8bf0f5.jpg",RoyalRadio 98.6 FM
-https://stream.pcradio.ru/royal_radio986-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3e03d27.jpg",RU музыка
 https://stream.pcradio.ru/RU_Music-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d35d1e0c.jpg",Run FM
 https://stream.pcradio.ru/Dlja_bega-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cbddcfd2.jpg",S13 Radio
-https://stream.pcradio.ru/s13_grodno-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d37b2784.jpg",Sax and Love
 https://stream.pcradio.ru/Saxophone-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d6401afc.jpg",Sector Progressive
-https://stream.pcradio.ru/sector_progressive-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d58ebe85.jpg",Sector Space
-https://stream.pcradio.ru/sector_space-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cbc09b5a.jpg",Seven Skies Radio 1
-https://stream.pcradio.ru/sevenskies_1-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cbc12f89.jpg",Seven Skies Radio 2
-https://stream.pcradio.ru/sevenskies_2-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cbc1a230.jpg",Seven Skies Radio 3
-https://stream.pcradio.ru/sevenskies_3-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d274379f.jpg",Smash!!
 https://stream.pcradio.ru/smash-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/627dae2d4ebe8.jpg",Soho FM
-https://stream.pcradio.ru/rad_shfm-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/627dae2d359f3.jpg",Soul Radio
-https://stream.pcradio.ru/rad_slrad-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d567afbc.jpg",Soulplay Radio
-https://stream.pcradio.ru/soulplay_ru-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c4856cbc.jpg",Space Radio 24/7 by Kayla
-https://stream.pcradio.ru/rad_1spac-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cca7bc12.jpg",SpaceSynth RU
-https://stream.pcradio.ru/space_synth_ru-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d31f2df4.jpg",Spice Girls
 https://stream.pcradio.ru/Spice_Girls-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3488b42.jpg",Spirit FM
 https://stream.pcradio.ru/spirit_radio_pcradio-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cbac9067.jpg",Sputnik Mundo
-https://stream.pcradio.ru/sputnik_mundo-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cbbbed7e.jpg",SpyNetStation - Dark Side
-https://stream.pcradio.ru/spynet_dark-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c3f3483f.jpg",Sticker FM
-https://stream.pcradio.ru/rad_stckrfm-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c5901a88.jpg",Story FM
-https://stream.pcradio.ru/storyru-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cb0d0949.jpg",Studio 21
-https://stream.pcradio.ru/studio21_ru-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d54a431c.jpg",Synth Radio
-https://stream.pcradio.ru/synth_radio_ru-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d34bb84d.jpg",Talisman
 https://stream.pcradio.ru/Talisman-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d582396c.jpg",Tanz FM
-https://stream.pcradio.ru/tanzfm_ru-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c73ee60b.jpg",Technocafe
-https://stream.pcradio.ru/technocafe_ol-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cb106d61.jpg",TFM
-https://stream.pcradio.ru/tfm_belarus-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d2749e44.jpg",The Chemodan 18+
 https://stream.pcradio.ru/the_chemodan-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3473491.jpg",Tool Room
@@ -1321,96 +595,16 @@ https://stream.pcradio.ru/top_100_love-med
 https://stream.pcradio.ru/TOP100RUS-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d35aad9f.jpg",Top 200
 https://stream.pcradio.ru/Top_200-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/6291264e3d423.jpg",True Colors Radio
-https://stream.pcradio.ru/rad_trclrsrdr-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d48da8f3.jpg",Ulitka
-https://stream.pcradio.ru/radio_ulitka-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cbcc4d3d.jpg",Ultima.FM
-https://stream.pcradio.ru/ultima_fm-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d72a7ad2.jpg",Ultra
-https://stream.pcradio.ru/radio_ultra-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d54a9556.jpg",ultRadio
-https://stream.pcradio.ru/ultradio_ru-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cb12ff87.jpg",UltraPlay
-https://stream.pcradio.ru/ultraplay_tk-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d2c52cd7.jpg",Uma2rmaH (Уматурман)
 https://stream.pcradio.ru/Uma2rmaH-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/6208c6f419738.jpg",Unistar (Минск)
-https://stream.pcradio.ru/rad_nstrb-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cea0904d.jpg",Ural Sound FM
-https://stream.pcradio.ru/uralsound_fm-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cc7e113c.jpg",Vanilla FM
-https://stream.pcradio.ru/vanilla_fm-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/62910ec60f029.jpg",Voices of the Univerce
-https://stream.pcradio.ru/rad_csspvcsnvrc-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cbc2167a.jpg",WalconFM
-https://stream.pcradio.ru/walcon_fm-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d4c4fdc1.jpg",Wargaming FM - Основной (только музыка)
-https://stream.pcradio.ru/wargaming_fm_2-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cea6e1c1.jpg",Wasteland Radio
-https://stream.pcradio.ru/wasteland_radio-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/627dae2d1994e.jpg",Wow Music
-https://stream.pcradio.ru/rad_wwmscr-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c3f90dea.jpg",Wow Music Chillout
-https://stream.pcradio.ru/rad_wwchllt-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61ffdafa39c82.jpg",Wow Music Cover
-https://stream.pcradio.ru/rad_wwcvr-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61f25e524441c.jpg",Wow Music Gold
-https://stream.pcradio.ru/rad_wwgld-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c3f3b2bc.jpg",Wow Music Hip-Hop
-https://stream.pcradio.ru/rad_wwmschphp-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c3faf716.jpg",Wow Music Top50
-https://stream.pcradio.ru/rad_wwtp50-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61ffdafa36a8d.jpg",Wow Music Urban
-https://stream.pcradio.ru/rad_wwrbn-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61ffdafa3e979.jpg",Wow Music Русская нетленка
-https://stream.pcradio.ru/rad_wwrsskyntlnk-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c3f5a9ae.jpg",Wow Music Русское
-https://stream.pcradio.ru/rad_wwrssky-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d346b103.jpg",Z Electro
 https://stream.pcradio.ru/zelectro_pcradio-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c4e72eb4.jpg",Zero Music
-https://stream.pcradio.ru/zeromusic-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09ce600705.jpg",Zефир FM
-https://stream.pcradio.ru/zefir_fm-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c42782a1.jpg",Абсолют Парк радио
-https://stream.pcradio.ru/rad_abso-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d73b1deb.jpg",АвтоРадио
-https://stream.pcradio.ru/avtoradio-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c48722d1.jpg",Авторадио (Иркутск)
-https://stream.pcradio.ru/avtoradio_irkut-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09ca1e3ca9.jpg",АвтоРадио (Минск)
-https://stream.pcradio.ru/avtoradio_by-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cd762c38.jpg",Авторадио (Нижний Новгород)
-https://stream.pcradio.ru/avtoradio_nn-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cf3dee39.jpg",Авторадио (Санкт-Петербург)
-https://stream.pcradio.ru/avtoradio_spb-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c4c0e37f.jpg",Авторадио (Хабаровск)
-https://stream.pcradio.ru/avtoradio_habar-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d322a448.jpg",Агата Кристи
 https://stream.pcradio.ru/Agata_Kristi-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c5c2cd24.jpg",Азбука молитвы
-https://stream.pcradio.ru/azbuka_molitvy-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c5a18906.jpg",Академия Stars
-https://stream.pcradio.ru/akademia_stars-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d22665a2.jpg",Аквариум
 https://stream.pcradio.ru/akvarium-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d2ceeaee.jpg",Акула
 https://stream.pcradio.ru/Akula-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d29e5c21.jpg",Акунин - История Российского государства
-https://stream.pcradio.ru/akunin_history-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d29bcf5e.jpg",Акунин - Приключения магистра
-https://stream.pcradio.ru/akunin_magistr-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d299982f.jpg",Акунин - Приключения Э. Фандорина
-https://stream.pcradio.ru/Akunin_Erast-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d29c4cf6.jpg",Акунин - Провинціальный детективъ
-https://stream.pcradio.ru/akunin_pelagia-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d29d06d5.jpg",Акунин - Смерть на брудершафт
-https://stream.pcradio.ru/akunin_brudershaft-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d29de6cd.jpg",Акунин - цикл Жанры
-https://stream.pcradio.ru/akunin_genres-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d046cd28.jpg",Алания FM
-https://stream.pcradio.ru/alania_fm-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d32916ed.jpg",Александр Вертинский
 https://stream.pcradio.ru/Aleksandr_Vertinskij-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d2ac6cbc.jpg",Александр Малинин
@@ -1435,56 +629,30 @@ https://stream.pcradio.ru/alena_sviridova-med
 https://stream.pcradio.ru/Alisa-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3bbfc43.jpg",Алла Пугачева
 https://stream.pcradio.ru/Alla_Pugacheva-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09ceb3890a.jpg",Алмазный край
-https://stream.pcradio.ru/rad_alros-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3bca113.jpg",Алсу
 https://stream.pcradio.ru/Alsu-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d29d7d2d.jpg",Анатолий Брусникин (Борис Акунин)
-https://stream.pcradio.ru/brusnikin-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d339aeb0.jpg",Андрей Бандера
 https://stream.pcradio.ru/Andrej_Bandera-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d1fc4b01.jpg",Андрей Губин
 https://stream.pcradio.ru/andrey_gubin-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d20c5198.jpg",Андрей Князев (КняZz)
 https://stream.pcradio.ru/knyazz-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d059a435.jpg",Ансамбль Мещерина (ЭМИ)
-https://stream.pcradio.ru/ansambl_mesherina-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3e71d3b.jpg",Аплюс Rock
-https://stream.pcradio.ru/aplus_rock-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3bcf7cf.jpg",Ария
 https://stream.pcradio.ru/Aria-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d2ce9446.jpg",Аркадий Северный
 https://stream.pcradio.ru/Arkadij_Severnyj-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d28d4de1.jpg",Армейские песни 18+
 https://stream.pcradio.ru/Armejskie_pesni-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d470a5ba.jpg",Архангельск)
-https://stream.pcradio.ru/r29_arkh-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c68c538d.jpg",Архив Радио России
-https://stream.pcradio.ru/radiorus_arc-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d6158385.jpg",АссА
-https://stream.pcradio.ru/radioassa_ru-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d225f0a3.jpg",А-Студио
 https://stream.pcradio.ru/a_studio-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c8f678dc.jpg",Атаман FM
-https://stream.pcradio.ru/ataman_fm-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d4bd72bb.jpg",Атмосфера
-https://stream.pcradio.ru/atmoradio_ru-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d226d3ae.jpg",АукцЫон
 https://stream.pcradio.ru/auktsyon-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cf329bc8.jpg",Ашкадар
-https://stream.pcradio.ru/ashkadar-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d4057222.jpg",Балтийский Берег
-https://stream.pcradio.ru/baltiyskiy_bereg-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d33a7098.jpg",Банд’Эрос
 https://stream.pcradio.ru/BandJeros-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3be1f7b.jpg",Баста
 https://stream.pcradio.ru/Basta-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cd657886.jpg",Белое Радио
-https://stream.pcradio.ru/beloe_radio-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3c0ce60.jpg",Беломорканал
 https://stream.pcradio.ru/Belomorkanal-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cae9da07.jpg",Бессмертный полк
-https://stream.pcradio.ru/bessmert_polk-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3c177dd.jpg",Би-2
 https://stream.pcradio.ru/Bi_2-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d2c19f1f.jpg",Блат FM 10
@@ -1501,26 +669,12 @@ https://stream.pcradio.ru/Blatradio-med
 https://stream.pcradio.ru/blestyashie-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d2b50b52.jpg",Божья коровка
 https://stream.pcradio.ru/Bozhja_Korovka-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/627dae2d38763.jpg",Болгар Радиосы
-https://stream.pcradio.ru/rad_blgrrds-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d72174a0.jpg",Большое радио
-https://stream.pcradio.ru/big_radio_murmansk-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d2b488a7.jpg",Борис Моисеев
 https://stream.pcradio.ru/Boris_Moiseev-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d5b0a2db.jpg",Борнео
-https://stream.pcradio.ru/borneo_ru-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d31c4fdd.jpg",Браво
 https://stream.pcradio.ru/Bravo-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d2b58f0b.jpg",Братья Грим
 https://stream.pcradio.ru/Bratja_Grim-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c40be087.jpg",Брежнев FM
-https://stream.pcradio.ru/rad_rubrezh-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/62bdbaf76c08b.jpg",Будка Радио
-https://stream.pcradio.ru/rad_bdkrdr-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c68b1be6.jpg",Бумбокс Радио (Boombox)
-https://stream.pcradio.ru/boomboxradio_ru-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09ca167e51.jpg",Бурлеск FM
-https://stream.pcradio.ru/burlesquefm_com-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3539eb6.jpg",Бутырка
 https://stream.pcradio.ru/Butirka-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d055f9c9.jpg",Валерий Леонтьев
@@ -1531,14 +685,6 @@ https://stream.pcradio.ru/Valerij_Meladze-med
 https://stream.pcradio.ru/Valerija-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d2abb23a.jpg",Варвара
 https://stream.pcradio.ru/Varvara-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d7914763.jpg",Ватан
-https://stream.pcradio.ru/vatan-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d4865475.jpg",Ватан Cедасы 99.5 FM
-https://stream.pcradio.ru/vatan_sedasy-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d6ed4bbf.jpg",Веда-радио
-https://stream.pcradio.ru/vedaradio-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d619f379.jpg",Вести FM
-https://stream.pcradio.ru/radiovesti_ru-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c7d458a4.jpg",ВИА Земляне
 https://stream.pcradio.ru/via_zemlyane-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c7d301c2.jpg",ВИА Синяя птица
@@ -1555,8 +701,6 @@ https://stream.pcradio.ru/viktor_saltykov-med
 https://stream.pcradio.ru/Viktor_Tretjakov-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3cb788b.jpg",Виктор Цой (Кино)
 https://stream.pcradio.ru/gr_Kino-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d5471f97.jpg",Вилган
-https://stream.pcradio.ru/vilgan_ru-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d274fb44.jpg",Вилли Токарев
 https://stream.pcradio.ru/villi_tokarev-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d34d3ba8.jpg",Винтаж
@@ -1565,64 +709,24 @@ https://stream.pcradio.ru/Vintage-med
 https://stream.pcradio.ru/Vintazh-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d2c6d1ca.jpg",Вирус
 https://stream.pcradio.ru/Virus-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c708bbda.jpg",Витамин FM Танцевальный
-https://stream.pcradio.ru/vitamin_fm_dance-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d379899e.jpg",Витас
 https://stream.pcradio.ru/Vitas-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d574fc55.jpg",Владивосток FM
-https://stream.pcradio.ru/vladivostok_fm-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d34e6a9a.jpg",Владимир Высоцкий
 https://stream.pcradio.ru/Visotskiy-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d2755f6b.jpg",Владимир Кузьмин (Динамик)
 https://stream.pcradio.ru/vladimir_kuzmin-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c4b9bf1c.jpg",Возвращение
-https://stream.pcradio.ru/returning_ru-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c5a91ba5.jpg",Волосатое радио - Eurodance
-https://stream.pcradio.ru/volosat_euro-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c5aa05db.jpg",Волосатое радио - Rock
-https://stream.pcradio.ru/volosat_rnm-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d4ba5a9a.jpg",Волхов-VFM
-https://stream.pcradio.ru/volhov_vfm-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61ffdafa3b220.jpg",Вольтаж FM
-https://stream.pcradio.ru/rad_vltgfm-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d34ed629.jpg",Воровайки
 https://stream.pcradio.ru/Vorovaiki-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d65e3836.jpg",Воскресение
-https://stream.pcradio.ru/pravradioru-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c5abbdcf.jpg",Всемирная радиосеть (WRN Russian)
-https://stream.pcradio.ru/wrn_ru-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/6291264e235d1.jpg",Всесоюзное Радио
-https://stream.pcradio.ru/rad_csspsttnsr-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c7d29d7f.jpg",Вячеслав Быков
 https://stream.pcradio.ru/vyacheslav_bykov-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d2920b98.jpg",Вячеслав Добрынин
 https://stream.pcradio.ru/Dobrynin_Vjacheslav-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d2a4c5ad.jpg",Вячеслав Малежик
 https://stream.pcradio.ru/Malegek-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d288d188.jpg",Гамаюн
-https://stream.pcradio.ru/raga_rf-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3224734.jpg",Гарик Сукачёв
 https://stream.pcradio.ru/Garik_Sukachov-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3fb232f.jpg",Гималаи
-https://stream.pcradio.ru/himalaya24-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d7179cf0.jpg",Глаголъ
-https://stream.pcradio.ru/glagoll-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cc785a01.jpg",Говорит Майкоп
-https://stream.pcradio.ru/govorit_maykop-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09ca382abb.jpg",Говорит Москва
-https://stream.pcradio.ru/govoritmoskva_ru-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3ea98bd.jpg",Голос Бирмы
-https://stream.pcradio.ru/golos_birmy-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d22b8c8f.jpg",Голубые береты
 https://stream.pcradio.ru/golubye_berety-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d498a5d3.jpg",Гомель FM
-https://stream.pcradio.ru/gomelfm_by-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d5447e82.jpg",Город FM
-https://stream.pcradio.ru/gorodfm_org-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3ea072f.jpg",Город Кудрово
-https://stream.pcradio.ru/gorod_kudrovo-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d55dbbb6.jpg",Городская волна
-https://stream.pcradio.ru/gorvolna_ru-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d2b69498.jpg",Горячие головы
 https://stream.pcradio.ru/Gorjachie_golovy-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3cb1ce4.jpg",Гости из будущего
@@ -1633,8 +737,6 @@ https://stream.pcradio.ru/Grazhdanskaja_oborona-med
 https://stream.pcradio.ru/Leps-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d33c8d7f.jpg",Группа Фабрика
 https://stream.pcradio.ru/Fabrika-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c4a5ffac.jpg",Два Берега 92.6 FM
-https://stream.pcradio.ru/berega2_fm-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3c41a22.jpg",ДДТ
 https://stream.pcradio.ru/DDT-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d229e238.jpg",Дельфин 18+
@@ -1645,100 +747,36 @@ https://stream.pcradio.ru/dolphins_radio-med
 https://stream.pcradio.ru/gruppa_demo-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d05ace05.jpg",Денис Майданов
 https://stream.pcradio.ru/denis_maydanov-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c3de8e95.jpg",Детский Хит
-https://stream.pcradio.ru/rad_mgdt-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d73ca19b.jpg",Детское радио
-https://stream.pcradio.ru/deti_fm-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d324c310.jpg",Децл
 https://stream.pcradio.ru/Decl-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d29b42fb.jpg",Дж. Роулинг - Гарри Поттер
 https://stream.pcradio.ru/harry_potter-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c807d39b.jpg",Джаз Филармоник Радио
-https://stream.pcradio.ru/jazz_philar-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c3fd4ed5.jpg",Джем FM (Екатеринбург)
-https://stream.pcradio.ru/rad_jmfmekat-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d5758905.jpg",Диалог
-https://stream.pcradio.ru/radio_dialog_ru-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d214dbab.jpg",Диана Арбенина (Ночные снайперы)
 https://stream.pcradio.ru/nochnye_snaypery_arbenina-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3c5367a.jpg",Дидюля
 https://stream.pcradio.ru/Didulya-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d2cc57a6.jpg",Дима Билан
 https://stream.pcradio.ru/Dima_Bilan-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d5844d34.jpg",Диполь FM
-https://stream.pcradio.ru/dipol_fm_main-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3c5f927.jpg",Диско 80-х
 https://stream.pcradio.ru/e_80-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c41e9675.jpg",Диско-радио SOVA
-https://stream.pcradio.ru/rad_dli-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c3fa7f60.jpg",Дискотека 80х-90х
-https://stream.pcradio.ru/rad_dnc89-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d4c3b50a.jpg",Дискотека 90х
-https://stream.pcradio.ru/diskoteka90_ucoz-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d35579eb.jpg",Дискотека Авария
 https://stream.pcradio.ru/Diskoteka_Avaria-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d32b6529.jpg",Дискотека в стиле Руки вверх!
 https://stream.pcradio.ru/Diskoteka_v_stile_ruki_v_verh-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d1c2bf06.jpg",Дмитрий Маликов
 https://stream.pcradio.ru/dmitry_malikov-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d01a6e1d.jpg",Дон-ТР
-https://stream.pcradio.ru/dontr_ru-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d7931ca9.jpg",Дорожное
-https://stream.pcradio.ru/dorozhnoe-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c67e41e0.jpg",Дорожное - Ностальгия
-https://stream.pcradio.ru/dorozhnoe_nostalgia-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c67db991.jpg",Дорожное - Рок-клуб
-https://stream.pcradio.ru/dorozhnoe_rockclub-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cd9c8256.jpg",Дорожное (Оренбург)
-https://stream.pcradio.ru/dorozhnoe_oren-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d56918c4.jpg",Другая Астрахань
-https://stream.pcradio.ru/astrdr_com-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c4e6b471.jpg",Душевный Восторг
-https://stream.pcradio.ru/dushevny_vostorg-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d29a3102.jpg",Дэн Браун
 https://stream.pcradio.ru/dan_brown-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d2b60b82.jpg",Дюна
 https://stream.pcradio.ru/Djuna-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c7d3bb12.jpg",Евгений Осин
 https://stream.pcradio.ru/evgeniy_osin-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cb17e53d.jpg",Европа (Волгоград)
-https://stream.pcradio.ru/evropa_volgograd-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d410b285.jpg",Европа (Кемерово)
-https://stream.pcradio.ru/evropa_kemerovo-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d788fac7.jpg",Европа (Москва)
-https://stream.pcradio.ru/europa_plus-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c6793c29.jpg",Европа (Нижний Новгород)
-https://stream.pcradio.ru/evropa_nnov-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c7656520.jpg",Европа (Омск)
-https://stream.pcradio.ru/evropa_omsk-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c7637987.jpg",Европа (Самара)
-https://stream.pcradio.ru/evropa_samara-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d418b6ff.jpg",Европа (СПб)
-https://stream.pcradio.ru/evropa_spb-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d0263303.jpg",Европа Light
-https://stream.pcradio.ru/evropa_light-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d0270493.jpg",Европа New
-https://stream.pcradio.ru/evropa_new-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d025dccb.jpg",Европа ResiDance
-https://stream.pcradio.ru/evropa_residance-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d4654aa2.jpg",Европа Top40
-https://stream.pcradio.ru/evropa_top40-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c65cf310.jpg",Европа Urban
-https://stream.pcradio.ru/evropa_rnb-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c4291528.jpg",Европа Плюс (Новосибирск)
-https://stream.pcradio.ru/rad_eurons-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3561657.jpg",Елена Ваенга
 https://stream.pcradio.ru/Elena_Vaenga-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c4ca78c7.jpg",Жара FM 100.5
-https://stream.pcradio.ru/zhara_fm-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d05761d7.jpg",Жека
 https://stream.pcradio.ru/zheka-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09ceaa82f1.jpg",Железо FM 99.0
-https://stream.pcradio.ru/fefm_ru-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d2a0c652.jpg",Женя Белоусов
 https://stream.pcradio.ru/Zhenja_Belousov-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d657f5bc.jpg",За облаками Relax
-https://stream.pcradio.ru/zaoblakami_relax-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d2aa701b.jpg",Зара
 https://stream.pcradio.ru/Zara-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3d89c09.jpg",Застольные по-новому
@@ -1751,20 +789,12 @@ https://stream.pcradio.ru/sea_song-med
 https://stream.pcradio.ru/Priroda-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09ce6d9c8b.jpg",Здоровый сон
 https://stream.pcradio.ru/healthy_sleep-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c7fe4e17.jpg",Земля plus (Earth plus)
-https://stream.pcradio.ru/earthplus_fm-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d35067c4.jpg",Земфира
 https://stream.pcradio.ru/Zemfira-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d73a24c0.jpg",Зенит
-https://stream.pcradio.ru/zenit_sp-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/627dae2d4667a.jpg",Золотые ворота
-https://stream.pcradio.ru/rad_zltyvrt-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3cd9f49.jpg",Иван Купала
 https://stream.pcradio.ru/Ivan_Kupala-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d36206cf.jpg",Иван Кучин
 https://stream.pcradio.ru/Ivan_Kuchin-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d01ad3a9.jpg",Иваново FM
-https://stream.pcradio.ru/ivanovo_1067-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3ce05d3.jpg",Иванушки International
 https://stream.pcradio.ru/Ivanushki_International-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d2b7a6f2.jpg",Игорек
@@ -1779,106 +809,46 @@ https://stream.pcradio.ru/igor_talkov-med
 https://stream.pcradio.ru/Igra_Slov-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d223d42d.jpg",Иезекииль 25:17
 https://stream.pcradio.ru/twenty_five_seventeen-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c5ab547e.jpg",Иисусославие
-https://stream.pcradio.ru/jesusslavie_ru-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d2a2852c.jpg",Инструментал ФМ
 https://stream.pcradio.ru/Instrumental_fm-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cd876f2b.jpg",Интерволна Next
-https://stream.pcradio.ru/Intervolna_che_next-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cb196090.jpg",Интерра FM
-https://stream.pcradio.ru/interra_fm-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d37401bb.jpg",Инфинити
 https://stream.pcradio.ru/Infiniti-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c7d0f04f.jpg",Ирина Аллегрова
 https://stream.pcradio.ru/irina_allegrova-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d22dbd9b.jpg",Ирина Круг
 https://stream.pcradio.ru/irina_krug-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d646738c.jpg",Искатель
-https://stream.pcradio.ru/iskatel-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d32e144b.jpg",Кабриолет
 https://stream.pcradio.ru/Kabriolet-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c7170011.jpg",Кавказ Хит
-https://stream.pcradio.ru/kavkaz_hit-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d62409be.jpg",Казак FM
-https://stream.pcradio.ru/kazak_fm-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d1c60a72.jpg",Кай Метов
 https://stream.pcradio.ru/kay_metov-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/627dae2d4ab5e.jpg",Калейдоскоп Шансон
-https://stream.pcradio.ru/rad_kljdskpshnsn-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c7318809.jpg",Калина красная
-https://stream.pcradio.ru/kalina_fm-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3ce7a2c.jpg",Калинов Мост
 https://stream.pcradio.ru/Kalinov_most-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cc90d8ba.jpg",Камчатка Лайв Дэнс
-https://stream.pcradio.ru/kamchatka_dance-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cc91805c.jpg",Камчатка Лайв Рок
-https://stream.pcradio.ru/kamchatka_rock-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cc912b0a.jpg",Камчатка Лайв Чиллаут
-https://stream.pcradio.ru/kamchatka_chill-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d493bfc8.jpg",Канитель
-https://stream.pcradio.ru/kanitelfm_ru-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d2289678.jpg",Кар-мэн (Car-Man)
 https://stream.pcradio.ru/car_man-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d65cf399.jpg",Карнавал FM 92.8
-https://stream.pcradio.ru/carnavalfmru-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d2b88989.jpg",Каста
 https://stream.pcradio.ru/Kasta-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d22e4893.jpg",Катя Огонёк 18+
 https://stream.pcradio.ru/katya_ogonek-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c4940f07.jpg",Кафе Мечты
-https://stream.pcradio.ru/kafe_mechty-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cd824acb.jpg",Кекс (Москва)
-https://stream.pcradio.ru/keks_moscow-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3d14c5b.jpg",Киномузыка
 https://stream.pcradio.ru/Kino_music-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d22eaaf3.jpg",Кипелов
 https://stream.pcradio.ru/kipelov-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c3ede634.jpg",Китап радиосы 98.6 FM (Казань)
-https://stream.pcradio.ru/rad_ktp-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d1dd9dc6.jpg",Клетка
-https://stream.pcradio.ru/kletka_verhova-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3ec32e6.jpg",Комета
-https://stream.pcradio.ru/kometa_radio-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d20cccdf.jpg",Комиссар
 https://stream.pcradio.ru/komissar-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d61855a5.jpg",Коммерсантъ FM
-https://stream.pcradio.ru/kommersant_ru-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cd605c13.jpg",Коммерсантъ FM (Нижний Новгород)
-https://stream.pcradio.ru/kommersant_nn-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d66c6bc8.jpg",Компот FM
-https://stream.pcradio.ru/kompot_fm-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d7394f4b.jpg",Комсомольская правда
-https://stream.pcradio.ru/kp_mscow-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cbaa8c47.jpg",Комсомольская Правда Красноярск
-https://stream.pcradio.ru/kpradio_kryar-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c6f2f832.jpg",Комсомольская Правда Челябинск
-https://stream.pcradio.ru/chel_kp_ru-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d1d846f4.jpg",Континенталь
-https://stream.pcradio.ru/radiocon_ru-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3d1ac74.jpg",Король и Шут
 https://stream.pcradio.ru/Korol_i_Shut-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d20db8ed.jpg",Коррозия металла
 https://stream.pcradio.ru/korrozia_metalla-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09ce6e152a.jpg",Космический Шум
 https://stream.pcradio.ru/cosmic_noise-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/627dae2d3b22e.jpg",Кот рекомендует
-https://stream.pcradio.ru/rad_krvdfknnths-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c4ba2b78.jpg",Красавина
-https://stream.pcradio.ru/krasavina-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d2b93f3a.jpg",Краски
 https://stream.pcradio.ru/Kraski-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3303242.jpg",Красная плесень 18+
 https://stream.pcradio.ru/Krasnaja_plesen-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09caf7afac.jpg",Красноярск Главный FM 102.8
-https://stream.pcradio.ru/krasno_glavny-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d20e3199.jpg",Крематорий
 https://stream.pcradio.ru/krematoriy-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cbe3ed56.jpg",Кузбасс FM
-https://stream.pcradio.ru/kuzbass_fm-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d2c973f0.jpg",Кукрыниксы
 https://stream.pcradio.ru/Kukryniksy-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d0143b1e.jpg",Кунел
-https://stream.pcradio.ru/kunelradio_ru-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d33e7cd0.jpg",Кухня
 https://stream.pcradio.ru/Kuhnja-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d2a227d4.jpg",Лариса Черникова
@@ -1887,14 +857,6 @@ https://stream.pcradio.ru/Larisa_Chernikova-med
 https://stream.pcradio.ru/Laskovyj_maj-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3d32152.jpg",Латино
 https://stream.pcradio.ru/Latino-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cbc2858c.jpg",Легенды FM
-https://stream.pcradio.ru/legendy_by-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d641a9b2.jpg",Легкие Люди
-https://stream.pcradio.ru/legkieludi_ru-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cb0bbf44.jpg",Лёгкое Радио
-https://stream.pcradio.ru/legkoe_radio-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cc7e886a.jpg",Лезги Радио
-https://stream.pcradio.ru/lezgi_radio-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3527faf.jpg",Ленинград 18+
 https://stream.pcradio.ru/Leningrad-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3581133.jpg",Леонид Агутин
@@ -1907,8 +869,6 @@ https://stream.pcradio.ru/leprikonsy-med
 https://stream.pcradio.ru/Lesopoval-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d363ddc2.jpg",Линда
 https://stream.pcradio.ru/Linda-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09ce585d4b.jpg",Литературное радио
-https://stream.pcradio.ru/litradio_ru-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d2b1ddfe.jpg",Лихие 90е
 https://stream.pcradio.ru/lihie90epcradio-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d2ba209a.jpg",Лицей
@@ -1917,8 +877,6 @@ https://stream.pcradio.ru/Licej-med
 https://stream.pcradio.ru/Lolita-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d2b288a4.jpg",Люба FM
 https://stream.pcradio.ru/lubafmpcradio-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d659116d.jpg",Любимые хиты
-https://stream.pcradio.ru/rad_lyubi-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3323f11.jpg",Любовь Успенская
 https://stream.pcradio.ru/Ljubov_Uspenskaja-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3786eaf.jpg",Любэ
@@ -1929,48 +887,18 @@ https://stream.pcradio.ru/Lyapis_Trubickoy-med
 https://stream.pcradio.ru/zoopark-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3338142.jpg",МакSим
 https://stream.pcradio.ru/MakSim-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d5806f74.jpg",Макс FM
-https://stream.pcradio.ru/max_fm_ru-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d20f3a07.jpg",Максим Леонидов
 https://stream.pcradio.ru/maxim_leonidov-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3d4703e.jpg",Максим Фадеев
 https://stream.pcradio.ru/Maks_Fadeev-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d61e41e9.jpg",Мантра
-https://stream.pcradio.ru/radiomantra_ru-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cf176d9e.jpg",Маруся FM
-https://stream.pcradio.ru/marusya_fm-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c7ecd2de.jpg",Матур Радио
-https://stream.pcradio.ru/matur_tv-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c7d50452.jpg",Маша Распутина
 https://stream.pcradio.ru/masha_rasputina-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3d53b89.jpg",Машина времени
 https://stream.pcradio.ru/Mashina_Vremeni-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d59dfb8c.jpg",Маяк
-https://stream.pcradio.ru/radiomayak_ru-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d1f106d5.jpg",Маяк (Оренбург)
-https://stream.pcradio.ru/radiomayak_oren-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c7d4b056.jpg",МГК
 https://stream.pcradio.ru/mgk-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d488f63d.jpg",Мега Радио
-https://stream.pcradio.ru/megaradio_pro-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d499efe6.jpg",Мелодии века
-https://stream.pcradio.ru/melodii_veka-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d4896ac4.jpg",Мелодия-Воронеж
-https://stream.pcradio.ru/radiomelody_ru-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d2107b03.jpg",Мельница
 https://stream.pcradio.ru/melnitsa-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c689b6ca.jpg",Метарадио
-https://stream.pcradio.ru/metaradio_ru-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d2823537.jpg",Микс (Луга)
-https://stream.pcradio.ru/luga_rf-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d612f0e0.jpg",Милицейская Волна
-https://stream.pcradio.ru/radiomv_ru-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d552723d.jpg",Минск
-https://stream.pcradio.ru/radiominsk_by-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3e277ce.jpg",Мир (Минск)
-https://stream.pcradio.ru/mir_minsk-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d64ad96d.jpg",Мир Белогорья
-https://stream.pcradio.ru/mir_belogorya-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d2c00a17.jpg",Мир Шансона
 https://stream.pcradio.ru/mir_shansona-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d37724ec.jpg",Мираж
@@ -1983,42 +911,8 @@ https://stream.pcradio.ru/Michail_Krug-med
 https://stream.pcradio.ru/Michail_Shifutinsky-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d31e2b3e.jpg",Многоточие 18+
 https://stream.pcradio.ru/Mnogotochie-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d4829faa.jpg",Модель для сборки 1 - MDS станция
-https://stream.pcradio.ru/mdsst_ru_1-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d482f54c.jpg",Модель для сборки 2 - MDS станция
-https://stream.pcradio.ru/mdsst_ru_2-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d4836240.jpg",Модель для сборки 3 - MDS станция
-https://stream.pcradio.ru/mdsst_ru_3-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d66a8545.jpg",Модное Радио
-https://stream.pcradio.ru/modnoeradio_ru-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d4c0c437.jpg",Монте-Карло - Bossa Nova
-https://stream.pcradio.ru/montecarlo_bossa-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d4bed10a.jpg",Монте-Карло - France
-https://stream.pcradio.ru/montecarlo_france-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d4c1f7b0.jpg",Монте-Карло - Nights
-https://stream.pcradio.ru/montecarlo_nights-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d4c178dc.jpg",Монте-Карло - Sweet
-https://stream.pcradio.ru/montecarlo_sweet-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d4c0041e.jpg",Монте-Карло - Золотая коллекция
-https://stream.pcradio.ru/montecarlo_gold-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d4c24b4d.jpg",Монте-Карло - Музыка без слов
-https://stream.pcradio.ru/montecarlo_instrumental-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d4c058f2.jpg",Монте-Карло - Песни о любви
-https://stream.pcradio.ru/montecarlo_love-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c3fc558b.jpg",Монте-Карло (Нижний Новгород)
-https://stream.pcradio.ru/rad_mntcrlnn-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/627dae2d145de.jpg",Монте-Карло (Ростов-на-Дону)
-https://stream.pcradio.ru/rad_mntcrlrstv-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d4be55f9.jpg",Монте-Карло (Санкт-Петербург)
-https://stream.pcradio.ru/montecarlo_spb-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3d7d541.jpg",Моральный кодекс
 https://stream.pcradio.ru/Moralniy_Kodeks-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c48ad9ad.jpg",Мост радио (Пенза)
-https://stream.pcradio.ru/rad_most-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d5648f71.jpg",Музком
-https://stream.pcradio.ru/muzkom_ru-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d61eafe9.jpg",Музыка для массажа
-https://stream.pcradio.ru/massage_music-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3cedd88.jpg",Мульти-Пульти
 https://stream.pcradio.ru/Kinder-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3719013.jpg",Мумий Тролль
@@ -2027,10 +921,6 @@ https://stream.pcradio.ru/Mumyi_Trol-med
 https://stream.pcradio.ru/Murzilki_International-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d2bc2978.jpg",Муслим Магомаев
 https://stream.pcradio.ru/Muslim_Magomaev-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c4be6361.jpg",МЭТР FM 107.2
-https://stream.pcradio.ru/metrfm_1072-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d584ce9e.jpg",Мята – (ex. Лоре)
-https://stream.pcradio.ru/lore_asha-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d377f73f.jpg",Надежда Кадышева
 https://stream.pcradio.ru/Nadezhda_Kadysheva-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d1ca7af4.jpg",НАИВ
@@ -2039,10 +929,6 @@ https://stream.pcradio.ru/naiv-med
 https://stream.pcradio.ru/nayk_borzov-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d2116498.jpg",На-На
 https://stream.pcradio.ru/na_na-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09ce64c03d.jpg",Нара ФМ (Nara FM)
-https://stream.pcradio.ru/rad_nar-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3eb4d10.jpg",Народное Славянское радио
-https://stream.pcradio.ru/slavmir_org-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d213fd97.jpg",Натали
 https://stream.pcradio.ru/natali-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c7d6756e.jpg",Наталья Ветлицкая
@@ -2051,478 +937,88 @@ https://stream.pcradio.ru/nataliya_vetlickaya-med
 https://stream.pcradio.ru/natasha_koroleva-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3d90b06.jpg",Наутилус Помпилиус
 https://stream.pcradio.ru/Nautilus-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c683adf9.jpg",Наше Дежавю
-https://stream.pcradio.ru/nashedejavu-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cbc5dcd3.jpg",Наше Радио - Классик рок
-https://stream.pcradio.ru/nashe_classic-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cbc635dc.jpg",Наше Радио - Панки хой!
-https://stream.pcradio.ru/nashe_punks-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cbc6937e.jpg",Наше Радио - Щас спою
-https://stream.pcradio.ru/nashe_songs-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d04d5954.jpg",Наше радио (Пермь)
-https://stream.pcradio.ru/nashe_perm-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d5a047b6.jpg",Наше радио 2.0
-https://stream.pcradio.ru/nashe20-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c7d61002.jpg",Непара
 https://stream.pcradio.ru/nepara-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d4c29f99.jpg",Неслучайное Радио
-https://stream.pcradio.ru/nes_rock_ru-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d55b36cb.jpg",Неформатное Радио
-https://stream.pcradio.ru/neformatnoe_radio-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d46328d6.jpg",Ника FM
-https://stream.pcradio.ru/nika_fm-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c7d56cb1.jpg",Никита (певец)
 https://stream.pcradio.ru/nikita-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d2c20da3.jpg",Николай Басков
 https://stream.pcradio.ru/Nikolaj_Baskov-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c7daad70.jpg",Николай Носков
 https://stream.pcradio.ru/nikolay_noskov-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c4a095aa.jpg",Новая волна 102.0 FM
-https://stream.pcradio.ru/newwave_volgog-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/627dae2d3e8f6.jpg",Новая Жизнь
-https://stream.pcradio.ru/rad_nvyzhzn-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d5431d89.jpg",Новое Радио - Top100
-https://stream.pcradio.ru/novoeradio_top-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d542c13e.jpg",Новое Радио (Минск)
-https://stream.pcradio.ru/novoeradio_by-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cdac9d18.jpg",Новое Радио (Санкт-Петербург)
-https://stream.pcradio.ru/novoe_spb-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d36e5f69.jpg",Ногу свело!
 https://stream.pcradio.ru/Nogu_Svelo-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3da5044.jpg",Нож для фрау Мюллер
 https://stream.pcradio.ru/Noj_Frau_Muller-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d01b5bd1.jpg",Норд FM
-https://stream.pcradio.ru/nordfm_ru-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c3fdb83d.jpg",Ночное такси
-https://stream.pcradio.ru/rad_nchnytx-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d2c27651.jpg",Нэнси
 https://stream.pcradio.ru/Njensi-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c48dac73.jpg",Нямкин ФМ: Русские хиты
-https://stream.pcradio.ru/nyamkin_fm-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d71b403d.jpg",Образ
-https://stream.pcradio.ru/obraz_nn-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d215d49c.jpg",Олег Газманов
 https://stream.pcradio.ru/oleg_gazmanov-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d1cba51f.jpg",Олег Митяев
 https://stream.pcradio.ru/oleg_mityaev-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d1fdf980.jpg",Ольга Арефьева (Ковчег)
 https://stream.pcradio.ru/arefieva_kovcheg-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d6f53bda.jpg",Орфей
-https://stream.pcradio.ru/orfey-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d66b79fe.jpg",Отличное Радио
-https://stream.pcradio.ru/oneex_ru-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c7da314f.jpg",Отпетые мошенники
 https://stream.pcradio.ru/otpetie_moshenniki-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d2767bf7.jpg",Паустовский - Повесть о жизни
 https://stream.pcradio.ru/paustovsky_povest_zhizn-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09ce6d47f6.jpg",Пение птиц
 https://stream.pcradio.ru/song_bird-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d719a11c.jpg",Первое портальное
-https://stream.pcradio.ru/pervoe_portalnoe-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d1e782b6.jpg",Первое сетевое
-https://stream.pcradio.ru/pervoesetevoe_ru-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d0428426.jpg",Первый канал Белорусского радио
-https://stream.pcradio.ru/radio1_belarus-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d04f0176.jpg",Петлюра (Ю.Барабаш)
 https://stream.pcradio.ru/petlyura_yuriy_barabash-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09caef185b.jpg",Пи ФМ (Pi FM)
-https://stream.pcradio.ru/pifm_ru-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d217861a.jpg",Пикник
 https://stream.pcradio.ru/piknik-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d0511127.jpg",Пилот
 https://stream.pcradio.ru/pilot-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c6da4277.jpg",Пиратское радио
-https://stream.pcradio.ru/piratskoe_radio-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c68bd1c5.jpg",Питер FM 100.9
-https://stream.pcradio.ru/piterfm_1009-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d2c32493.jpg",Планка
 https://stream.pcradio.ru/Planka-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d53f4217.jpg",Пляж
-https://stream.pcradio.ru/radio_beach_net-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61f25e524e83b.jpg",Поколение Z
-https://stream.pcradio.ru/rad_pklnz-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cf3ec1df.jpg",Правда Радио (Гомель)
-https://stream.pcradio.ru/pravda_gomel-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cca2d7f0.jpg",Правильное радио
-https://stream.pcradio.ru/pravilnoe_radio-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d65987ff.jpg",Православное радио (СПб)
-https://stream.pcradio.ru/sprusk_spb_ru-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d790eee0.jpg",Прибой
-https://stream.pcradio.ru/priboy_fm-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d2184ff3.jpg",Приключения Электроников
 https://stream.pcradio.ru/priklyuchenia_elektronikov-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cf490904.jpg",Приозерск FM
-https://stream.pcradio.ru/priozersk_fm-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d2c39289.jpg",Пропаганда
 https://stream.pcradio.ru/Propaganda-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d57493fa.jpg",Пурга
-https://stream.pcradio.ru/radiopurga_org-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c7333873.jpg",Радива Весень
-https://stream.pcradio.ru/radiva_vesen-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d2b14694.jpg",Радио - 90е
 https://stream.pcradio.ru/eradiopcradio90_2-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d2897bb4.jpg",Радио 1 (Первое подмосковное)
-https://stream.pcradio.ru/nashe_podmoscow-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cb0afc6f.jpg",Радио 2 106.3 FM
-https://stream.pcradio.ru/radio2_komsomol-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3ee02d7.jpg",Радио 40
-https://stream.pcradio.ru/radio_sorok-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c49c3679.jpg",Радио 50
-https://stream.pcradio.ru/radio50_vk-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cd714ede.jpg",Радио 53 (Великий Новгород)
-https://stream.pcradio.ru/radio53_vn-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c68241e8.jpg",Радио 7
-https://stream.pcradio.ru/radio7_ru-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c6618403.jpg",Радио 7 - Наедине с музыкой
-https://stream.pcradio.ru/radio7_alone-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c6607a33.jpg",Радио 7 - Настроение любить
-https://stream.pcradio.ru/radio7_love-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c6612b0e.jpg",Радио 7 - Настроение счастья
-https://stream.pcradio.ru/radio7_happy-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3676154.jpg",Радио 80s Hits
 https://stream.pcradio.ru/Hits80-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d6447609.jpg",Радио Disney
-https://stream.pcradio.ru/radio_disney_ru-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d350dcd7.jpg",Радио Doodle
 https://stream.pcradio.ru/Doodle-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d78c9535.jpg",Радио Jazz 89.1
-https://stream.pcradio.ru/jazz_891-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d78e16b7.jpg",Радио Jazz 89.1 - Classic
-https://stream.pcradio.ru/jazz_891_classic-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d78ce7b0.jpg",Радио Jazz 89.1 - Legends
-https://stream.pcradio.ru/jazz_891_legends-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d78d3a33.jpg",Радио Jazz 89.1 - Smooth
-https://stream.pcradio.ru/jazz_891_smooth-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d78dc274.jpg",Радио Jazz 89.1 - Vocals
-https://stream.pcradio.ru/jazz_891_vocals-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d4b40025.jpg",Радио mCm
-https://stream.pcradio.ru/mcm_irkutsk-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d36b8ec8.jpg",Радио New Age
 https://stream.pcradio.ru/New_Age-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d36b17dc.jpg",Радио Nu Jazz
 https://stream.pcradio.ru/Nu_Jazz-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cbd63684.jpg",Радио Premium
-https://stream.pcradio.ru/rpfm_ru-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d64c7f2d.jpg",Радио Record
-https://stream.pcradio.ru/radiorecord_ru-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c684b820.jpg",Радио RPR (Новое Девяткино)
-https://stream.pcradio.ru/rpr_newdevyat-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d04ce810.jpg",Радио VBC
-https://stream.pcradio.ru/radiovbc_ru-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c8d2c3fe.jpg",Радио Zefirot
-https://stream.pcradio.ru/zefirot_ru-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c7f77817.jpg",Радио Автодор
-https://stream.pcradio.ru/avtodor_radio-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c64d1241.jpg",Радио Амичи
-https://stream.pcradio.ru/amici_ru-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d4b11d3a.jpg",Радио Ангелов
-https://stream.pcradio.ru/angelsradio_ru-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/621c2400499ce.jpg",Радио БАРХАТ
-https://stream.pcradio.ru/rad_brhtclb-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d659e724.jpg",Радио Берег - Евангелие
-https://stream.pcradio.ru/radiobereg_ru-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d65a579b.jpg",Радио Берег - Песни
-https://stream.pcradio.ru/radiobereg_pesni-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d65b1b6e.jpg",Радио Берег - Повествования
-https://stream.pcradio.ru/radiobereg_besedy-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d49773f2.jpg",Радио Би Эй
-https://stream.pcradio.ru/radio_ba-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d5498089.jpg",Радио Благовестие
-https://stream.pcradio.ru/radio_blagovestie-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d65b7ab0.jpg",Радио Благовещение
-https://stream.pcradio.ru/radioblagoveshchenie_ru-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09ca419204.jpg",Радио Болид 88.0 FM (Bolid)
-https://stream.pcradio.ru/bolid_perm-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c3d6f121.jpg",Радио Буу
-https://stream.pcradio.ru/rad_bur-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d5b11a53.jpg",Радио Ваня (Иваново)
-https://stream.pcradio.ru/radio_vanya-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09ce9b3183.jpg",Радио Ваня (Москва)
-https://stream.pcradio.ru/vanya_moscow-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d65bd3e9.jpg",Радио Вера
-https://stream.pcradio.ru/radiovera_ru-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c41da7e1.jpg",Радио Вечность
-https://stream.pcradio.ru/rad_vechn-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d5829b43.jpg",Радио Вышка
-https://stream.pcradio.ru/vyshka24_ru-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d658bce0.jpg",Радио Глаголь
-https://stream.pcradio.ru/radioglagol_ru-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d285bcae.jpg",Радио Город (Владикавказ)
-https://stream.pcradio.ru/kavkaz_radio-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d48ea44a.jpg",Радио Гродно
-https://stream.pcradio.ru/radio_grodno-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cda9ee21.jpg",Радио Дагестан
-https://stream.pcradio.ru/dagestan_005-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c4ce3969.jpg",Радио Двухтысячных
-https://stream.pcradio.ru/radio_2000x-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d4b4a968.jpg",Радио День
-https://stream.pcradio.ru/radioday_fm-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3575912.jpg",Радио Диджей
 https://stream.pcradio.ru/DJ-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d63643fb.jpg",Радио для двоих
-https://stream.pcradio.ru/rddfm_ru-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3f94614.jpg",Радио для друзей
-https://stream.pcradio.ru/radio4d_ru-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3cd2dec.jpg",Радио Инструментал
 https://stream.pcradio.ru/Instrumental-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cd81ed0b.jpg",Радио Кавказ
-https://stream.pcradio.ru/kavkaz_005-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09ca377d1f.jpg",Радио Карл
-https://stream.pcradio.ru/karl_ru-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d78c3bbc.jpg",Радио Классик
-https://stream.pcradio.ru/radio_classic-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c58e981f.jpg",Радио Классик - Essential
-https://stream.pcradio.ru/radioclassicfmruessential-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c58d462c.jpg",Радио Классик - Gold
-https://stream.pcradio.ru/radioclassicfmrugold-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c58e2df8.jpg",Радио Классик - Vocals
-https://stream.pcradio.ru/radioclassicfmruvocals-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c58ef078.jpg",Радио Классик - Поэзия
-https://stream.pcradio.ru/radioclassicfmrupoesia-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c8f41ed9.jpg",Радио Контур
-https://stream.pcradio.ru/radiokontur_ru-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d79433b5.jpg",Радио Культура
-https://stream.pcradio.ru/rcult-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c9ddcc04.jpg",Радио Лайн
-https://stream.pcradio.ru/radioline24_info-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c657fb02.jpg",Радио Лайт
-https://stream.pcradio.ru/litefm_ru-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c5bb56d3.jpg",Радио Лемма FM 102.7
-https://stream.pcradio.ru/lemma_vlad-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c8f15013.jpg",Радио Линия
-https://stream.pcradio.ru/radio_liniya-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09ce522a4b.jpg",Радио Лисица
-https://stream.pcradio.ru/lisitsa_myrh-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d55a3905.jpg",Радио Мария
-https://stream.pcradio.ru/radiomaria_ru-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cccd066b.jpg",Радио Междугородье
-https://stream.pcradio.ru/mgradio_ru-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c3f07575.jpg",Радио Миллениум
-https://stream.pcradio.ru/rad_mllnm-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d635862d.jpg",Радио Мир
-https://stream.pcradio.ru/radiomir_fm-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d5417305.jpg",Радио Могилев
-https://stream.pcradio.ru/mogilev_by-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d27ed159.jpg",Радио Мост
-https://stream.pcradio.ru/radiomost-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cbc03284.jpg",Радио Мята
-https://stream.pcradio.ru/myata_asha-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c411fab5.jpg",Радио На Востоке 95.8 FM (Гусев)
-https://stream.pcradio.ru/rad_guvos-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cc84061b.jpg",Радио Надыма
-https://stream.pcradio.ru/nadym_radio-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c6f51c70.jpg",Радио Нестандарт
-https://stream.pcradio.ru/radionestandart_ru-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c40542ba.jpg",Радио Никольское
-https://stream.pcradio.ru/rad_niklsk-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c49b3d44.jpg",Радио Ностальгия
-https://stream.pcradio.ru/nostalgia_su-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d62319a1.jpg",Радио Пассаж
-https://stream.pcradio.ru/radio_passazh-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c4c753f0.jpg",Радио Патриот
-https://stream.pcradio.ru/patriot_mixto-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c90d30d0.jpg",Радио Пилигрим - Библия
-https://stream.pcradio.ru/piligrim_bible-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c90051ae.jpg",Радио Пилигрим - Музыка
-https://stream.pcradio.ru/piligrim_music-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c90cd80b.jpg",Радио Пилигрим - Онлайн вещание
-https://stream.pcradio.ru/piligrim_online-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c4203053.jpg",Радио Победы
-https://stream.pcradio.ru/rad_pobe-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09ce69830b.jpg",Радио Природа
 https://stream.pcradio.ru/nature_radio-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c908275b.jpg",Радио Проводач (Provodach)
-https://stream.pcradio.ru/provoda_ch-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c8089391.jpg",Радио Радио
-https://stream.pcradio.ru/radioradio_ru-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c42b953e.jpg",Радио Рекорд (Новосибирск)
-https://stream.pcradio.ru/rad_recns-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cbf46fc4.jpg",Радио Рекорд (Саратов)
-https://stream.pcradio.ru/record_saratov-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c422fc4b.jpg",Радио Рекорд Chill House
-https://stream.pcradio.ru/rad_rechihou-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/621c24006863b.jpg",Радио Релиз
-https://stream.pcradio.ru/rad_rlzfm-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c4027f96.jpg",Радио Ретро Хит
-https://stream.pcradio.ru/rad_rurtrht-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09ce62106d.jpg",Радио Родных Дорог
-https://stream.pcradio.ru/rodnyh_dorog-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cc029bfe.jpg",Радио Рокс (Санкт-Петербург)
-https://stream.pcradio.ru/roks_spb-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d61a5bda.jpg",Радио России
-https://stream.pcradio.ru/radiorus_ru-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cb0a38c3.jpg",Радио России - Южный Урал
-https://stream.pcradio.ru/radiorus_uural-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cf05d225.jpg",Радио России (Иркутск)
-https://stream.pcradio.ru/radiorus_irk-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cd86228e.jpg",Радио России (Нижний Новгород)
-https://stream.pcradio.ru/russiafm_nn-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c57c04a8.jpg",Радио России (Новосибирск)
-https://stream.pcradio.ru/rusra_nsk-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d1f091ed.jpg",Радио России (Оренбург)
-https://stream.pcradio.ru/radiorus_oren-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cbfc757b.jpg",Радио России (Санкт Петербург)
-https://stream.pcradio.ru/gtrk_spb-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d5540a54.jpg",Радио России (Тамбов)
-https://stream.pcradio.ru/gtrk_tambov-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/629fc11bd5834.jpg",Радио России (Татарстан)
-https://stream.pcradio.ru/rad_radrsttrstn-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cca9c472.jpg",Радио России (Хабаровск)
-https://stream.pcradio.ru/gtrk_habar-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cbb752b7.jpg",Радио России Башкортостан
-https://stream.pcradio.ru/gtrk_bashkor-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cca90ff7.jpg",Радио России Урал
-https://stream.pcradio.ru/gtrk_ural-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3e3666f.jpg",Радио Ростова
-https://stream.pcradio.ru/radio_rostova-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c4195e74.jpg",Радио Русский Рок
-https://stream.pcradio.ru/rad_rurock-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d04a191b.jpg",Радио Русь
-https://stream.pcradio.ru/radio_rus-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/627dae2d1bff2.jpg",Радио Сентябрь
-https://stream.pcradio.ru/rad_sptmbr-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c4281261.jpg",Радио СИ
-https://stream.pcradio.ru/rad_siek-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c426d6c5.jpg",Радио Сибирь (Омск)
-https://stream.pcradio.ru/rad_om-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d34b4f8c.jpg",Радио СССР
 https://stream.pcradio.ru/SSSR-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cd88edd4.jpg",Радио Сталинград
-https://stream.pcradio.ru/stalingrad-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c3f9e0fa.jpg",Радио Старого Полковника
-https://stream.pcradio.ru/rad_oldclnl-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/621c240070839.jpg",Радио Тема
-https://stream.pcradio.ru/rad_rdtm-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d573d4a3.jpg",Радио Трасса
-https://stream.pcradio.ru/rtrassa_ru-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d726119f.jpg",Радио Фантастики
-https://stream.pcradio.ru/radio_fantastiki-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d5483dfd.jpg",Радио Хит (Орск)
-https://stream.pcradio.ru/hit_radio_orsk-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d2aec170.jpg",Радио Хиты 90х
 https://stream.pcradio.ru/i_love_90_pcradio-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c7fa599c.jpg",Радио Чеснок 18+
-https://stream.pcradio.ru/chesnok_re-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c4877eb2.jpg",Радио Шансон (Иркутск)
-https://stream.pcradio.ru/shanson_irkut-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c3fbb9cb.jpg",Радио Шкипер
-https://stream.pcradio.ru/rad_shkpr-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d656e6cf.jpg",Радио ШОК
-https://stream.pcradio.ru/radioshockru-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/62ba21b075173.jpg",Радио Экстрим
-https://stream.pcradio.ru/rad_rdkstrmr-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d6434b20.jpg",Радио Эрмитаж
-https://stream.pcradio.ru/radio_hermitage-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cbb81bcc.jpg",Радио Юность
-https://stream.pcradio.ru/yunost_radio-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cca27bfe.jpg",Радио Юность-ЮFM
-https://stream.pcradio.ru/yunost_ufm-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cea2f76b.jpg",Радио Юрган
-https://stream.pcradio.ru/yurgan_radio-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cbd3f74c.jpg",Радио-3 (Омск)
-https://stream.pcradio.ru/omsk_3-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09ccd248ed.jpg",Радио-Витебск
-https://stream.pcradio.ru/vtv_by-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c48f37c5.jpg",РадиоГора
-https://stream.pcradio.ru/gora_aldan-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d1f7e9b0.jpg",Радиоканал Мелодия
-https://stream.pcradio.ru/melodia_spb-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d1f2387b.jpg",Радиус FM
-https://stream.pcradio.ru/radius_fm-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d7378fbf.jpg",Радонеж
-https://stream.pcradio.ru/radonezh-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cbe30778.jpg",Радыё Relax
-https://stream.pcradio.ru/relax_by-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d286bdb0.jpg",РадыМузыке
-https://stream.pcradio.ru/rady_muzyke-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61ffdafa3415f.jpg",Рай радио
-https://stream.pcradio.ru/rad_rrd-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d31e83ae.jpg",Ранетки
 https://stream.pcradio.ru/Ranetki-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c8f3b8b8.jpg",Рассветное радио
-https://stream.pcradio.ru/rassvetnoe_ru-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cf3547a5.jpg",Редкие Рыбы 18+
-https://stream.pcradio.ru/redkie_ryby-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d5b18888.jpg",Ретро FM (Москва)
-https://stream.pcradio.ru/retrofm_ru-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d5b24571.jpg",Ретро FM (Москва) - 70е
-https://stream.pcradio.ru/retrofm_ru_70s-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d5b33c2c.jpg",Ретро FM (Москва) - 80е
-https://stream.pcradio.ru/retrofm_ru_80s-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d611249f.jpg",Ретро FM (Москва) - 90е
-https://stream.pcradio.ru/retrofm_ru_90s-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c6553633.jpg",Ретро FM (Москва) - Вечеринка Ретро FM
-https://stream.pcradio.ru/retrofm_mos_vech-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c65d541a.jpg",Ретро FM (Москва) - Сан-Ремо
-https://stream.pcradio.ru/retrofm_mos_sanremo-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c765cb6e.jpg",Ретро FM (Омск)
-https://stream.pcradio.ru/retrofm_omsk-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c5a1dc98.jpg",Ретро Stars
-https://stream.pcradio.ru/retro_stars-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/6216125a32cee.jpg",Ретроклуб
-https://stream.pcradio.ru/rad_rtrclb-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3761ee9.jpg",Рефлекс
 https://stream.pcradio.ru/Reflex-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c493b835.jpg",Родничокъ
-https://stream.pcradio.ru/rodnichok_bel-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3de6b3e.jpg",Рок Легенды
 https://stream.pcradio.ru/Rock_Legend-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/62b984c2f0e17.jpg",Рок-Атака
-https://stream.pcradio.ru/rad_rcktk-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c48c65de.jpg",Рок-Омлет
-https://stream.pcradio.ru/rad_omlet-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3380d76.jpg",Рок-Острова
 https://stream.pcradio.ru/Rok_Ostrova-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d406a088.jpg",РОКС (Минск)
-https://stream.pcradio.ru/roks_minsk-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09ce5059cf.jpg",Роксана Радиосы
-https://stream.pcradio.ru/roksana_radio-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d37789cd.jpg",Роман Трахтенберг 18+
 https://stream.pcradio.ru/Roman_Trakhtenberg-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3e1785b.jpg",Руки Вверх
 https://stream.pcradio.ru/Ruki_Vverh-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cadaf17a.jpg",Русская Волна
-https://stream.pcradio.ru/ruvolna-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d6f63fe5.jpg",Русские Песни
-https://stream.pcradio.ru/rusongsru-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d33584b0.jpg",Русский размер
 https://stream.pcradio.ru/Russkij_Razmer-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d46bb872.jpg",Русский рок
-https://stream.pcradio.ru/russkiy_rock-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3de03ba.jpg",Русский Рок
 https://stream.pcradio.ru/Rock-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3ddaa29.jpg",Русский Рэп 18+
 https://stream.pcradio.ru/Rap-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d787ee76.jpg",Русское
-https://stream.pcradio.ru/rusradio-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d54b27c0.jpg",Русское - Детский канал
-https://stream.pcradio.ru/rusradio_deti-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cc8b6559.jpg",Русское - Золотой Граммофон
-https://stream.pcradio.ru/russkoe_zg-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d464b673.jpg",Русское - Кино
-https://stream.pcradio.ru/russkoe_kino-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c7e67a61.jpg",Русское - Родные нулевые
-https://stream.pcradio.ru/rus_rodnye00-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cd71ae2e.jpg",Русское (Великий Новгород)
-https://stream.pcradio.ru/russkoe_vn-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cd9bb633.jpg",Русское (Оренбург)
-https://stream.pcradio.ru/russkoe_oren-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c8f0198b.jpg",Русское FM
-https://stream.pcradio.ru/russkoe_vk-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d035f83e.jpg",Русское Кино
 https://stream.pcradio.ru/russian_cinema-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c5b2422b.jpg",Салют FM
-https://stream.pcradio.ru/salyut_fm-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/627dae2d30276.jpg",САМОПОЗНАНИЕ.online
-https://stream.pcradio.ru/rad_smpznnnln-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c6833757.jpg",Свежее радио
-https://stream.pcradio.ru/rad_rufre-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d32072fb.jpg",Света
 https://stream.pcradio.ru/Sveta-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c7d19d60.jpg",Светлана Разина и группа Фея
 https://stream.pcradio.ru/sv_razina_feya-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c7bd7cee.jpg",Свободное радио
-https://stream.pcradio.ru/svobodnoe_fm-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d21abe30.jpg",Секрет
 https://stream.pcradio.ru/sekret-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d366b36b.jpg",Сектор газа 18+
@@ -2539,56 +1035,20 @@ https://stream.pcradio.ru/sergey_nagovicin-med
 https://stream.pcradio.ru/Sergej_trofimov-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3273dd3.jpg",Серебро
 https://stream.pcradio.ru/Serebro-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d63334a2.jpg",Сити Эдем
-https://stream.pcradio.ru/cityeden_info-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d34af129.jpg",Сказки для детей
 https://stream.pcradio.ru/Skazki-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d21d24d1.jpg",Смысловые галлюцинации
 https://stream.pcradio.ru/smyslovye_galuyc-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c7c1fa0e.jpg",Советская волна
-https://stream.pcradio.ru/soviet_wave-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c3fe733a.jpg",Советская эстрада
-https://stream.pcradio.ru/rad_svtestrda-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c40a87fc.jpg",Созидательное общество FM
-https://stream.pcradio.ru/rad_rusoccreat-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3e66082.jpg",Соликамск FM 100.5
-https://stream.pcradio.ru/solikamsk_fm-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cf2dc6d7.jpg",Соль FM (Соликамск)
-https://stream.pcradio.ru/sol_fm-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d36825f8.jpg",Сплин
 https://stream.pcradio.ru/Splin-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cf3d0d54.jpg",Спокойное радио
-https://stream.pcradio.ru/spokoinoeradioru-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cbd45290.jpg",Справедливое Радио
-https://stream.pcradio.ru/spravedlivo-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d643c63a.jpg",Спутник
-https://stream.pcradio.ru/sputnik_ria_ru-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d1ebf8a6.jpg",Сталіца
-https://stream.pcradio.ru/radiostalica_by-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cca96b8e.jpg",Старое Доброе Радио
-https://stream.pcradio.ru/staroedobroe_ru-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d78950a6.jpg",Старое радио
-https://stream.pcradio.ru/staroe_radio-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d78aab65.jpg",Старое радио - Детское
-https://stream.pcradio.ru/staroe_deti-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d78a022b.jpg",Старое радио - Музыка
-https://stream.pcradio.ru/staroe_music-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c8ce2d2d.jpg",Старт FM 104.5
-https://stream.pcradio.ru/start_saransk-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d361b091.jpg",Стас Михайлов
 https://stream.pcradio.ru/stas_mihailov-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3f8ef23.jpg",Стимул
-https://stream.pcradio.ru/stimul_yur-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cc7928f5.jpg",Страна FM 102.0 (Санкт-Петербург)
-https://stream.pcradio.ru/strana_spb-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d21edcc8.jpg",Стрелки
 https://stream.pcradio.ru/strelki-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d29ecdaa.jpg",Стругацкие - Аудиоспектакли
 https://stream.pcradio.ru/strugat_audioshows-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d21f416f.jpg",Сябры
 https://stream.pcradio.ru/syabry-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d1d0a2e9.jpg",Танцевальная Станция
-https://stream.pcradio.ru/tds_my70_ru-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d35b5b1c.jpg",Танцевальный рай
 https://stream.pcradio.ru/Tancevalnyj_raj-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d2206635.jpg",Танцы Минус
@@ -2597,96 +1057,38 @@ https://stream.pcradio.ru/tancy_minus-med
 https://stream.pcradio.ru/Bulanova-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d0543e4f.jpg",Тараканы!
 https://stream.pcradio.ru/tarakany-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61ffdafa322b8.jpg",Тартип Радиосы
-https://stream.pcradio.ru/rad_trpttr-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c5893c4a.jpg",Татарстан Авазы
-https://stream.pcradio.ru/avazi_tat-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d34c2466.jpg",Тату (t.A.T.u.)
 https://stream.pcradio.ru/Tatu-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cc7c6931.jpg",Твоё радио
-https://stream.pcradio.ru/clubraysl_ru-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d4070c94.jpg",Твоё радио (Лида)
-https://stream.pcradio.ru/tvoe_radio_lida-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c499fb4d.jpg",Твоя волна
-https://stream.pcradio.ru/tvoya_volna-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d61b9644.jpg",Теос
-https://stream.pcradio.ru/radioteos-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d658620b.jpg",Теплое Радио
-https://stream.pcradio.ru/teploe_net-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d221b7c9.jpg",Технология
 https://stream.pcradio.ru/tehnologia-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d2c4cf89.jpg",Тимати
 https://stream.pcradio.ru/Timati-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c7455f86.jpg",ТМ-26
-https://stream.pcradio.ru/tm26_online-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c403d308.jpg",ТНТ Music Radio
-https://stream.pcradio.ru/rad_rutntmsc-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c7d8aed6.jpg",ТОП 50 Россия
 https://stream.pcradio.ru/top_50_russia-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c7d90090.jpg",ТОП 50 Шансон
 https://stream.pcradio.ru/top_50_shanson-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d34c74ac.jpg",Топ40
 https://stream.pcradio.ru/Top_40-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d28acb43.jpg",ТрансМировое радио Беларусь (TWR)
-https://stream.pcradio.ru/twr_belarus-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d4753e11.jpg",Трансмит (Вологда)
-https://stream.pcradio.ru/transmit_vologda-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d2c5bddd.jpg",Унесенные ветром
 https://stream.pcradio.ru/Unesennye_vetrom-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d461f111.jpg",Упоротая волна
-https://stream.pcradio.ru/uporotaya-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c3f60610.jpg",Урюпинск-FM
-https://stream.pcradio.ru/rad_urpf-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3246b05.jpg",Фактор-2 18+
 https://stream.pcradio.ru/Faktor_2-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d656707f.jpg",Феникс FM
-https://stream.pcradio.ru/phoenixfm_ru-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3739c22.jpg",Филипп Киркоров
 https://stream.pcradio.ru/Filpp_Kirkorov-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c4898ee7.jpg",ФМ Биробиджан
-https://stream.pcradio.ru/rad_birobidzhan-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d635f12a.jpg",ФМ-на-Дону
-https://stream.pcradio.ru/fm_na_donu-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d32f18b8.jpg",Форум
 https://stream.pcradio.ru/Forum-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3ccc551.jpg",Х_й Забей 18+
 https://stream.pcradio.ru/Hui_Zabey-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d2b6f886.jpg",Хамелеон
 https://stream.pcradio.ru/Hameleon-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c3eb859c.jpg",Хит FM - Dance 1990s
-https://stream.pcradio.ru/rad_htdnc90-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c3ebed4b.jpg",Хит FM - Dance 2000s
-https://stream.pcradio.ru/rad_htdnc20-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c3ec6462.jpg",Хит FM - Dance 2010s
-https://stream.pcradio.ru/rad_htdnc21-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c3e59b20.jpg",Хит FM - Positive
-https://stream.pcradio.ru/rad_pstv-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c3e6dce7.jpg",Хит FM - Soft Rock 1990s
-https://stream.pcradio.ru/rad_sftrck90-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c3e73722.jpg",Хит FM - Soft Rock 2000s
-https://stream.pcradio.ru/rad_sftrck20-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c3e79d93.jpg",Хит FM - Soft Rock 2010s
-https://stream.pcradio.ru/rad_sft_rck_21-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d558bc59.jpg",Хит FM (Златоуст)
-https://stream.pcradio.ru/hitfm_zlatoust-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d746381b.jpg",Хит FM (Москва)
-https://stream.pcradio.ru/hitfmfeelgood-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cd9d6018.jpg",Хит FM (Оренбург)
-https://stream.pcradio.ru/hitfm_oren-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c486b20e.jpg",Хит FM Новосибирск 105.2
-https://stream.pcradio.ru/rad_hitfm-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3cc5da1.jpg",Хит плюс
 https://stream.pcradio.ru/Hit_plus-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3dbb41e.jpg",Хит!
 https://stream.pcradio.ru/Pop-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c40cda1f.jpg",Хитрое Радио
-https://stream.pcradio.ru/rad_behitroye-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3c6b2f9.jpg",Хиты 90-х
 https://stream.pcradio.ru/e_90-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d2bef228.jpg",Хиты шансона
 https://stream.pcradio.ru/shanson_hits-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d5421dce.jpg",Центр FM
-https://stream.pcradio.ru/centerfm_by-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3c2d5e2.jpg",Чайф
 https://stream.pcradio.ru/Chaif-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c7d859c4.jpg",Чёрный Кофе
@@ -2695,24 +1097,8 @@ https://stream.pcradio.ru/cherniy_coffee-med
 https://stream.pcradio.ru/cherny_obelisk-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d2049b11.jpg",Чиж и Ко
 https://stream.pcradio.ru/chizh_i_ko-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d63008b8.jpg",Чипльдук
-https://stream.pcradio.ru/chipelduk-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c682bc84.jpg",Чистая Волна (Pure Wave)
-https://stream.pcradio.ru/purewave_ru-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d370137f.jpg",Шансон - PC Radio
 https://stream.pcradio.ru/Shanson_pc-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cd87d7a6.jpg",Шансон (Воронеж)
-https://stream.pcradio.ru/shanson_voronezh-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c3dd8d66.jpg",Шансон (Иваново)
-https://stream.pcradio.ru/rad_shnsnvnv-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d6136b0c.jpg",Шансон (Москва)
-https://stream.pcradio.ru/radioshanson_fm-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d6148209.jpg",Шансон (Москва) - Без цензуры
-https://stream.pcradio.ru/radioshanson_fm_uncensored-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d613d94d.jpg",Шансон (Москва) - Романтический
-https://stream.pcradio.ru/radioshanson_fm_romance-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c5a3c4b4.jpg",Шансон Stars
-https://stream.pcradio.ru/shanson_stars-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d2bde723.jpg",Шансон Волна
 https://stream.pcradio.ru/Shanson_volna-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d2bc89e0.jpg",Шансон онлайн
@@ -2721,40 +1107,18 @@ https://stream.pcradio.ru/shanson_online-med
 https://stream.pcradio.ru/Shanson_hit-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d2be9896.jpg",Шансон шоферский
 https://stream.pcradio.ru/Shanson_shoffersky-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c3f9883f.jpg",Шлягер Одесса
-https://stream.pcradio.ru/rad_shlgrdss-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d6166361.jpg",Шоколад
-https://stream.pcradio.ru/chocoradio_ru-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d32536ac.jpg",Шоу Голос
 https://stream.pcradio.ru/Golos-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d2c4772b.jpg",Шура
 https://stream.pcradio.ru/Shura-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3693115.jpg",Шура Каретный 18+
 https://stream.pcradio.ru/Shura_Karetniy-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d623b723.jpg",ЭкоРадио
-https://stream.pcradio.ru/ekoradio_ru-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d31d7642.jpg",Электроклуб
 https://stream.pcradio.ru/Jelektroklub-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d78e6823.jpg",Эльдорадио
-https://stream.pcradio.ru/eldoradio-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c7f42e0b.jpg",Эталон радио
-https://stream.pcradio.ru/etalonradio_ru-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3c8027d.jpg",Этническая музыка
 https://stream.pcradio.ru/Etno-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d3fb96ad.jpg",Югра
-https://stream.pcradio.ru/ugra_ru-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09ca37d4b7.jpg",Юлдаш
-https://stream.pcradio.ru/uldashfm_ru-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d2c8c13f.jpg",Юлия Савичева
 https://stream.pcradio.ru/Savicheva-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c3f0cc5c.jpg",Юмор FM (Волгоград)
-https://stream.pcradio.ru/rad_hmrvlggrd-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d4955e57.jpg",Юмор FM (Минск)
-https://stream.pcradio.ru/humorfm_by-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d6609777.jpg",Юнитон FM 100.7
-https://stream.pcradio.ru/unitonru-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09c7546772.jpg",Юное Радио
-https://stream.pcradio.ru/yunoe_radio-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d2ca56fc.jpg",Юрий Антонов
 https://stream.pcradio.ru/Jurij_Antonov-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d2249ed5.jpg",Юрий Визбор
@@ -2765,5 +1129,3 @@ https://stream.pcradio.ru/Loza-med
 https://stream.pcradio.ru/Jurij_Shatunov-med
 #EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09d29f3e3d.jpg",Як 40
 https://stream.pcradio.ru/Yak_40-med
-#EXTINF:-1 group-title="PC Radio" tvg-logo="https://pcradio.ru/images/stations/61b09cb07c548.jpg",Яхт-Радио
-https://stream.pcradio.ru/yacht_radio-med
