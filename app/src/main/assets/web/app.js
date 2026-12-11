@@ -336,12 +336,76 @@
     waDispatch({ type: "SET_BAND_VALUE", band: "preamp", value: preamp == null ? 50 : preamp });
     EQ_BANDS.forEach((b, i) => waDispatch({ type: "SET_BAND_VALUE", band: b, value: values[i] }));
   }
+  // ---- AUTO: в Webamp эта кнопка — заглушка (всегда выключается). У нас она включает подбор пресета по жанру трека.
+  const EQ_GENRES = [
+    [/metal|hardrock|punk|rock|alternative|grunge|indie/, "Рок"],
+    [/rap|hip.?hop|trap|phonk|urban/, "Много басов"],
+    [/drum|dnb|dubstep|bass|breakbeat/, "Басы и верха"],
+    [/techno|trance|electro|edm|idm|industrial/, "Техно"],
+    [/house|dance|disco|club/, "Танцевальная"],
+    [/reggae|dub\b/, "Регги"],
+    [/ska/, "Ска"],
+    [/classical|classic|opera|baroque|orchestr/, "Классика"],
+    [/jazz|blues|soul|funk|rnb|r&b/, "Концерт"],
+    [/lounge|relax|ambient|chill|newage|meditat|lullab|sleep/, "Мягкая"],
+    [/folk|bard|country|acoustic|singer|chanson|estrada|romance/, "Мягкий рок"],
+    [/pop|kpop|jpop/, "Поп"],
+    [/soundtrack|films|game|musical|anime/, "Большой зал"],
+  ];
+  const eqAutoOn = () => localStorage.getItem("eqAuto") === "1";
+  const genreOf = t => (t && ((t.albums && t.albums[0] && t.albums[0].genre) || t.genre || (t.musicinfo && t.musicinfo.tags && (t.musicinfo.tags.genres || [])[0]))) || "";
+  function presetForGenre(g) {
+    g = String(g || "").toLowerCase();
+    if (!g) return null;
+    for (const [re, name] of EQ_GENRES) if (re.test(g)) return name;
+    return null;
+  }
+  let eqAutoLast = null;
+  function eqAutoApply(t, quiet) {
+    if (!eqAutoOn()) return;
+    const g = genreOf(t), name = presetForGenre(g);
+    // жанр неизвестен (радио, NAS, редкий жанр) — ставим «Ровно», чтобы не тянуть пресет прошлого трека
+    const key = name || "Ровно";
+    if (key === eqAutoLast) return;
+    eqAutoLast = key;
+    applyEq(name ? EQ_PRESETS[name].map(dbToSlider) : EQ_BANDS.map(() => 50));
+    if (!quiet) toast("AUTO-эквалайзер: " + key + (g ? " · жанр " + g : ""));
+  }
+  function setEqAuto(on) {
+    localStorage.setItem("eqAuto", on ? "1" : "0");
+    waDispatch({ type: "SET_EQ_AUTO", value: !!on });
+    eqAutoLast = null;
+    if (on) { toast("AUTO: пресет подбирается по жанру трека"); eqAutoApply(currentYm(), true); }
+    else toast("AUTO выключен — эквалайзер остаётся как есть");
+  }
+  // настройки эквалайзера переживают перезапуск
+  (function eqPersist() {
+    try {
+      const e = JSON.parse(localStorage.getItem("eqState") || "null");
+      if (e && e.sliders) {
+        waDispatch({ type: e.on ? "SET_EQ_ON" : "SET_EQ_OFF" });
+        Object.keys(e.sliders).forEach(band => waDispatch({ type: "SET_BAND_VALUE", band: band === "preamp" ? "preamp" : +band, value: e.sliders[band] }));
+      }
+    } catch (err) {}
+    if (eqAutoOn()) waDispatch({ type: "SET_EQ_AUTO", value: true });
+    let prev = null, tm = null;
+    wa.store.subscribe(() => {
+      const q = waState().equalizer;
+      if (q === prev) return;
+      prev = q;
+      // Webamp сам сбрасывает auto при щелчке — держим кнопку в нашем состоянии
+      if (!!q.auto !== eqAutoOn()) setTimeout(() => waDispatch({ type: "SET_EQ_AUTO", value: eqAutoOn() }), 0);
+      clearTimeout(tm);
+      tm = setTimeout(() => localStorage.setItem("eqState", JSON.stringify({ on: q.on, sliders: q.sliders })), 400);
+    });
+  })();
   const userEq = () => { try { return JSON.parse(localStorage.getItem("eqPresets") || "{}"); } catch (e) { return {}; } };
   function eqMenu() {
     const mine = userEq(), names = Object.keys(mine);
     const st = waState().equalizer;
     sheet("Пресеты эквалайзера", [
       { label: "Эквалайзер включён", checked: !!st.on, keep: true, onClick: () => { waDispatch({ type: st.on ? "SET_EQ_OFF" : "SET_EQ_ON" }); eqMenu(); } },
+      { label: "AUTO — пресет по жанру трека", checked: eqAutoOn(), keep: true, onClick: () => { setEqAuto(!eqAutoOn()); eqMenu(); } },
       { label: "Ровно (сбросить в 0 дБ)", onClick: () => { applyEq(EQ_BANDS.map(() => 50)); toast("Эквалайзер: ровно"); } },
       "-",
       ...Object.keys(EQ_PRESETS).map(n => ({ label: n, onClick: () => { applyEq(EQ_PRESETS[n].map(dbToSlider)); toast("Эквалайзер: " + n); } })),
@@ -365,6 +429,7 @@
   const MENU_TARGETS = [
     ["#option-context", mainMenu],
     ["#presets-context", eqMenu],
+    ["#equalizer-window #auto", () => setEqAuto(!eqAutoOn())],
     ["#playlist-add-menu", () => sheet("Добавить", addItems())],
     ["#playlist-remove-menu", () => sheet("Удалить", remItems())],
     ["#playlist-selection-menu", () => sheet("Выделение", selItems())],
@@ -566,7 +631,20 @@
     $("#viz-rand").classList.toggle("on", !!md.randomize);
     $("#viz-cycle").classList.toggle("on", !!md.cycling);
   }
-  document.querySelectorAll("#vizbar [data-k]").forEach(b => b.onclick = e => { e.stopPropagation(); milkKey(+b.dataset.k); });
+  // ◀ ▶ — перелистываем пресеты прямо через Webamp (раньше эмулировали клавиши, а без фокуса на окне они терялись)
+  function stepPreset(dir) {
+    const md = state().milkdrop || {}, n = (md.presets || []).length;
+    if (!n) return toast("Визуализация ещё загружается");
+    const cur = md.currentPresetIndex == null ? 0 : md.currentPresetIndex;
+    let i;
+    if (dir > 0 && md.randomize) { i = Math.floor(Math.random() * n); if (i === cur) i = (i + 1) % n; }
+    else i = (cur + dir + n) % n;
+    wa.store.dispatch({ type: "SELECT_PRESET_AT_INDEX", index: i, transitionType: 1 });
+    const p = md.presets[i];
+    if (p && p.name) toast(p.name.replace(/\.milk$/i, ""));
+    setTimeout(syncVizButtons, 50);
+  }
+  document.querySelectorAll("#vizbar [data-k]").forEach(b => b.onclick = e => { e.stopPropagation(); stepPreset(+b.dataset.k === 8 ? -1 : 1); });
   $("#viz-list").onclick = e => {
     e.stopPropagation();
     const md = state().milkdrop;
@@ -718,7 +796,17 @@
     native.onTrack(JSON.stringify({ title: extraTitle || tr.title || tr.defaultName || "", artist: tr.artist || "", cover: (S.extCovers && S.extCovers[tr.url]) || S.nasCover || null }));
   }
   // Для виджетов: лайк, качество, откуда играет
+  // ♥ в нижней панели — для текущего трека Яндекса
+  function paintLikeBtn() {
+    const b = $("#likebtn");
+    if (!b) return;
+    const t = currentYm(), ym = !!(t && t.title && S.uid);
+    b.disabled = !ym;
+    b.classList.toggle("on", ym && S.likes.has(String(t.id)));
+    b.title = !ym ? "♥ — для треков Яндекс Музыки" : S.likes.has(String(t.id)) ? "Убрать из «Мне нравится»" : "Добавить в «Мне нравится»";
+  }
   function sendInfo(realQ) {
+    paintLikeBtn();
     if (!native || !native.onInfo) return;
     const t = currentYm(), k = S.source && S.source.kind;
     const ym = !!(t && t.title);
@@ -751,6 +839,7 @@
     centerWinampPlaylist();
     notifyNative();
     sendInfo();
+    eqAutoApply(t);
     radioWatch();
     if (t && t.title) showQuality(t);
     refreshQuality();
@@ -856,8 +945,12 @@
       row.innerHTML = (c ? `<img loading="lazy" src="${esc(c)}" alt="">` : `<div class="ph"></div>`) +
         `<div class="meta"><div class="t">${esc(titleOf(t))}</div><div class="a">${esc(artistsOf(t))}</div></div>` +
         `<span class="d">${fmt(t.durationMs)}</span>` +
-        `<button class="like${S.likes.has(String(t.id)) ? " on" : ""}" data-id="${esc(t.id)}" aria-label="Нравится">♥</button>`;
+        `<button class="like${S.likes.has(String(t.id)) ? " on" : ""}" data-id="${esc(t.id)}" aria-label="Нравится">♥</button>` +
+        `<button class="like kebab" data-more="1" aria-label="Ещё">⋮</button>`;
+      const ctx = Object.assign({ index: i }, opts.ctx || {});
+      row.oncontextmenu = e => { e.preventDefault(); trackMenu(t, ctx); };
       row.onclick = e => {
+        if (e.target.dataset.more) { e.stopPropagation(); return trackMenu(t, ctx); }
         if (e.target.classList.contains("like")) { e.stopPropagation(); return toggleLike(t, e.target); }
         if (!playable(t)) return toast("Трек недоступен");
         playList(tracks, i, opts.source);
@@ -955,6 +1048,9 @@
       setHead("");
       msg("Загрузка…");
       const pls = await api(`users/${S.uid}/playlists/list`);
+      ownPlaylists = pls || [];
+      setHead(`<span class="grow">Плейлисты · ${(pls || []).length}</span><button class="btn" id="h-newpl">+ Новый плейлист</button>`);
+      $("#h-newpl").onclick = () => newPlaylist([]);
       list.innerHTML = "";
       const items = [{ title: "Мне нравится", trackCount: S.likes.size || "", _likes: true }, ...(pls || [])];
       items.forEach(p => {
@@ -962,8 +1058,13 @@
         row.className = "row";
         const c = p.cover && p.cover.uri ? "https://" + p.cover.uri.replace("%%", "100x100") : (p.cover && p.cover.itemsUri ? "https://" + p.cover.itemsUri[0].replace("%%", "100x100") : null);
         row.innerHTML = (c ? `<img loading="lazy" src="${esc(c)}" alt="">` : `<div class="ph"></div>`) +
-          `<div class="meta"><div class="t">${esc(p.title)}</div><div class="a">${p.trackCount != null ? esc(p.trackCount) + " треков" : ""}</div></div><span class="d">›</span>`;
-        row.onclick = () => p._likes ? switchTab("likes") : openPlaylist(p);
+          `<div class="meta"><div class="t">${esc(p.title)}</div><div class="a">${p.trackCount != null ? esc(p.trackCount) + " треков" : ""}</div></div>` +
+          (p._likes ? `<span class="d">›</span>` : `<button class="like kebab" data-more="1" aria-label="Действия с плейлистом">⋮</button>`);
+        row.oncontextmenu = e => { if (!p._likes) { e.preventDefault(); playlistMenu(p); } };
+        row.onclick = e => {
+          if (e.target.dataset.more) { e.stopPropagation(); return playlistMenu(p); }
+          p._likes ? switchTab("likes") : openPlaylist(p);
+        };
         list.appendChild(row);
       });
     },
@@ -1157,9 +1258,156 @@
     let items = (full && full.tracks) || [];
     let tracks = unwrap(items).filter(t => t && t.title);
     if (tracks.length < items.length) tracks = await fetchTracks(items.map(x => x.id || (x.track && x.track.id)).filter(Boolean));
-    renderTracks(tracks);
-    headActions(p.title, tracks, `<button class="btn" id="h-back">‹</button>`);
+    const own = String(owner) === String(S.uid);
+    const pl = Object.assign({}, p, { kind: p.kind, revision: full && full.revision, title: (full && full.title) || p.title });
+    renderTracks(tracks, { ctx: own ? { playlist: pl, own: true, reload: () => openPlaylist(pl) } : {} });
+    headActions(pl.title, tracks, `<button class="btn" id="h-back">‹</button>` + (own ? `<button class="btn" id="h-plmenu" title="Плейлист">⋮</button>` : ""));
     $("#h-back").onclick = () => switchTab("playlists");
+    if (own) $("#h-plmenu").onclick = () => playlistMenu(pl, true);
+  }
+
+  // ---------------------------------------------------------------- правка медиатеки
+  let ownPlaylists = null;
+  async function myPlaylists(force) {
+    if (!ownPlaylists || force) ownPlaylists = (await api(`users/${S.uid}/playlists/list`)) || [];
+    return ownPlaylists;
+  }
+  const albumIdOf = t => (t && t.albums && t.albums[0] && t.albums[0].id) || (t && t.albumId) || null;
+  const needLogin = () => { if (!S.uid) { toast("Нужен вход в Яндекс Музыку (⚙ → Войти)"); return true; } return false; };
+  async function changePlaylist(p, diff) {
+    const fresh = await api(`users/${S.uid}/playlists/${p.kind}`); // свежая ревизия: иначе Яндекс отклонит правку
+    const r = await api(`users/${S.uid}/playlists/${p.kind}/change`, { form: { kind: p.kind, revision: fresh.revision, diff: JSON.stringify(diff) } });
+    ownPlaylists = null;
+    return { fresh, r };
+  }
+  async function addToPlaylist(p, tracks) {
+    const items = tracks.filter(albumIdOf).map(t => ({ id: String(t.id), albumId: String(albumIdOf(t)) }));
+    if (!items.length) throw new Error("У трека нет альбома — Яндекс не даёт добавить его в плейлист");
+    const fresh = await api(`users/${S.uid}/playlists/${p.kind}`);
+    const at = fresh.trackCount != null ? fresh.trackCount : (fresh.tracks || []).length;
+    await api(`users/${S.uid}/playlists/${p.kind}/change`, { form: { kind: p.kind, revision: fresh.revision, diff: JSON.stringify([{ op: "insert", at, tracks: items }]) } });
+    ownPlaylists = null;
+    toast(`Добавлено в «${fresh.title || p.title}»`);
+  }
+  async function removeFromPlaylist(p, index, t, reload) {
+    const { fresh } = await changePlaylist(p, [{ op: "delete", from: index, to: index + 1, tracks: [{ id: String(t.id), albumId: String(albumIdOf(t) || "") }] }]);
+    toast(`Удалено из «${fresh.title || p.title}»: ${titleOf(t)}`);
+    if (reload) reload();
+  }
+  function newPlaylist(tracks) {
+    if (needLogin()) return;
+    modal("Новый плейлист", `<div class="form"><label>Название</label><input id="pl-name" value="Мой плейлист" autocomplete="off"></div>
+      <label class="chk"><input type="checkbox" id="pl-public"> Виден всем (публичный)</label>${tracks.length ? `<p class="muted">Сразу добавить: ${esc(titleOf(tracks[0]))}${tracks.length > 1 ? " и ещё " + (tracks.length - 1) : ""}</p>` : ""}`, [
+      { text: "Отмена" },
+      { text: "Создать", cls: "primary", onClick: async () => {
+        const title = ($("#pl-name").value || "").trim() || "Мой плейлист";
+        try {
+          const p = await api(`users/${S.uid}/playlists/create`, { form: { title, visibility: $("#pl-public").checked ? "public" : "private" } });
+          ownPlaylists = null;
+          if (tracks.length && p) await addToPlaylist(p, tracks);
+          else toast(`Плейлист «${title}» создан`);
+          if (S.tab === "playlists") tabs.playlists();
+        } catch (e) { toast(e.message); }
+      } }]);
+    setTimeout(() => { const i = $("#pl-name"); if (i) { i.focus(); i.select(); } }, 50);
+  }
+  function renamePlaylist(p, after) {
+    modal("Переименовать плейлист", `<div class="form"><label>Название</label><input id="pl-name" value="${esc(p.title || "")}" autocomplete="off"></div>`, [
+      { text: "Отмена" },
+      { text: "Сохранить", cls: "primary", onClick: async () => {
+        const value = ($("#pl-name").value || "").trim();
+        if (!value) return true;
+        try {
+          await api(`users/${S.uid}/playlists/${p.kind}/name`, { form: { value } });
+          p.title = value; ownPlaylists = null;
+          toast("Переименовано: «" + value + "»");
+          if (after) after(); else if (S.tab === "playlists") tabs.playlists();
+        } catch (e) { toast(e.message); }
+      } }]);
+    setTimeout(() => { const i = $("#pl-name"); if (i) { i.focus(); i.select(); } }, 50);
+  }
+  function deletePlaylist(p) {
+    modal("Удалить плейлист?", `<p>«${esc(p.title)}» будет удалён из вашей медиатеки Яндекс Музыки. Сами треки останутся в Яндексе.</p>`, [
+      { text: "Отмена" },
+      { text: "Удалить", cls: "danger", onClick: async () => {
+        try {
+          await api(`users/${S.uid}/playlists/${p.kind}/delete`, { method: "POST" });
+          ownPlaylists = null;
+          toast("Плейлист удалён");
+          switchTab("playlists");
+        } catch (e) { toast(e.message); }
+      } }]);
+  }
+  async function playlistTracks(p) {
+    const full = await api(`users/${S.uid}/playlists/${p.kind}`);
+    const items = (full && full.tracks) || [];
+    let tracks = unwrap(items).filter(t => t && t.title);
+    if (tracks.length < items.length) tracks = await fetchTracks(items.map(x => x.id || (x.track && x.track.id)).filter(Boolean));
+    return tracks;
+  }
+  function playlistMenu(p, inside) {
+    sheet(p.title || "Плейлист", [
+      inside ? null : { label: "Открыть", onClick: () => openPlaylist(p) },
+      { label: "Играть", onClick: async () => { const t = await playlistTracks(p); if (!t.length) return toast("Плейлист пуст"); playList(t, 0, { kind: "list" }); } },
+      { label: "Перемешать и играть", onClick: async () => { const t = (await playlistTracks(p)).filter(playable); for (let i = t.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [t[i], t[j]] = [t[j], t[i]]; } if (!t.length) return toast("Плейлист пуст"); playList(t, 0, { kind: "list" }); } },
+      { label: "Добавить в очередь", onClick: async () => { const t = await playlistTracks(p); await appendToQueue(t); toast("В очереди: " + t.length + " тр."); } },
+      "-",
+      { label: "Переименовать…", onClick: () => renamePlaylist(p, inside ? () => openPlaylist(p) : null) },
+      { label: "Удалить плейлист…", danger: true, onClick: () => deletePlaylist(p) },
+    ]);
+  }
+  async function playlistPicker(tracks, back) {
+    if (needLogin()) return;
+    let pls;
+    try { pls = await myPlaylists(); } catch (e) { return toast(e.message); }
+    sheet("Добавить в плейлист", [
+      { label: "Новый плейлист…", hint: "создать", onClick: () => newPlaylist(tracks) },
+      pls.length ? "-" : null,
+      ...pls.map(p => ({ label: p.title, hint: p.trackCount != null ? p.trackCount + " тр." : "", onClick: async () => { try { await addToPlaylist(p, tracks); } catch (e) { toast(e.message); } } })),
+    ], back);
+  }
+  async function insertNext(tracks) {
+    if (aiSkipping()) await aiCheck(tracks, 5000);
+    const ok = tracks.filter(t => playable(t) && !aiBlocked(t));
+    if (!ok.length) return toast(tracks.some(aiBlocked) ? "Трек скрыт фильтром ИИ-контента (⚙ → Настройки)" : "Трек недоступен");
+    const st = state().playlist, before = new Set(st.trackOrder), cur = currentIndex();
+    S.queue.push(...ok);
+    wa.appendTracks(ok.map(toWebamp));
+    const order = state().playlist.trackOrder;
+    const added = order.filter(id => !before.has(id)), rest = order.filter(id => before.has(id));
+    if (cur >= 0 && added.length) {
+      rest.splice(cur + 1, 0, ...added);
+      wa.store.dispatch({ type: "SET_TRACK_ORDER", trackOrder: rest });
+      toast("Следующим: " + titleOf(ok[0]));
+    } else if (added.length) {
+      wa.store.dispatch({ type: "PLAY_TRACK", id: added[0] });
+    }
+  }
+  async function dislike(t) {
+    if (needLogin()) return;
+    try {
+      await api(`users/${S.uid}/dislikes/tracks/add-multiple`, { form: { "track-ids": String(t.id) } });
+      toast("Яндекс больше не будет предлагать: " + titleOf(t));
+      const cur = currentYm();
+      if (cur && String(cur.id) === String(t.id)) wa.nextTrack();
+    } catch (e) { toast(e.message); }
+  }
+  function trackMenu(t, ctx = {}) {
+    if (!t || !t.id) return;
+    const liked = S.likes.has(String(t.id)), al = albumIdOf(t);
+    const self = () => trackMenu(t, ctx);
+    sheet(titleOf(t) + (artistsOf(t) ? " — " + artistsOf(t) : ""), [
+      { label: "Играть следующим", onClick: () => insertNext([t]) },
+      { label: "Добавить в очередь", onClick: async () => { await appendToQueue([t]); toast("В очереди: " + titleOf(t)); } },
+      { label: "Добавить в плейлист…", keep: true, onClick: () => playlistPicker([t], self) },
+      "-",
+      { label: liked ? "Убрать из «Мне нравится»" : "Мне нравится ♥", onClick: () => { if (!needLogin()) toggleLike(t); } },
+      { label: "Не рекомендовать", hint: "дизлайк", onClick: () => dislike(t) },
+      ctx.own && ctx.playlist ? { label: "Удалить из этого плейлиста", danger: true, onClick: async () => { try { await removeFromPlaylist(ctx.playlist, ctx.index, t, ctx.reload); } catch (e) { toast(e.message); } } } : null,
+      "-",
+      al ? { label: "Открыть альбом", onClick: () => { const tab = S.tab; openAlbum({ id: al, title: (t.albums && t.albums[0] && t.albums[0].title) || "" }, () => switchTab(tab)); } } : null,
+      { label: "Скопировать ссылку", onClick: () => { copyText(al ? `https://music.yandex.ru/album/${al}/track/${t.id}` : `https://music.yandex.ru/track/${t.id}`); toast("Ссылка скопирована"); } },
+    ]);
   }
 
   $("#searchform").onsubmit = async e => {
@@ -1187,6 +1435,31 @@
     try { await tabs[name](); } catch (e) { logError("вкладка " + name, e && (e.stack || e.message)); msg("Ошибка: " + esc(e.message)); }
   }
   document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+  $("#likebtn").onclick = () => {
+    const t = currentYm();
+    if (t && t.title && S.uid) toggleLike(t); else toast("♥ можно ставить трекам Яндекс Музыки (нужен вход)");
+  };
+  // полоса вкладок: колесо мыши листает её вбок, стрелки по бокам — когда вкладки не помещаются
+  (() => {
+    const t = $("#tabs"), l = $("#tabs-l"), r = $("#tabs-r");
+    const upd = () => {
+      const more = t.scrollWidth - t.clientWidth > 2;
+      l.hidden = !more || t.scrollLeft <= 2;
+      r.hidden = !more || t.scrollLeft >= t.scrollWidth - t.clientWidth - 2;
+    };
+    t.addEventListener("wheel", e => {
+      const d = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+      if (!d || t.scrollWidth <= t.clientWidth) return;
+      e.preventDefault();
+      t.scrollBy({ left: d > 0 ? Math.max(60, d) : Math.min(-60, d), behavior: "smooth" });
+    }, { passive: false });
+    t.addEventListener("scroll", upd, { passive: true });
+    window.addEventListener("resize", upd);
+    l.onclick = () => t.scrollBy({ left: -Math.max(120, t.clientWidth * 0.6), behavior: "smooth" });
+    r.onclick = () => t.scrollBy({ left: Math.max(120, t.clientWidth * 0.6), behavior: "smooth" });
+    setTimeout(upd, 300);
+    setInterval(upd, 1500);
+  })();
 
   // ---------------------------------------------------------------- Моя волна
   const WAVE = "user:onyourwave";

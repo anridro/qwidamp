@@ -39,7 +39,13 @@ button { font: inherit; color: inherit; }
 /* --- медиатека --- */
 #lib { flex: 1; display: flex; flex-direction: column; min-height: 0;
   background: #0f0f15; border-top: 2px solid #2b2b3d; }
-#tabs { display: flex; flex: none; overflow-x: auto; background: linear-gradient(#3a3a52, #23232f);
+#tabbar { display: flex; flex: none; min-width: 0; background: linear-gradient(#3a3a52, #23232f); border-bottom: 1px solid #000; }
+#tabbar .tarr { flex: none; width: 20px; padding: 0; border: 0; color: #00ff3c; font: bold 18px/1 monospace;
+  background: linear-gradient(#4a4a64, #2a2a38); border-right: 1px solid #14141c; }
+#tabbar #tabs-r { border-right: 0; border-left: 1px solid #14141c; }
+#tabbar .tarr[hidden] { display: none; }
+#tabbar .tarr:active { filter: brightness(1.4); }
+#tabs { display: flex; flex: 1 1 auto; min-width: 0; overflow-x: auto; scroll-behavior: smooth; background: linear-gradient(#3a3a52, #23232f);
   border-bottom: 1px solid #000; scrollbar-width: none; }
 #tabs::-webkit-scrollbar { display: none; }
 #tabs button { flex: 1 0 auto; background: none; border: 0; padding: 5px 10px; color: #b9b9c9;
@@ -91,7 +97,7 @@ button { font: inherit; color: inherit; }
   height: 24px; padding: 0 6px; font: bold 11px/1 "Arial Narrow", Arial, sans-serif; letter-spacing: .5px; text-transform: uppercase;
   color: #20202c; background: linear-gradient(#d6d6e4, #a2a2b8 60%, #8a8aa2); border: 2px solid; border-color: #f0f0fa #4a4a60 #3a3a50 #e4e4f0;
   border-radius: 1px; white-space: nowrap; overflow: hidden; text-shadow: 0 1px 0 #e8e8f2; }
-#modebar button:not(#qbtn)::before { content: ""; flex: none; width: 6px; height: 6px; background: #0b3a12; border: 1px solid #1a1a24; }
+#modebar button:not(#qbtn):not(#likebtn)::before { content: ""; flex: none; width: 6px; height: 6px; background: #0b3a12; border: 1px solid #1a1a24; }
 #modebar button.on { background: linear-gradient(#8a8aa2, #a8a8be); border-color: #3a3a50 #e4e4f0 #f0f0fa #4a4a60; color: #000; }
 #modebar button.on::before { background: #00ff3c; box-shadow: 0 0 5px #00ff3c; }
 #modebar button:active { border-color: #3a3a50 #e4e4f0 #f0f0fa #4a4a60; }
@@ -183,3 +189,13 @@ button { font: inherit; color: inherit; }
 .ok-big { color: #00ff3c; font-size: 20px; }
 /* любая кнопка заметно нажимается */
 .btn:active, #modebar button:active, #tabs button:active { filter: brightness(1.35); transform: translateY(1px); }
+/* ♥ в нижней панели — как табло Winamp */
+#modebar #likebtn { flex: none; width: 34px; min-width: 34px; height: 22px; padding: 0; background: #000; color: #5a5a70; font: bold 15px/1 sans-serif;
+  border: 2px solid; border-color: #1a1a24 #7a7a96 #7a7a96 #1a1a24; text-shadow: none; }
+#modebar #likebtn::before { display: none; }
+#modebar #likebtn.on { color: #ff3c6e; text-shadow: 0 0 6px #ff3c6e; }
+#modebar #likebtn:disabled { opacity: .45; }
+/* ⋮ — меню трека/плейлиста (правка медиатеки) */
+.row .like.kebab { color: #9a9ab0; font-size: 20px; padding: 4px 4px 4px 2px; }
+.row .like.kebab:active { color: #00ff3c; }
+label.chk { display: flex; align-items: center; gap: 8px; margin: 8px 0; }
