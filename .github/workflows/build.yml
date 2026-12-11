@@ -121,6 +121,7 @@ jobs:
           pip install playwright | Out-Null
           $env:LOCALAPPDATA = "$env:RUNNER_TEMP\qwe2e"
           New-Item -ItemType Directory -Force -Path $env:LOCALAPPDATA | Out-Null
+          $env:PYTHONIOENCODING = "utf-8"
           python desktop/e2e.py desktop\build\jpackage\Qwidamp\Qwidamp.exe
           if ($LASTEXITCODE -ne 0) { exit 1 }
 
