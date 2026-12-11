@@ -86,4 +86,24 @@ APK собирается GitHub Actions при каждом изменении �
 Постоянный ключ подписи — секреты `SIGNING_KEYSTORE_B64`, `SIGNING_PASSWORD`, `SIGNING_ALIAS`; без них APK
 подписывается отладочным ключом.
 
-Неофициальный клиент, не связан с Яндексом. Webamp — MIT, © Jordan Eldredge.
+## Code signing policy
+
+Подпись Windows-установщика: Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/) — после одобрения заявки.
+Правила подписи, роли в проекте и политика конфиденциальности — в [CODE_SIGNING.md](CODE_SIGNING.md).
+
+## Конфиденциальность
+
+Программа ничего не отправляет без вашего действия: соединяется с Яндекс Музыкой (вход и музыка), с GitHub —
+проверка обновлений (отключается в ⚙), с радио, Jamendo и вашим NAS — только когда вы ими пользуетесь.
+Отчёт самодиагностики уходит на GitHub, только если вы сами нажали «Отправить на GitHub». Подробно — в [CODE_SIGNING.md](CODE_SIGNING.md#privacy-policy).
+
+## Удаление
+
+- **Windows:** Параметры → Приложения → Qwidamp → Удалить. Настройки лежат в `%LOCALAPPDATA%\Qwidamp` — эту папку можно удалить после.
+- **Android:** удерживать значок → «Удалить».
+- **Браузер:** страница расширений → Qwidamp → «Удалить».
+
+## Лицензия
+
+[MIT](LICENSE) © anridro. Неофициальный клиент, не связан с Яндексом. Webamp — MIT, © Jordan Eldredge;
+остальные сторонние компоненты и их лицензии перечислены в [CODE_SIGNING.md](CODE_SIGNING.md#third-party-components).

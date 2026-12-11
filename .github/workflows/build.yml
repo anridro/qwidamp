@@ -3,11 +3,12 @@ name: Сборка Android, Windows и расширений
 on:
   push:
     branches: [main]
-    paths-ignore: ["README.md", "CHANGELOG.md", "docs/**", ".gitattributes", ".github/ISSUE_TEMPLATE/**"]
+    paths-ignore: ["README.md", "CHANGELOG.md", "CODE_SIGNING.md", "LICENSE", "docs/**", ".signpath/**", ".gitattributes", ".github/ISSUE_TEMPLATE/**"]
   workflow_dispatch:
 
 permissions:
   contents: write
+  actions: read # SignPath забирает файлы на подпись из этой сборки
 
 jobs:
   android:
@@ -143,6 +144,57 @@ jobs:
           Compress-Archive -Path desktop\build\jpackage\Qwidamp -DestinationPath "out\Qwidamp-$env:QWIDAMP_VERSION-windows-portable.zip"
           Get-ChildItem out
 
+      # ---- цифровая подпись (SignPath Foundation): только стабильные выпуски и только когда всё настроено.
+      # Нужны: секрет SIGNPATH_API_TOKEN и переменная SIGNPATH_ORGANIZATION_ID (Settings → Secrets and variables → Actions).
+      # Каждую подпись вручную подтверждает anridro на app.signpath.io — сборка ждёт до 4 часов.
+      - name: Нужна ли подпись
+        id: sp
+        shell: bash
+        env:
+          SP_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
+          SP_ORG: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+        run: |
+          if [ -n "$SP_TOKEN" ] && [ -n "$SP_ORG" ] && [ "$QWIDAMP_BETA" != "true" ]; then
+            echo "on=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "on=false" >> "$GITHUB_OUTPUT"
+            echo "Подпись пропущена: бета-версия или SignPath ещё не настроен"
+          fi
+
+      - name: Файлы на подпись
+        if: steps.sp.outputs.on == 'true'
+        id: unsigned
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-unsigned
+          path: |
+            out/*-windows-setup.exe
+            out/*-windows-portable.zip
+
+      - name: Подпись в SignPath (ждёт подтверждения)
+        if: steps.sp.outputs.on == 'true'
+        id: sign
+        continue-on-error: true # не подписалось — выпуск всё равно выходит, без подписи
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'qwidamp' }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG || 'release-signing' }}
+          github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 14400
+          output-artifact-directory: signed
+          parameters: |
+            version: "${{ env.QWIDAMP_VERSION }}"
+
+      - name: Подписанные файлы — в выпуск
+        if: steps.sp.outputs.on == 'true' && steps.sign.outcome == 'success'
+        shell: bash
+        run: |
+          cp -f signed/*-windows-setup.exe signed/*-windows-portable.zip out/
+          ls -la out
+
       - uses: actions/upload-artifact@v4
         with:
           name: windows
@@ -228,6 +280,8 @@ jobs:
             echo
             echo "### Что нового"
             awk -v v="## ${QWIDAMP_VERSION}" '$0==v{f=1;next} /^## /{f=0} f' CHANGELOG.md
+            echo
+            echo "Code signing policy: [CODE_SIGNING.md](https://github.com/${{ github.repository }}/blob/main/CODE_SIGNING.md) · конфиденциальность — там же."
             echo
             echo "Все изменения — в [CHANGELOG.md](https://github.com/${{ github.repository }}/blob/main/CHANGELOG.md). Сборка №${{ github.run_number }}."
           } > notes.md

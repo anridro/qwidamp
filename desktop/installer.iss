@@ -12,6 +12,9 @@ AppName=Qwidamp
 AppVersion={#AppVersion}
 ; в свойствах файла — только цифры (у беты 1.11.0-beta.1 → 1.11.0)
 VersionInfoVersion={#NumVersion}
+VersionInfoProductName=Qwidamp
+VersionInfoProductVersion={#NumVersion}
+VersionInfoProductTextVersion={#NumVersion}
 AppVerName=Qwidamp {#AppVersion}
 AppPublisher=anridro
 AppPublisherURL=https://github.com/anridro/qwidamp

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Конфигурация для SignPath (вставляется в проект Qwidamp на app.signpath.io как «default»).
+     Что подписываем в одном запросе (это архив, который собирает GitHub Actions):
+       Qwidamp-<версия>-windows-setup.exe         — установщик
+       Qwidamp-<версия>-windows-portable.zip      — внутри Qwidamp/Qwidamp.exe -->
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <parameters>
+    <parameter name="version" required="true" />
+  </parameters>
+  <zip-file>
+    <pe-file path="Qwidamp-${version}-windows-setup.exe" product-name="Qwidamp" product-version="${version}">
+      <authenticode-sign />
+    </pe-file>
+    <zip-file path="Qwidamp-${version}-windows-portable.zip">
+      <pe-file path="Qwidamp/Qwidamp.exe" product-name="Qwidamp">
+        <authenticode-sign />
+      </pe-file>
+    </zip-file>
+  </zip-file>
+</artifact-configuration>
