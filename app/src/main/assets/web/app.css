@@ -11,9 +11,9 @@ button { font: inherit; color: inherit; }
 #wa { position: relative; width: 275px; transform-origin: 0 0; }
 #app.mode-player #wa-wrap, #app.mode-viz #wa-wrap { flex: 1 1 0; min-height: 0; height: auto !important; }
 #app.mode-player #lib, #app.mode-viz #lib { display: none; }
-#vizbar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 50; display: flex; justify-content: center; gap: 6px;
-  padding: 8px; background: linear-gradient(transparent, #000c); }
-#vizbar button { min-width: 44px; height: 40px; background: #1b1b26cc; border: 1px solid #3a3a52; color: #d7d7e0; font-size: 17px; border-radius: 4px; }
+#vizbar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 50; display: flex; justify-content: center; gap: 4px;
+  padding: 5px; background: linear-gradient(transparent, #0008); }
+#vizbar button { min-width: 30px; height: 26px; padding: 0 6px; background: #1b1b26aa; border: 1px solid #3a3a52; color: #d7d7e0; font-size: 12px; line-height: 1; border-radius: 3px; }
 #vizbar button.on { color: #00ff3c; border-color: #00ff3c; }
 #presets { position: absolute; inset: 0; z-index: 60; background: #0b0b10ee; display: flex; flex-direction: column; }
 #presets .ph-head { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; color: #00ff3c; border-bottom: 1px solid #2b2b3d; }

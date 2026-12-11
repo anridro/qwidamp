@@ -546,7 +546,19 @@
   function arrange(avail, availW) {
     const g = state().windows.genWindows;
     arranging = true;
-    if (S.mode === "viz") {
+    if (S.mode === "viz" && S.land && !S.immersive && availW >= 275 * 2) {
+      // Альбомный экран (планшет, магнитола): слева плеер столбиком, справа Milkdrop на всю высоту
+      setWindowOpen("milkdrop", true);
+      const eqOpen = g.equalizer && g.equalizer.open;
+      const plTop = eqOpen ? 232 : 116;
+      const plExtra = Math.max(0, Math.floor((avail - plTop - 116) / 29));
+      wa.store.dispatch({ type: "UPDATE_WINDOW_POSITIONS", absolute: true, positions: {
+        main: { x: 0, y: 0 }, equalizer: { x: 0, y: 116 }, playlist: { x: 0, y: plTop }, milkdrop: { x: 275, y: 0 } } });
+      if (g.playlist && g.playlist.size[1] !== plExtra) wa.store.dispatch({ type: "WINDOW_SIZE_CHANGED", windowId: "playlist", size: [0, plExtra] });
+      const m = state().windows.genWindows.milkdrop;
+      const mw = Math.max(0, Math.floor((availW - 275 - 275) / 25)), mh = Math.max(0, Math.floor((avail - 116) / 29));
+      if (m && (m.size[0] !== mw || m.size[1] !== mh)) wa.store.dispatch({ type: "WINDOW_SIZE_CHANGED", windowId: "milkdrop", size: [mw, mh] });
+    } else if (S.mode === "viz") {
       // Milkdrop: под главным окном до низа экрана (или весь экран в режиме ⛶)
       setWindowOpen("milkdrop", true);
       const top = S.immersive ? 0 : 116;
@@ -601,9 +613,13 @@
       const avail = wrap.clientHeight / z;
       arrange(avail, S.mode === "viz" ? wrap.clientWidth / z : 0);
       coverAllWindows(el, avail);
+      // кнопки визуализации — под картинкой Milkdrop, а не поверх плейлиста
+      const split = S.mode === "viz" && !S.immersive && wrap.clientWidth / z >= 275 * 2;
+      $("#vizbar").style.left = split ? Math.round(275 * z) + "px" : "";
       return;
     }
     wrap.style.width = "";
+    $("#vizbar").style.left = "";
     const z = Math.min(window.innerWidth / 275, 3);
     el.style.zoom = z;
     wrap.scrollTop = 0;
