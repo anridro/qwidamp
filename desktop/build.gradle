@@ -22,9 +22,6 @@ sourceSets {
             include 'ru/anridro/qwidamp/Nas.java'
             include 'ru/anridro/qwidamp/SmbNas.java'
         }
-        resources {
-            srcDir 'src/main/resources'
-        }
     }
 }
 
