@@ -216,3 +216,26 @@ button { font: inherit; color: inherit; }
 .row .like.kebab { color: #9a9ab0; font-size: 20px; padding: 4px 4px 4px 2px; }
 .row .like.kebab:active { color: #00ff3c; }
 label.chk { display: flex; align-items: center; gap: 8px; margin: 8px 0; }
+
+/* ---- Windows: окно без серого заголовка (его работу делает рамка плеера) ---- */
+#qw-drag, .qw-grip, #qw-tray { display: none; }
+body.frameless #qw-drag { display: block; position: fixed; top: 0; left: 0; right: 0; height: 5px; z-index: 60; cursor: move; }
+body.frameless #qw-wc { display: none; }
+/* визуализация: заголовка Winamp нет — тонкая полоса сверху и маленькие кнопки справа (видны при наведении) */
+body.frameless #app.mode-viz ~ #qw-drag, body.frameless:has(#app.mode-viz) #qw-drag { height: 18px; background: linear-gradient(#000a, transparent); opacity: 0; transition: opacity .2s; }
+body.frameless:has(#app.mode-viz) #qw-drag:hover { opacity: 1; }
+body.frameless:has(#app.mode-viz) #qw-wc { display: flex; position: absolute; right: 3px; top: 3px; gap: 3px; }
+#qw-wc button { width: 16px; height: 13px; padding: 0; font: bold 10px/11px Arial, sans-serif; color: #20202c; cursor: default;
+  background: linear-gradient(#d6d6e4, #8a8aa2); border: 1px solid; border-color: #f0f0fa #3a3a50 #3a3a50 #f0f0fa; }
+#qw-wc button:active { border-color: #3a3a50 #f0f0fa #f0f0fa #3a3a50; }
+/* кнопка «в трей» в заголовке Winamp — слева от «_», в том же стиле 9×9 */
+body.frameless #qw-tray { display: block; position: absolute; left: 234px; top: 3px; width: 9px; height: 9px; box-sizing: border-box; z-index: 5;
+  background: linear-gradient(#c8c8d8, #6a6a80); border: 1px solid; border-color: #e8e8f4 #2a2a3a #2a2a3a #e8e8f4; cursor: default; }
+body.frameless #qw-tray::after { content: ""; position: absolute; left: 1px; top: 2px; border: 2.5px solid transparent; border-top: 3px solid #1a1a28; }
+body.frameless #qw-tray:active { border-color: #2a2a3a #e8e8f4 #e8e8f4 #2a2a3a; }
+/* размер окна: правый и нижний края и уголок */
+body.frameless .qw-grip { display: block; position: fixed; z-index: 61; }
+body.frameless .qw-grip-r { top: 0; right: 0; bottom: 14px; width: 4px; cursor: ew-resize; }
+body.frameless .qw-grip-b { left: 0; right: 14px; bottom: 0; height: 4px; cursor: ns-resize; }
+body.frameless .qw-grip-rb { right: 0; bottom: 0; width: 14px; height: 14px; cursor: nwse-resize;
+  background: repeating-linear-gradient(135deg, transparent 0 3px, #8a8aa2 3px 4px, transparent 4px 6px); opacity: .7; }

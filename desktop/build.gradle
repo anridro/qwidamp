@@ -27,6 +27,7 @@ sourceSets {
 
 dependencies {
     implementation 'org.codelibs:jcifs:2.1.40'
+    implementation 'net.java.dev.jna:jna:5.15.0' // окно в трей: спрятать/показать окно средствами Windows
 }
 
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }

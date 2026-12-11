@@ -1,0 +1,182 @@
+# Проверка окна Windows на машине GitHub: настоящий Qwidamp.exe + настоящий Edge в обычном (не скрытом) окне.
+# Заголовок Edge спрятан, окно двигается за заголовок Winamp, меняет размер уголком, разворачивается двойным
+# щелчком, прячется в трей и возвращается; команды из меню у значка доходят до плеера. Снимки экрана — frame-*.png.
+import ctypes, ctypes.wintypes as W, json, os, subprocess, sys, time, urllib.request
+from playwright.sync_api import sync_playwright
+
+u32 = ctypes.WinDLL("user32", use_last_error=True)
+g32 = ctypes.WinDLL("gdi32")
+u32.SetProcessDpiAwarenessContext.argtypes = [ctypes.c_void_p]
+try: u32.SetProcessDpiAwarenessContext(ctypes.c_void_p(-4))
+except Exception: pass
+HWND = W.HWND
+EnumProc = ctypes.WINFUNCTYPE(W.BOOL, HWND, W.LPARAM)
+u32.EnumWindows.argtypes = [EnumProc, W.LPARAM]
+u32.EnumChildWindows.argtypes = [HWND, EnumProc, W.LPARAM]
+u32.GetClassNameW.argtypes = [HWND, W.LPWSTR, ctypes.c_int]
+u32.GetWindowTextW.argtypes = [HWND, W.LPWSTR, ctypes.c_int]
+u32.IsWindowVisible.argtypes = [HWND]
+u32.GetWindowRect.argtypes = [HWND, ctypes.POINTER(W.RECT)]
+u32.GetWindowRgn.argtypes = [HWND, W.HRGN]
+g32.CreateRectRgn.restype = W.HRGN
+
+def cls(h):
+    b = ctypes.create_unicode_buffer(64); u32.GetClassNameW(h, b, 64); return b.value
+def title(h):
+    b = ctypes.create_unicode_buffer(256); u32.GetWindowTextW(h, b, 256); return b.value
+def rect(h):
+    r = W.RECT(); u32.GetWindowRect(h, ctypes.byref(r)); return [r.left, r.top, r.right, r.bottom]
+
+def qwindow(visible_only=True):
+    found = []
+    def cb(h, _):
+        if cls(h) == "Chrome_WidgetWin_1" and "Qwidamp" in title(h) and (u32.IsWindowVisible(h) or not visible_only): found.append(h)
+        return True
+    u32.EnumWindows(EnumProc(cb), 0)
+    return found[0] if found else None
+
+def content(h):
+    found = []
+    def cb(c, _):
+        if cls(c) == "Chrome_RenderWidgetHostHWND" and u32.IsWindowVisible(c):
+            r = rect(c)
+            if r[2] - r[0] > 50: found.append(r)
+        return True
+    u32.EnumChildWindows(h, EnumProc(cb), 0)
+    return found[0] if found else None
+
+def region(h):
+    rgn = g32.CreateRectRgn(0, 0, 0, 0)
+    t = u32.GetWindowRgn(h, rgn)
+    rb = W.RECT(); g32.GetRgnBox(rgn, ctypes.byref(rb)); g32.DeleteObject(rgn)
+    return t, [rb.left, rb.top, rb.right, rb.bottom]
+
+def mouse(x, y, down=None):
+    u32.SetCursorPos(int(x), int(y)); time.sleep(0.03)
+    if down is True: u32.mouse_event(0x0002, 0, 0, 0, 0)
+    if down is False: u32.mouse_event(0x0004, 0, 0, 0, 0)
+
+def drag(x0, y0, dx, dy):
+    mouse(x0, y0); mouse(x0, y0, True); time.sleep(0.25)
+    for i in range(1, 21): mouse(x0 + dx * i / 20, y0 + dy * i / 20); time.sleep(0.02)
+    time.sleep(0.2); mouse(x0 + dx, y0 + dy, False); time.sleep(0.6)
+
+def shot(name):
+    try:
+        from PIL import ImageGrab
+        ImageGrab.grab(all_screens=True).save(name)
+    except Exception as e:
+        print("снимок не удался:", e)
+
+exe = sys.argv[1]
+data = os.path.join(os.environ["LOCALAPPDATA"], "Qwidamp")
+env = dict(os.environ, QWIDAMP_BROWSER_ARGS="--remote-debugging-port=9335")
+proc = subprocess.Popen([exe], env=env)
+ok, results = True, []
+def check(name, cond, info=""):
+    global ok
+    results.append(("OK " if cond else "ОШИБКА ") + name + (" — " + str(info) if info != "" else ""))
+    print(results[-1]); ok = ok and bool(cond)
+
+for _ in range(60):
+    try: urllib.request.urlopen("http://127.0.0.1:9335/json/version", timeout=2); break
+    except Exception: time.sleep(1)
+with sync_playwright() as p:
+    b = p.chromium.connect_over_cdp("http://127.0.0.1:9335")
+    pg = None
+    for _ in range(30):
+        pages = [x for c in b.contexts for x in c.pages if "127.0.0.1:38457" in x.url]
+        if pages: pg = pages[0]; break
+        time.sleep(1)
+    pg.wait_for_timeout(5000)
+    nat = lambda fn, arg="": pg.evaluate("([f,a]) => fetch('/api/native',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({fn:f,arg:a})}).then(r=>r.json())", [fn, arg])
+    h = None
+    for _ in range(20):
+        h = qwindow()
+        if h: break
+        time.sleep(0.5)
+    check("окно найдено", h is not None, title(h) if h else "")
+    time.sleep(1.5)
+    wr, cr = rect(h), content(h)
+    t, box = region(h)
+    print("окно", wr, "страница", cr, "регион", t, box)
+    check("заголовок Edge спрятан (форма окна = страница)", t in (2, 3) and cr and box[1] == cr[1] - wr[1], box)
+    shot("frame-1-start.png")
+
+    # перетаскивание за заголовок Winamp
+    tb = pg.evaluate("(() => { const r = document.querySelector('#main-window #title-bar').getBoundingClientRect(); return [r.left + 60, r.top + 6, devicePixelRatio]; })()")
+    x0, y0 = cr[0] + tb[0] * tb[2], cr[1] + tb[1] * tb[2]
+    drag(x0, y0, 150, 90)
+    wr2 = rect(h)
+    check("окно двигается за заголовок Winamp", abs((wr2[0] - wr[0]) - 150) < 25 and abs((wr2[1] - wr[1]) - 90) < 25, [wr2[0] - wr[0], wr2[1] - wr[1]])
+    shot("frame-2-moved.png")
+
+    # размер — уголком справа внизу
+    cr = content(h)
+    drag(cr[2] - 5, cr[3] - 5, 120, 70)
+    wr3 = rect(h)
+    check("размер меняется уголком", (wr3[2] - wr3[0]) - (wr2[2] - wr2[0]) > 80 and (wr3[3] - wr3[1]) - (wr2[3] - wr2[1]) > 40, [wr3[2] - wr3[0], wr3[3] - wr3[1]])
+    time.sleep(0.8)
+    t, box = region(h); cr = content(h)
+    check("форма окна следует за размером", box[3] - box[1] == cr[3] - cr[1], [box, cr])
+
+    # двойной щелчок по заголовку — развернуть и обратно
+    cr = content(h); x0, y0 = cr[0] + tb[0] * tb[2], cr[1] + tb[1] * tb[2]
+    mouse(x0, y0); u32.mouse_event(2, 0, 0, 0, 0); u32.mouse_event(4, 0, 0, 0, 0); time.sleep(0.05); u32.mouse_event(2, 0, 0, 0, 0); u32.mouse_event(4, 0, 0, 0, 0)
+    time.sleep(1.2)
+    cr = content(h)
+    sw, sh = u32.GetSystemMetrics(0), u32.GetSystemMetrics(1)
+    check("развернуть — страница на весь экран", cr[0] <= 1 and cr[1] <= 1 and cr[2] >= sw - 1, [cr, sw, sh])
+    shot("frame-3-max.png")
+    cr = content(h); mouse(cr[0] + 100, cr[1] + 8); u32.mouse_event(2, 0, 0, 0, 0); u32.mouse_event(4, 0, 0, 0, 0); time.sleep(0.05); u32.mouse_event(2, 0, 0, 0, 0); u32.mouse_event(4, 0, 0, 0, 0)
+    time.sleep(1.2)
+    check("вернуть прежний размер", (rect(h)[2] - rect(h)[0]) == (wr3[2] - wr3[0]), rect(h))
+
+    # трей: спрятать и показать; музыка играет дальше; команды из меню у значка
+    pg.evaluate("""(() => {
+      const sr = 8000, n = sr * 30, b = new ArrayBuffer(44 + n * 2), v = new DataView(b);
+      const w = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+      w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+      v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * 2, true);
+      for (let i = 0; i < n; i++) v.setInt16(44 + i * 2, Math.sin(i / 10) * 3000, true);
+      const u = URL.createObjectURL(new Blob([b], { type: 'audio/wav' }));
+      webamp.setTracksToPlay([{ url: u, duration: 30, metaData: { title: 'Тест трея', artist: 'Qwidamp' } }]);
+    })()""")
+    pg.wait_for_timeout(2500)
+    check("играет", pg.evaluate("webamp.getMediaStatus()") == "PLAYING")
+    nat("hide"); time.sleep(1.5)
+    check("спрятано в трей", qwindow() is None and nat("trayState").get("hidden") is True, nat("trayState"))
+    shot("frame-4-tray.png")
+    t0 = pg.evaluate("webamp.store.getState().media.timeElapsed"); time.sleep(2); t1 = pg.evaluate("webamp.store.getState().media.timeElapsed")
+    check("в трее музыка играет дальше", t1 - t0 > 1.2, [t0, t1])
+    st = nat("trayState")
+    check("в меню значка — название трека", "Тест трея" in st.get("track", "") and st.get("state") == "PLAYING", st)
+    nat("trayCmd", "toggle"); time.sleep(1.8)
+    check("«Пауза» из меню значка", pg.evaluate("webamp.getMediaStatus()") == "PAUSED")
+    nat("trayCmd", "toggle"); time.sleep(1.8)
+    check("«Играть» из меню значка", pg.evaluate("webamp.getMediaStatus()") == "PLAYING")
+    nat("show"); time.sleep(1.5)
+    h2 = qwindow()
+    check("окно вернулось из трея", h2 is not None and nat("trayState").get("hidden") is False)
+    # кнопка «_» Winamp при включённом «Сворачивать в трей» — тоже в трей
+    mn = pg.evaluate("(() => { const r = document.querySelector('#main-window #minimize').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()")
+    cr = content(h2); mouse(cr[0] + mn[0] * tb[2], cr[1] + mn[1] * tb[2]); u32.mouse_event(2, 0, 0, 0, 0); u32.mouse_event(4, 0, 0, 0, 0); time.sleep(1.5)
+    check("кнопка «_» убирает в трей", qwindow() is None, nat("trayState"))
+    nat("show"); time.sleep(1)
+    # вторая копия программы не открывает второе окно, а показывает первое
+    nat("hide"); time.sleep(1)
+    subprocess.Popen([exe]).wait(timeout=30); time.sleep(2)
+    wins = []
+    def cb(hh, _):
+        if cls(hh) == "Chrome_WidgetWin_1" and "Qwidamp" in title(hh) and u32.IsWindowVisible(hh): wins.append(hh)
+        return True
+    u32.EnumWindows(EnumProc(cb), 0)
+    check("повторный запуск показывает то же окно", len(wins) == 1, len(wins))
+    shot("frame-5-end.png")
+    print("журнал:", json.dumps(pg.evaluate("fetch('/api/diag/info').then(r=>r.json()).then(d=>d.lines)"), ensure_ascii=False)[:1500])
+    try: pg.evaluate("QwidampNative.exitApp()")
+    except Exception: pass
+time.sleep(3)
+if proc.poll() is None: proc.kill()
+print("\n".join(results))
+sys.exit(0 if ok else 1)

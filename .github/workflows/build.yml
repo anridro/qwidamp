@@ -133,6 +133,25 @@ jobs:
           path: e2e.png
           if-no-files-found: ignore
 
+      - name: Окно без заголовка и трей (настоящее окно Edge)
+        id: framecheck
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          pip install pillow | Out-Null
+          $env:LOCALAPPDATA = "$env:RUNNER_TEMP\qwframe"
+          New-Item -ItemType Directory -Force -Path $env:LOCALAPPDATA | Out-Null
+          $env:PYTHONIOENCODING = "utf-8"
+          python desktop/e2e_frame.py desktop\build\jpackage\Qwidamp\Qwidamp.exe
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-frame
+          path: frame-*.png
+          if-no-files-found: ignore
+
       - name: Установщик (Inno Setup)
         shell: pwsh
         run: |

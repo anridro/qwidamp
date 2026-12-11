@@ -365,6 +365,8 @@ public class LocalServer {
                         + ",\"lastCrash\":" + quote(crash)
                         + ",\"autoUpdate\":" + !"0".equals(store.get("autoUpdate"))
                         + ",\"betaUpdates\":" + "1".equals(store.get("betaUpdates"))
+                        + ",\"trayMinimize\":" + !"0".equals(store.get("trayMinimize"))
+                        + ",\"nativeFrame\":" + "1".equals(store.get("nativeFrame"))
                         + ",\"updateChecked\":" + nz(store.get("updateChecked"), "0")
                         + ",\"updateOffered\":" + quote(nz(store.get("updateOffered")))
                         + ",\"quality\":" + quote(nz(store.get("quality"), "hq"))
@@ -394,7 +396,7 @@ public class LocalServer {
                 String fn = nz(formParam(body, "fn")), arg = nz(formParam(body, "arg"));
                 String res = null;
                 try {
-                    if (nativeCall != null && fn.matches("exit|openUrl|installUpdate|download|show|ping|geom")) res = nativeCall.apply(fn, arg);
+                    if (nativeCall != null && fn.matches("exit|openUrl|installUpdate|download|show|ping|geom|poll|trayCmd|state|track|liked|minimized|hide|shown|trayState|drag|maximize|minimize|frame")) res = nativeCall.apply(fn, arg);
                 } catch (Throwable e) {
                     Diag.add(store, "программа", fn + ": " + e);
                     res = "{\"error\":" + quote(String.valueOf(e.getMessage())) + "}";
@@ -409,7 +411,7 @@ public class LocalServer {
             case "/api/pref": {
                 String body = new String(r.body, StandardCharsets.UTF_8);
                 String k = formParam(body, "k"), v = formParam(body, "v");
-                if (k != null && k.matches("autoUpdate|updateOffered|quality|losslessWifiOnly|betaUpdates")) { store.put(k, v); linkCache.clear(); }
+                if (k != null && k.matches("autoUpdate|updateOffered|quality|losslessWifiOnly|betaUpdates|trayMinimize|nativeFrame")) { store.put(k, v); linkCache.clear(); }
                 send(out, 200, json, "{\"ok\":true}".getBytes(), null);
                 return;
             }

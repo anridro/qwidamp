@@ -107,6 +107,58 @@
   }
   wa.onWillClose(cancel => { cancel(); askExit(); });
 
+  // ---------------------------------------------------------------- окно Windows без серого заголовка
+  // Заголовок Edge скрыт программой; его работу делает рамка плеера: заголовок Winamp двигает окно
+  // (двойной щелчок — развернуть), «_» сворачивает (или в трей), новая кнопка ▾ — в трей, «×» — выход,
+  // уголок справа внизу и края — размер. В режиме визуализации — тонкая полоса сверху и кнопки справа.
+  function applyFrame(on) {
+    document.body.classList.toggle("frameless", !!on);
+    if (on) addTrayButton();
+  }
+  function addTrayButton() {
+    const bar = document.querySelector("#main-window #title-bar");
+    if (!bar || bar.querySelector("#qw-tray")) return;
+    const b = document.createElement("div");
+    b.id = "qw-tray";
+    b.title = "Убрать в трей (к значку у часов)";
+    bar.appendChild(b);
+  }
+  if (DESKTOP && native.windowDrag) {
+    const strip = document.createElement("div");
+    strip.id = "qw-drag";
+    strip.innerHTML = `<div id="qw-wc"><button data-w="tray" title="Убрать в трей">▾</button><button data-w="min" title="Свернуть">_</button><button data-w="max" title="Развернуть">□</button><button data-w="close" title="Закрыть">×</button></div>`;
+    document.body.appendChild(strip);
+    ["r", "b", "rb"].forEach(m => { const g = document.createElement("div"); g.className = "qw-grip qw-grip-" + m; g.dataset.m = m; document.body.appendChild(g); });
+    const isBtn = t => t.closest("#option-context, #minimize, #shade, #close, #qw-tray, #qw-wc button");
+    document.addEventListener("pointerdown", e => {
+      if (!document.body.classList.contains("frameless") || e.button !== 0) return;
+      const t = e.target;
+      if (t.closest(".qw-grip")) { e.preventDefault(); e.stopPropagation(); native.windowDrag(t.closest(".qw-grip").dataset.m); return; }
+      if (t.closest("#qw-tray")) { e.preventDefault(); e.stopPropagation(); native.hideToTray(); return; }
+      if (t.closest("#qw-wc button")) {
+        e.preventDefault(); e.stopPropagation();
+        const w = t.closest("button").dataset.w;
+        if (w === "tray") native.hideToTray(); else if (w === "min") native.minimize(); else if (w === "max") native.maximize(); else askExit();
+        return;
+      }
+      if ((t.closest("#main-window #title-bar") || t.closest("#qw-drag")) && !isBtn(t)) {
+        e.preventDefault(); e.stopPropagation(); // Webamp не двигает своё окно внутри страницы — двигаем само окно Windows
+        native.windowDrag("move");
+      }
+    }, true);
+    document.addEventListener("dblclick", e => { // двойной щелчок по заголовку — развернуть / вернуть
+      if (!document.body.classList.contains("frameless")) return;
+      const t = e.target;
+      if ((t.closest("#main-window #title-bar") || t.closest("#qw-drag")) && !isBtn(t)) { e.preventDefault(); e.stopPropagation(); native.maximize(); }
+    }, true);
+    ["mousedown", "touchstart"].forEach(ev => document.addEventListener(ev, e => {
+      if (document.body.classList.contains("frameless") && e.target.closest && (e.target.closest("#qw-tray, .qw-grip, #qw-wc") || (e.target.closest("#main-window #title-bar") && !isBtn(e.target)))) e.stopPropagation();
+    }, true));
+    wa.onMinimize(() => native.minimize());
+    new MutationObserver(() => { if (document.body.classList.contains("frameless")) addTrayButton(); }).observe(document.getElementById("webamp") || document.body, { childList: true, subtree: true });
+    fetch("/api/diag/info").then(x => x.json()).then(d => applyFrame(!d.nativeFrame)).catch(() => applyFrame(true));
+  }
+
   // ---------------------------------------------------------------- сенсорные меню вместо меню Webamp
   // Меню Webamp рассчитаны на мышь: подменю открываются наведением и уезжают за край экрана.
   // Перехватываем их кнопки и показываем свои меню — по-русски, крупно, пальцем.
@@ -197,6 +249,7 @@
       { label: "Время: " + (m.timeMode === "REMAINING" ? "оставшееся" : "прошедшее"), hint: "сменить", keep: true, onClick: () => { waDispatch({ type: "TOGGLE_TIME_MODE" }); mainMenu(); } },
       "-",
       { label: "Настройки", onClick: () => { setMode("lib"); switchTab("settings"); } },
+      DESKTOP && native.hideToTray ? { label: "Убрать в трей", hint: "к значку у часов", onClick: () => native.hideToTray() } : null,
       { label: "Выход", danger: true, onClick: askExit },
     ]);
   }
@@ -1385,6 +1438,9 @@
         <label><input type="radio" name="ai" value="skipSure"> Не играть «полностью» и «частично» ИИ, «возможно» — только значок</label>
         <label><input type="radio" name="ai" value="mark"> Играть всё, но показывать значок ИИ</label>
         <label><input type="radio" name="ai" value="off"> Не проверять</label>
+        ${DESKTOP ? `<h3>ОКНО</h3>
+        <label><input type="checkbox" id="s-tray"> Сворачивать в трей: кнопка «_» убирает окно к значку у часов, музыка играет дальше</label>
+        <label><input type="checkbox" id="s-frame"> Показывать заголовок Windows (серая полоса сверху). Без него окно двигается за заголовок Winamp, размер — уголком справа внизу</label>` : ""}
         <h3>ОБНОВЛЕНИЯ</h3>
         <p id="s-ver">Версия: …</p>
         <label><input type="checkbox" id="s-auto"> Проверять обновления автоматически (раз в сутки)</label>
@@ -1422,6 +1478,7 @@
           (+d.updateChecked ? " · проверено " + new Date(+d.updateChecked).toLocaleString("ru") : "");
         $("#s-auto").checked = d.autoUpdate;
         $("#s-beta").checked = !!d.betaUpdates;
+        if ($("#s-tray")) { $("#s-tray").checked = d.trayMinimize !== false; $("#s-frame").checked = !!d.nativeFrame; }
         document.querySelectorAll("input[name=q]").forEach(r => { r.checked = r.value === d.quality; });
         $("#s-lwifi").checked = d.losslessWifiOnly;
         $("#s-qnote").textContent = d.quality === "lossless" && d.losslessWifiOnly && d.metered ? "Сейчас мобильный интернет — играет MP3 320." : "Если у трека нет FLAC, играет MP3 320. Быстро переключать — кнопкой качества внизу экрана.";
@@ -1437,6 +1494,10 @@
       document.querySelectorAll("input[name=q]").forEach(r => r.onchange = () => setQuality(r.value));
       $("#s-lwifi").onchange = async e => { await post("/api/pref", { k: "losslessWifiOnly", v: e.target.checked ? "1" : "0" }); refreshQuality(); };
       $("#s-auto").onchange = e => post("/api/pref", { k: "autoUpdate", v: e.target.checked ? "1" : "0" });
+      if ($("#s-tray")) {
+        $("#s-tray").onchange = e => post("/api/pref", { k: "trayMinimize", v: e.target.checked ? "1" : "0" });
+        $("#s-frame").onchange = async e => { await post("/api/pref", { k: "nativeFrame", v: e.target.checked ? "1" : "0" }); applyFrame(!e.target.checked); };
+      }
       $("#s-beta").onchange = async e => {
         await post("/api/pref", { k: "betaUpdates", v: e.target.checked ? "1" : "0" });
         toast(e.target.checked ? "Бета-версии включены — проверяю, есть ли новая" : "Только стабильные версии. Бета останется до выхода следующей стабильной", 4500);

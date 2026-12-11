@@ -27,6 +27,12 @@
   call("ping");
   setInterval(() => call("ping"), 20000);
 
+  // ---- трей: команды из меню у значка (раз в 0,7 с) и что сейчас играет
+  let lastState = "", lastLiked = "", nowYandex = false;
+  setInterval(() => { call("poll").then(r => { if (r && r.cmd) cmd(r.cmd); }); }, 700);
+  // окно свернули кнопкой Windows — программа уберёт его в трей (если так настроено)
+  document.addEventListener("visibilitychange", () => call(document.visibilityState === "hidden" ? "minimized" : "shown"));
+
   // размер и положение окна — программа запустит окно с ними в следующий раз
   let geoT = null, lastGeo = "";
   function saveGeom() {
@@ -49,16 +55,32 @@
       try {
         const t = JSON.parse(json);
         document.title = (t.title ? t.title + (t.artist ? " — " + t.artist : "") + " · " : "") + "Qwidamp";
+        call("track", (nowYandex ? "1" : "0") + "\n" + (t.title ? t.title + (t.artist ? " — " + t.artist : "") : ""));
         ms.metadata = new MediaMetadata({ title: t.title || "", artist: t.artist || "", album: "Qwidamp",
           artwork: t.cover ? [{ src: t.cover, sizes: "400x400", type: "image/jpeg" }] : [] });
       } catch (e) { }
     },
-    onState(st) { if (ms) ms.playbackState = st === "PLAYING" ? "playing" : st === "PAUSED" ? "paused" : "none"; },
+    onState(st) {
+      if (ms) ms.playbackState = st === "PLAYING" ? "playing" : st === "PAUSED" ? "paused" : "none";
+      if (st !== lastState) { lastState = st; call("state", st); } // подписи меню у значка
+    },
     onPosition(pos, dur) {
       if (!ms || !ms.setPositionState) return;
       try { if (dur > 0) ms.setPositionState({ duration: dur, position: Math.min(pos, dur), playbackRate: 1 }); } catch (e) { }
     },
-    onInfo() { },
+    onInfo(json) {
+      try {
+        const i = JSON.parse(json);
+        nowYandex = /Яндекс|Моя волна/.test(i.source || "");
+        const v = (i.liked ? "1" : "0") + "," + (nowYandex ? "1" : "0");
+        if (v !== lastLiked) { lastLiked = v; call("liked", v); }
+      } catch (e) { }
+    },
+    // окно без заголовка и трей
+    windowDrag(mode) { call("drag", mode); },
+    maximize() { call("maximize"); },
+    minimize() { call("minimize"); },
+    hideToTray() { call("hide"); },
     openUrl(url) { call("openUrl", url); },
     copy(text) { if (navigator.clipboard) navigator.clipboard.writeText(text).catch(() => { }); },
     exitApp() { saveGeom(); call("exit"); setTimeout(() => window.close(), 300); },
