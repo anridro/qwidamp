@@ -28,6 +28,15 @@ with sync_playwright() as p:
         time.sleep(1)
     if pg is None:
         print("страницы:", [x.url for c in b.contexts for x in c.pages], "| адрес программы:", url)
+        try:
+            import http.cookiejar
+            cj = http.cookiejar.CookieJar(); op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(cj))
+            op.open(url, timeout=5).read()
+            print("журнал программы:", op.open(url.split("?")[0] + "api/diag/info", timeout=5).read().decode("utf-8")[:3000])
+            print("окно:", [l for l in op.open(url.split("?")[0] + "api/diag/selftest?part=head", timeout=15).read().decode("utf-8").split("\n") if l.startswith(("Окно", "Браузер"))])
+        except Exception as e: print("журнал недоступен:", e)
+        print(subprocess.run(["tasklist", "/FI", "IMAGENAME eq QwidampWindow.exe"], capture_output=True, text=True).stdout)
+        print(subprocess.run(["tasklist", "/FI", "IMAGENAME eq msedgewebview2.exe"], capture_output=True, text=True).stdout[:600])
         print("::error::Страница плеера не открылась за 90 с"); sys.exit(1)
     errs = []
     pg.on("console", lambda m: errs.append(m.type + ": " + m.text) if m.type in ("error",) else None)
