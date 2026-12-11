@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths-ignore: ["README.md", "CHANGELOG.md", "CODE_SIGNING.md", "LICENSE", "docs/**", ".signpath/**", ".gitattributes", ".github/ISSUE_TEMPLATE/**"]
-  workflow_dispatch:
+  workflow_dispatch: # «выпускай» — запуск вручную создаёт выпуск с версией из файла VERSION
 
 permissions:
   contents: write
@@ -268,7 +268,10 @@ jobs:
           name: browser
           path: out/*
 
+  # выпуск — только по команде (Actions → «Сборка…» → Run workflow), а не при каждом изменении:
+  # при обычном push всё собирается и проверяется, но на страницу выпусков ничего не попадает
   release:
+    if: github.event_name == 'workflow_dispatch'
     needs: [android, windows, browser]
     runs-on: ubuntu-latest
     steps:

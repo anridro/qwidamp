@@ -90,6 +90,8 @@ with sync_playwright() as p:
         time.sleep(1)
     pg.wait_for_timeout(5000)
     nat = lambda fn, arg="": pg.evaluate("([f,a]) => fetch('/api/native',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({fn:f,arg:a})}).then(r=>r.json())", [fn, arg])
+    # на машине сборки нет входа в Яндекс — экран входа закрывает плеер; убираем его, как «Позже»
+    pg.evaluate("(() => { const l = document.querySelector('#login'); if (l) l.hidden = true; const m = document.querySelector('#modal'); if (m) m.hidden = true; })()")
     pg.evaluate("window.__pd = 0; document.addEventListener('pointerdown', () => window.__pd++, true)")
     pg.evaluate("""window.__nat = []; const of = window.fetch; window.fetch = (u, o) => { if (String(u).includes('/api/native') && o && o.body) { const f = new URLSearchParams(o.body).get('fn'); if (!/ping|poll|state|track|liked|geom/.test(f)) window.__nat.push(f); } return of(u, o); };""")
     print("диагностика:", pg.evaluate("""(() => { const tb = document.querySelector('#main-window #title-bar'); const r = tb && tb.getBoundingClientRect();

@@ -37,6 +37,8 @@
   let geoT = null, lastGeo = "";
   function saveGeom() {
     if (document.fullscreenElement || !outerWidth || !outerHeight) return; // полноэкранный визуал не запоминаем
+    // свёрнутое окно Windows уносит за край (−32000) и сжимает — такое не запоминаем, иначе окно откроется крошечным
+    if (document.visibilityState === "hidden" || screenX < -10000 || screenY < -10000 || outerWidth < 250 || outerHeight < 200) return;
     // развёрнутое окно в Windows: на весь экран и чуть заходит за край (screenX ≈ −8)
     const max = screenX <= 0 && screenY <= 0 && outerWidth >= screen.availWidth && outerHeight >= screen.availHeight;
     const g = [Math.round(screenX), Math.round(screenY), Math.round(outerWidth), Math.round(outerHeight), max ? 1 : 0].join(",");
@@ -44,7 +46,10 @@
     lastGeo = g;
     call("geom", g);
   }
-  addEventListener("resize", () => { clearTimeout(geoT); geoT = setTimeout(saveGeom, 600); });
+  // размер страницы — программе, чтобы спрятать заголовок окна ровно по краю страницы
+  const sendViewport = () => call("viewport", innerWidth + "," + innerHeight + "," + devicePixelRatio);
+  sendViewport();
+  addEventListener("resize", () => { sendViewport(); clearTimeout(geoT); geoT = setTimeout(saveGeom, 600); });
   setInterval(saveGeom, 3000); // перемещение окна событий не даёт — сверяем раз в 3 с
   addEventListener("pagehide", saveGeom);
 
