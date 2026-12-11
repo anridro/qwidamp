@@ -212,6 +212,7 @@ button { font: inherit; color: inherit; }
 #modebar #likebtn::before { display: none; }
 #modebar #likebtn.on { color: #ff3c6e; text-shadow: 0 0 6px #ff3c6e; }
 #modebar #likebtn:disabled { opacity: .45; }
+#modebar #likebtn.na { color: #8a8aa2; }
 /* ⋮ — меню трека/плейлиста (правка медиатеки) */
 .row .like.kebab { color: #9a9ab0; font-size: 20px; padding: 4px 4px 4px 2px; }
 .row .like.kebab:active { color: #00ff3c; }

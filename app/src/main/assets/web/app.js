@@ -773,6 +773,54 @@
 
   // ---- настоящий формат файла с NAS: читаем заголовок (FLAC STREAMINFO / кадр MP3) — Webamp сам всегда пишет «128 kbps 44 kHz»
   const fmtCache = new Map();
+  // теги файла: ID3v2 (MP3) и Vorbis comment (FLAC) — исполнитель, название, альбом
+  function readTags(b) {
+    const tags = {};
+    const dec = (bytes, enc) => {
+      try {
+        if (enc === 1 || enc === 2) return new TextDecoder(enc === 2 ? "utf-16be" : "utf-16").decode(bytes);
+        if (enc === 3 || enc === "utf8") return new TextDecoder("utf-8").decode(bytes);
+        // ISO-8859-1 по стандарту, но в русских файлах там обычно Windows-1251
+        return new TextDecoder(bytes.some(x => x > 0x7f) ? "windows-1251" : "latin1").decode(bytes);
+      } catch (e) { return ""; }
+    };
+    const put = (k, v) => { v = String(v || "").replace(/\0+$/g, "").replace(/\0/g, " / ").trim(); if (v && !tags[k]) tags[k] = v; };
+    if (b[0] === 0x49 && b[1] === 0x44 && b[2] === 0x33) { // ID3v2
+      const ver = b[3], end = Math.min(b.length, 10 + (((b[6] & 127) << 21) | ((b[7] & 127) << 14) | ((b[8] & 127) << 7) | (b[9] & 127)));
+      let i = 10 + ((b[5] & 0x40) && ver >= 3 ? (ver === 4 ? ((b[10] & 127) << 21 | (b[11] & 127) << 14 | (b[12] & 127) << 7 | (b[13] & 127)) : ((b[10] << 24) | (b[11] << 16) | (b[12] << 8) | b[13]) + 4) : 0);
+      while (ver >= 3 && i + 10 < end) {
+        const id = String.fromCharCode(b[i], b[i + 1], b[i + 2], b[i + 3]);
+        if (!/^[A-Z0-9]{4}$/.test(id)) break;
+        const sz = ver === 4 ? ((b[i + 4] & 127) << 21) | ((b[i + 5] & 127) << 14) | ((b[i + 6] & 127) << 7) | (b[i + 7] & 127) : ((b[i + 4] << 24) | (b[i + 5] << 16) | (b[i + 6] << 8) | b[i + 7]) >>> 0;
+        const body = b.subarray(i + 10, Math.min(end, i + 10 + sz));
+        if (id === "TIT2" || id === "TPE1" || id === "TALB") put(id === "TIT2" ? "title" : id === "TPE1" ? "artist" : "album", dec(body.subarray(1), body[0]));
+        i += 10 + sz;
+      }
+    }
+    let f = 0;
+    if (b[0] === 0x49 && b[1] === 0x44 && b[2] === 0x33) f = 10 + (((b[6] & 127) << 21) | ((b[7] & 127) << 14) | ((b[8] & 127) << 7) | (b[9] & 127));
+    if (b[f] === 0x66 && b[f + 1] === 0x4c && b[f + 2] === 0x61 && b[f + 3] === 0x43) { // FLAC: блоки метаданных
+      let i = f + 4;
+      for (let n = 0; n < 64 && i + 4 <= b.length; n++) {
+        const last = b[i] & 0x80, type = b[i] & 0x7f, len = (b[i + 1] << 16) | (b[i + 2] << 8) | b[i + 3];
+        if (type === 4 && i + 4 + len <= b.length) {
+          const dv = new DataView(b.buffer, b.byteOffset + i + 4, len);
+          let p = 4 + dv.getUint32(0, true);
+          const cnt = dv.getUint32(p, true); p += 4;
+          for (let k = 0; k < cnt && p + 4 <= len; k++) {
+            const l = dv.getUint32(p, true); p += 4;
+            const s = dec(b.subarray(i + 4 + p, i + 4 + p + l), "utf8"); p += l;
+            const eq = s.indexOf("="), key = s.slice(0, eq).toUpperCase(), val = s.slice(eq + 1);
+            if (key === "TITLE") put("title", val); else if (key === "ARTIST") put("artist", val); else if (key === "ALBUM") put("album", val);
+          }
+          break;
+        }
+        if (last) break;
+        i += 4 + len;
+      }
+    }
+    return tags;
+  }
   function parseAudioHead(b, total, name) {
     const ext = ((name.match(/\.([a-z0-9]{2,5})$/i) || [])[1] || "").toUpperCase();
     let i = 0;
@@ -816,7 +864,9 @@
       try {
         const r = await fetch(url, { headers: { Range: "bytes=0-131071" } });
         const total = +((r.headers.get("Content-Range") || "").split("/")[1]) || +r.headers.get("Content-Length") || 0;
-        f = parseAudioHead(new Uint8Array(await r.arrayBuffer()), total, name);
+        const head = new Uint8Array(await r.arrayBuffer());
+        f = parseAudioHead(head, total, name);
+        try { f.tags = readTags(head); } catch (e) { f.tags = {}; }
         f.total = total;
         fmtCache.set(url, f);
       } catch (e) { return; }
@@ -827,7 +877,9 @@
       const t = state().tracks[id];
       if (t && t.duration > 0) {
         if ((f.vbr || f.avg || !f.kbps) && f.total) f.kbps = Math.round(f.total * 8 / t.duration / 1000);
-        pinFormat(id, { bitrate: f.kbps ? f.kbps * 1000 : null, sampleRate: f.sr || null, numberOfChannels: f.ch || null });
+        const tg = f.tags || {};
+        pinFormat(id, Object.assign({ bitrate: f.kbps ? f.kbps * 1000 : null, sampleRate: f.sr || null, numberOfChannels: f.ch || null },
+          tg.title ? { title: tg.title } : {}, tg.artist ? { artist: tg.artist } : {}, tg.album ? { album: tg.album } : {}));
         S.nowFmt = fmtLabels(f);
         paintQuality();
         sendInfo();
@@ -1025,9 +1077,11 @@
     const b = $("#likebtn");
     if (!b) return;
     const t = currentYm(), ym = !!(t && t.title && S.uid);
-    b.disabled = !ym;
+    const any = state().playlist.currentTrack != null;
+    b.disabled = !any; // кнопка работает всегда, когда что-то играет: не Яндекс — найдём трек в Яндекс Музыке
+    b.classList.toggle("na", !ym);
     b.classList.toggle("on", ym && S.likes.has(String(t.id)));
-    b.title = !ym ? "♥ — для треков Яндекс Музыки" : S.likes.has(String(t.id)) ? "Убрать из «Мне нравится»" : "Добавить в «Мне нравится»";
+    b.title = !ym ? "Найти этот трек в Яндекс Музыке и поставить ♥" : S.likes.has(String(t.id)) ? "Убрать из «Мне нравится»" : "Добавить в «Мне нравится»";
   }
   function sendInfo(realQ) {
     paintLikeBtn();
@@ -1729,8 +1783,36 @@
   document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => switchTab(b.dataset.tab));
   $("#likebtn").onclick = () => {
     const t = currentYm();
-    if (t && t.title && S.uid) toggleLike(t); else toast("♥ можно ставить трекам Яндекс Музыки (нужен вход)");
+    if (t && t.title && S.uid) return toggleLike(t);
+    if (!S.uid) return toast("♥ ставится в Яндекс Музыке — нужен вход (⚙ → Войти)");
+    likeElsewhere();
   };
+  // NAS, радио, Jamendo: ищем тот же трек в Яндекс Музыке и предлагаем поставить ♥ найденному
+  async function likeElsewhere() {
+    const tr = state().tracks[state().playlist.currentTrack];
+    if (!tr) return;
+    const clean = x => String(x || "").replace(/\.(mp3|flac|m4a|ogg|wav|ape|wv|opus)$/i, "").replace(/^\d{1,3}[\s.\-_]+/, "").replace(/[_]+/g, " ").trim();
+    let artist = clean(tr.artist), title = clean(tr.title || tr.defaultName);
+    if (/^(в эфире|радио)$/i.test(title)) return toast("Название песни ещё не пришло от радиостанции — попробуйте через несколько секунд");
+    // имя файла «Исполнитель - Название» точнее, чем имя папки, которое стоит вместо исполнителя
+    if (/ - /.test(title) && (!artist || String(tr.url || "").startsWith("/nas/"))) [artist, title] = [title.split(" - ")[0], title.split(" - ").slice(1).join(" - ")];
+    if (/^(nas|радио|jamendo|музыка|music)$/i.test(artist)) artist = "";
+    const q = (artist ? artist + " " : "") + title;
+    if (!title) return toast("Не знаю, как называется этот трек");
+    toast("Ищу «" + q + "» в Яндекс Музыке…");
+    let found = [];
+    try {
+      const r = await api("search?" + new URLSearchParams({ text: q, type: "track", page: "0", nocorrect: "false" }));
+      found = ((r && r.tracks && r.tracks.results) || []).filter(playable).slice(0, 5);
+    } catch (e) { return toast(e.message); }
+    if (!found.length) return toast("В Яндекс Музыке не нашёл: " + q);
+    sheet("♥ — найдено в Яндекс Музыке", [
+      ...found.map(f => ({ label: titleOf(f), hint: artistsOf(f), checked: S.likes.has(String(f.id)),
+        onClick: () => { if (S.likes.has(String(f.id))) toast("Уже в «Мне нравится»"); else toggleLike(f); } })),
+      "-",
+      { label: "Показать результаты поиска", onClick: () => { setMode("lib"); switchTab("search"); const i = $("#q"); if (i) { i.value = q; i.form ? i.form.requestSubmit() : null; } } },
+    ]);
+  }
   // полоса вкладок: колесо мыши листает её вбок, стрелки по бокам — когда вкладки не помещаются
   (() => {
     const t = $("#tabs"), l = $("#tabs-l"), r = $("#tabs-r");
