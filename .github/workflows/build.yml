@@ -132,8 +132,16 @@ jobs:
           $env:LOCALAPPDATA = "$env:RUNNER_TEMP\qwe2e"
           New-Item -ItemType Directory -Force -Path $env:LOCALAPPDATA | Out-Null
           $env:PYTHONIOENCODING = "utf-8"
-          python desktop/e2e.py desktop\build\jpackage\Qwidamp\Qwidamp.exe
-          if ($LASTEXITCODE -ne 0) { exit 1 }
+          # Окно WebView2 на виртуальной машине GitHub иногда не успевает открыться —
+          # даём проверке три попытки, чтобы не слать письма «Run failed» из-за медленного сервера
+          for ($i = 1; $i -le 3; $i++) {
+            Get-Process Qwidamp, QwidampWindow, msedgewebview2 -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+            Start-Sleep 2
+            python desktop/e2e.py desktop\build\jpackage\Qwidamp\Qwidamp.exe
+            if ($LASTEXITCODE -eq 0) { exit 0 }
+            Write-Output "::warning::Попытка $i из 3 не прошла"
+          }
+          exit 1
 
       - uses: actions/upload-artifact@v4
         if: always()
