@@ -1,0 +1,12 @@
+name: Пожелание
+description: Предложить идею или улучшение для Qwidamp.
+title: "Пожелание: "
+labels: ["пожелание"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: Что хотелось бы
+      description: Опишите идею одним-двумя предложениями. За идеи спасибо — но автор не всё может взять в работу.
+    validations:
+      required: true
