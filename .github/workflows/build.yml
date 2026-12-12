@@ -28,7 +28,6 @@ jobs:
       - name: Версия
         run: |
           V=$(cat VERSION | tr -d '[:space:]'); echo "QWIDAMP_VERSION=$V" >> $GITHUB_ENV; echo "QWIDAMP_NUMVER=${V%%-*}" >> $GITHUB_ENV; case "$V" in *-*) echo "QWIDAMP_BETA=true" >> $GITHUB_ENV; echo "QWIDAMP_EXTVER=${V%%-*}.$(echo "${V#*-}" | tr -cd '0-9')" >> $GITHUB_ENV;; *) echo "QWIDAMP_BETA=false" >> $GITHUB_ENV; echo "QWIDAMP_EXTVER=$V" >> $GITHUB_ENV;; esac
-          echo "QWIDAMP_CODE=${{ github.run_number }}" >> $GITHUB_ENV
 
       - name: Ключ подписи (если задан в секретах)
         env:
@@ -41,16 +40,23 @@ jobs:
             echo "::warning::Секрет SIGNING_KEYSTORE_B64 не задан — APK подписан отладочным ключом"
           fi
 
+      - name: Проверка webamp.mjs (npm webamp@2.3.1 + замены)
+        run: sh tools/webamp.sh /tmp/webamp-check.mjs && cmp /tmp/webamp-check.mjs app/src/main/assets/web/webamp.mjs
+
       - name: Сборка
         env:
           SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
           SIGNING_ALIAS: ${{ secrets.SIGNING_ALIAS }}
-        run: gradle :app:assembleRelease --no-daemon --stacktrace
+        run: gradle :app:assembleFullRelease :app:assembleFdroidRelease --no-daemon --stacktrace  # fdroid — только проверка, что собирается
 
       - name: Переименовать APK
         run: |
           mkdir -p out
-          cp app/build/outputs/apk/release/app-release.apk "out/Qwidamp-${QWIDAMP_VERSION}.apk"
+          cp app/build/outputs/apk/full/release/app-full-release.apk "out/Qwidamp-${QWIDAMP_VERSION}.apk"
+          # проверка сборки для F-Droid: в ней не должно быть разрешения на установку приложений
+          AAPT=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)aapt
+          "$AAPT" dump permissions app/build/outputs/apk/fdroid/release/app-fdroid-release.apk | tee /tmp/perm.txt
+          ! grep -q REQUEST_INSTALL_PACKAGES /tmp/perm.txt
 
       - uses: actions/upload-artifact@v4
         with:

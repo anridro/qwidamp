@@ -1,0 +1,1 @@
+- Build for F-Droid: updates are installed by F-Droid itself

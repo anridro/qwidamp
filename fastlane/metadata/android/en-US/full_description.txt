@@ -1,0 +1,9 @@
+<p>Qwidamp is an unofficial Yandex Music player with the classic Winamp 2 interface (based on Webamp): green LCD display, scrolling title, equalizer, playlist, classic .wsz skins and Milkdrop visualization. The interface is in Russian.</p>
+
+<p><b>Yandex Music</b> (your own account is required; full tracks and FLAC need a Yandex Plus subscription): My Wave with moods and genre waves, liked tracks, playlists (create and edit), curated collections, chart, search; MP3 192/320 or lossless FLAC; optional skipping of tracks Yandex marks as AI-generated.</p>
+
+<p><b>Radio and your own music:</b> 500+ checked internet radio stations grouped by country and genre, your own stations and .m3u import; Jamendo free Creative Commons music; your home NAS or PC over SMB (FLAC, MP3, WAV with tags and covers).</p>
+
+<p><b>Extras:</b> genre-based auto EQ, sleep timer, file info, home screen widgets, notification and headset controls, a car head unit layout for wide screens.</p>
+
+<p>Qwidamp is not affiliated with Yandex or Winamp. It talks to Yandex Music services directly, hence the Non-Free Network Services anti-feature.</p>

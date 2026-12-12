@@ -2,8 +2,15 @@ plugins {
     id 'com.android.application'
 }
 
-def ver = (System.getenv('QWIDAMP_VERSION') ?: '1.0.0')
-def code = (System.getenv('QWIDAMP_CODE') ?: '1').toInteger()
+// Версия берётся из файла VERSION в корне (1.16.0 или 1.17.0-beta.2), код версии считается из неё:
+// 1.16.0 → 1160099, 1.17.0-beta.2 → 1170002. Так сборки GitHub и F-Droid получают одинаковые номера.
+def ver = (System.getenv('QWIDAMP_VERSION') ?: rootProject.file('VERSION').text.trim())
+def code = { String v ->
+    def m = (v =~ /^(\d+)\.(\d+)\.(\d+)(?:-[a-z]+\.?(\d+))?/)
+    if (!m.find()) return 1
+    def beta = m.group(4)
+    return m.group(1).toInteger() * 1000000 + m.group(2).toInteger() * 10000 + m.group(3).toInteger() * 100 + (beta != null ? Math.min(beta.toInteger(), 98) : 99)
+}(ver)
 
 android {
     namespace 'ru.anridro.qwidamp'
@@ -28,6 +35,23 @@ android {
                 keyPassword System.getenv('SIGNING_PASSWORD')
             }
         }
+    }
+
+    // full — сборка для GitHub (с самообновлением), fdroid — для каталога F-Droid (обновляет сам F-Droid)
+    flavorDimensions = ['dist']
+    productFlavors {
+        full {
+            dimension 'dist'
+            buildConfigField 'boolean', 'SELF_UPDATE', 'true'
+        }
+        fdroid {
+            dimension 'dist'
+            buildConfigField 'boolean', 'SELF_UPDATE', 'false'
+        }
+    }
+
+    buildFeatures {
+        buildConfig true
     }
 
     buildTypes {

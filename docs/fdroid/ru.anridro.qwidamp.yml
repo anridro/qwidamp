@@ -1,0 +1,31 @@
+Categories:
+  - Multimedia
+License: MIT
+AuthorName: anridro
+SourceCode: https://github.com/anridro/qwidamp
+IssueTracker: https://github.com/anridro/qwidamp/issues
+Changelog: https://github.com/anridro/qwidamp/blob/HEAD/CHANGELOG.md
+
+AutoName: Qwidamp
+
+RepoType: git
+Repo: https://github.com/anridro/qwidamp.git
+
+AntiFeatures:
+  NonFreeNet:
+    ru: Воспроизводит музыку из Яндекс Музыки (несвободный сетевой сервис, нужен аккаунт Яндекса).
+    en-US: Plays music from Yandex Music, a non-free network service (a Yandex account is required).
+
+Builds:
+  - versionName: 1.17.0
+    versionCode: 1170099
+    commit: v1.17.0
+    subdir: app
+    gradle:
+      - fdroid
+    prebuild: sed -i -e '/include .:desktop./d' ../settings.gradle
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^v[0-9.]+$
+CurrentVersion: 1.17.0
+CurrentVersionCode: 1170099

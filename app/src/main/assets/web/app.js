@@ -5,7 +5,9 @@
   "use strict";
   const $ = (s, el = document) => el.querySelector(s);
   const native = window.QwidampNative || null;
-  const DESKTOP = !!(native && native.desktop); // программа для компьютера (Windows) или расширение браузера
+  const DESKTOP = !!(native && native.desktop);
+  // сборка из F-Droid: обновления ставит F-Droid, своя проверка и установка выключены
+  const FDROID = !!(native && typeof native.selfUpdate === "function" && native.selfUpdate() === false); // программа для компьютера (Windows) или расширение браузера
   const DEVICE = DESKTOP ? "компьютере" : "телефоне";
   const app = $("#app"), list = $("#list"), head = $("#listhead");
 
@@ -1790,10 +1792,11 @@
         <label><input type="checkbox" id="s-frame"> Показывать заголовок Windows (серая полоса сверху). Без него окно двигается за заголовок Winamp, двойной щелчок по нему — развернуть</label>` : ""}
         <h3>ОБНОВЛЕНИЯ</h3>
         <p id="s-ver">Версия: …</p>
+        ${FDROID ? `<p class="muted">Эта версия установлена из F-Droid — обновления приходят через F-Droid.</p>` : `
         <label><input type="checkbox" id="s-auto"> Проверять обновления автоматически (раз в сутки)</label>
         <label><input type="checkbox" id="s-beta"> Получать бета-версии — новое раньше всех, но возможны ошибки (для тестирования)</label>
         <button class="btn" id="s-upd">Проверить обновления</button>
-        <p id="upd-status" class="muted"></p>
+        <p id="upd-status" class="muted"></p>`}
         <h3>САМОДИАГНОСТИКА</h3>
         <p id="s-log">Журнал ошибок: …</p>
         <button class="btn" id="s-diag">Самодиагностика и отчёт об ошибке</button>
@@ -1823,8 +1826,7 @@
       fetch("/api/diag/info").then(x => x.json()).then(d => {
         $("#s-ver").textContent = "Версия: " + d.version + (updInfo && updInfo.newer ? " · доступна " + updInfo.latest : "") +
           (+d.updateChecked ? " · проверено " + new Date(+d.updateChecked).toLocaleString("ru") : "");
-        $("#s-auto").checked = d.autoUpdate;
-        $("#s-beta").checked = !!d.betaUpdates;
+        if ($("#s-auto")) { $("#s-auto").checked = d.autoUpdate; $("#s-beta").checked = !!d.betaUpdates; }
         if ($("#s-tray")) { $("#s-tray").checked = d.trayMinimize !== false; $("#s-frame").checked = native.hostWindow ? !!d.hostFrame : !!d.nativeFrame; }
         document.querySelectorAll("input[name=q]").forEach(r => { r.checked = r.value === d.quality; });
         $("#s-lwifi").checked = d.losslessWifiOnly;
@@ -1840,7 +1842,7 @@
       $("#s-autoplay").onchange = e => localStorage.setItem("autoplay", e.target.checked ? "1" : "0");
       document.querySelectorAll("input[name=q]").forEach(r => r.onchange = () => setQuality(r.value));
       $("#s-lwifi").onchange = async e => { await post("/api/pref", { k: "losslessWifiOnly", v: e.target.checked ? "1" : "0" }); refreshQuality(); };
-      $("#s-auto").onchange = e => post("/api/pref", { k: "autoUpdate", v: e.target.checked ? "1" : "0" });
+      if ($("#s-auto")) $("#s-auto").onchange = e => post("/api/pref", { k: "autoUpdate", v: e.target.checked ? "1" : "0" });
       if ($("#s-tray")) {
         $("#s-tray").onchange = e => post("/api/pref", { k: "trayMinimize", v: e.target.checked ? "1" : "0" });
         $("#s-frame").onchange = async e => {
@@ -1849,12 +1851,12 @@
           applyFrame(!e.target.checked);
         };
       }
-      $("#s-beta").onchange = async e => {
+      if ($("#s-beta")) $("#s-beta").onchange = async e => {
         await post("/api/pref", { k: "betaUpdates", v: e.target.checked ? "1" : "0" });
         toast(e.target.checked ? "Бета-версии включены — проверяю, есть ли новая" : "Только стабильные версии. Бета останется до выхода следующей стабильной", 4500);
         if (e.target.checked) checkUpdate(true);
       };
-      $("#s-upd").onclick = async () => {
+      if ($("#s-upd")) $("#s-upd").onclick = async () => {
         const r = await checkUpdate(true);
         if (r && r.newer) return;
         if (r) $("#upd-status").textContent = "Последняя версия: " + r.latest;
@@ -3185,7 +3187,7 @@
         { text: "Не сейчас" }, { text: "Самодиагностика и отчёт", cls: "primary", onClick: () => { runDiag(); return true; } }]);
       return;
     }
-    if (d.autoUpdate && Date.now() - (+d.updateChecked || 0) > 24 * 3600e3) setTimeout(() => checkUpdate(false), 4000);
+    if (!FDROID && d.autoUpdate && Date.now() - (+d.updateChecked || 0) > 24 * 3600e3) setTimeout(() => checkUpdate(false), 4000);
     // Windows без WebView2: окно Edge с серым заголовком — один раз подсказываем, как получить окно без рамки
     if (DESKTOP && d.webview2Missing && localStorage.getItem("wv2Hint") !== "1") {
       localStorage.setItem("wv2Hint", "1");

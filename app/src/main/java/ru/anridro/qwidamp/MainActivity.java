@@ -403,8 +403,13 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void installUpdate(String url, String version) {
+            if (!BuildConfig.SELF_UPDATE) return; // версия из F-Droid обновляется через F-Droid
             a.runOnUiThread(() -> a.installUpdate(url, version));
         }
+
+        /** false — сборка для F-Droid: своё обновление выключено. */
+        @JavascriptInterface
+        public boolean selfUpdate() { return BuildConfig.SELF_UPDATE; }
 
         /** Попросить не ограничивать приложение в фоне (из самодиагностики). */
         @JavascriptInterface
