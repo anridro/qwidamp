@@ -1797,6 +1797,9 @@
         <label><input type="checkbox" id="s-beta"> Получать бета-версии — новое раньше всех, но возможны ошибки (для тестирования)</label>
         <button class="btn" id="s-upd">Проверить обновления</button>
         <p id="upd-status" class="muted"></p>`}
+        <h3>ПОДДЕРЖАТЬ</h3>
+        <p class="muted">Qwidamp бесплатный и без рекламы. Если он вам нравится — поддержите развитие.</p>
+        <button class="btn" id="s-donate">♥ Поддержать автора на Boosty</button>
         <h3>САМОДИАГНОСТИКА</h3>
         <p id="s-log">Журнал ошибок: …</p>
         <button class="btn" id="s-diag">Самодиагностика и отчёт об ошибке</button>
@@ -1861,6 +1864,7 @@
         if (r && r.newer) return;
         if (r) $("#upd-status").textContent = "Последняя версия: " + r.latest;
       };
+      $("#s-donate").onclick = () => openExternal("https://boosty.to/anridro");
       $("#s-diag").onclick = runDiag;
       $("#s-journal").onclick = showJournal;
       $("#s-issues").onclick = e => { e.preventDefault(); openExternal("https://github.com/anridro/qwidamp/issues"); };
