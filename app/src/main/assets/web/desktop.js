@@ -33,6 +33,15 @@
   // ---- трей: команды из меню у значка (раз в 0,7 с) и что сейчас играет
   let lastState = "", lastLiked = "", nowYandex = false;
   setInterval(() => { call("poll").then(r => { if (r && r.cmd) cmd(r.cmd); }); }, 700);
+  // позиция, длина трека и громкость — раз в секунду для мини-панели у часов (только если что-то поменялось)
+  let lastPos = "";
+  setInterval(() => {
+    try {
+      const m = webamp.store.getState().media;
+      const p = [Math.round((m.timeElapsed || 0) * 10) / 10, isFinite(m.length) && m.length > 0 ? Math.round(m.length) : -1, Math.round(m.volume)].join(",");
+      if (p !== lastPos) { lastPos = p; call("pos", p); }
+    } catch (e) { }
+  }, 1000);
   // окно свернули кнопкой Windows — программа уберёт его в трей (если так настроено)
   document.addEventListener("visibilitychange", () => call(document.visibilityState === "hidden" ? "minimized" : "shown"));
 
@@ -104,9 +113,10 @@
     },
     download(url, name, title) {
       call("download", url + "\n" + name).then(r => {
-        if (window.qwidamp && window.qwidamp.toast) window.qwidamp.toast(r && r.error ? "Не скачалось: " + r.error : "Скачано в папку «Музыка\\Qwidamp»: " + (title || name));
+        if (window.qwidamp && window.qwidamp.toast) window.qwidamp.toast(r && r.error ? "Не скачалось: " + r.error : "Скачиваю: " + (title || name) + "…");
       });
     },
+    openMusicDir() { call("openMusicDir"); },
     // в программе для компьютера экран и батарея не нужны — оставляем пустыми
     keepScreenOn(on) {
       try {

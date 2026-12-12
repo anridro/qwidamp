@@ -802,7 +802,6 @@ public final class DesktopMain {
                 m.add(check("Сворачивать в трей", trayMinimizeOn(), on -> store.put("trayMinimize", on ? "1" : "0")));
                 m.add(check("Кнопки ⏮ ⏯ ⏭ у часов", trayButtonsOn(), on -> { store.put("trayButtons", on ? "1" : "0"); setTrayButtons(on); }));
                 m.add(check("Мини-панель у часов", islandOn(), on -> { store.put("island", on ? "1" : "0"); Island.update(); }));
-                m.add(item("Папка со скачанной музыкой", null, () -> { try { File d = musicDir(); d.mkdirs(); Desktop.getDesktop().open(d); } catch (Exception ignored) { } }));
                 m.addSeparator();
                 m.add(item("♥ Поддержать Qwidamp…", icon16("like"), () -> { uiCmds.add("donate"); new Thread(DesktopMain::showWindow).start(); }));
                 m.add(item("Выход", null, DesktopMain::exit));
@@ -884,23 +883,35 @@ public final class DesktopMain {
     }
 
     // ------------------------------------------------------------------ мини-панель у часов («островок»)
-    /** Маленькая плашка в стиле Winamp поверх окон у правого нижнего угла: название трека и ⏮ ⏯ ⏭.
-     *  Видна, пока окно плеера спрятано в трей. Двигается мышью, положение запоминается; × — убрать. */
+    /** Тонкая полоска в стиле Winamp (как свёрнутое в полоску окно) поверх окон у правого нижнего угла:
+     *  ⏮ ⏯ ⏭, табло с названием, время, × и полоса трека внизу (щелчок/протяжка — перемотка).
+     *  Наведите мышь — вместо времени появится громкость: колесо или щелчок/протяжка по ней.
+     *  Правый щелчок — меню значка у часов. Видна, пока окно плеера спрятано в трей. Двигается мышью. */
+    static volatile double nowPos = 0, nowDur = -1;
+    static volatile int nowVol = -1;
+
     static final class Island {
         static javax.swing.JWindow w;
-        static javax.swing.JLabel title, play;
+        static Strip strip;
         static boolean dismissed; // закрыли крестиком — до следующего «в трей»
+        static javax.swing.Timer marquee;
 
         static void update() {
             boolean want = tray != null && islandOn() && windowHidden() && !dismissed;
-            if (!want) { if (w != null) w.setVisible(false); if (!windowHidden()) dismissed = false; return; }
+            if (!want) {
+                if (w != null) w.setVisible(false);
+                if (marquee != null) marquee.stop();
+                if (!windowHidden()) dismissed = false;
+                return;
+            }
             if (w == null) build();
-            boolean playing = "PLAYING".equals(nowState);
-            title.setText(nowTrack.isEmpty() ? "Qwidamp" : nowTrack);
-            title.setToolTipText(nowTrack.isEmpty() ? null : nowTrack);
-            play.setIcon(new javax.swing.ImageIcon(glyph(playing ? "pause" : "play").getScaledInstance(22, 22, Image.SCALE_SMOOTH)));
+            strip.repaint();
             if (!w.isVisible()) { place(); w.setVisible(true); }
+            if (!marquee.isRunning()) marquee.start();
         }
+
+        /** пришли позиция, длина и громкость из окна */
+        static void progress() { if (strip != null && w != null && w.isVisible()) strip.repaint(); }
 
         static void place() {
             java.awt.Rectangle scr = java.awt.GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds();
@@ -917,69 +928,195 @@ public final class DesktopMain {
             w = new javax.swing.JWindow();
             w.setAlwaysOnTop(true);
             w.setFocusableWindowState(false);
-            java.awt.Color fg = new java.awt.Color(0x00, 0xff, 0x3c), dim = new java.awt.Color(0x8a, 0x8a, 0xa2);
-            javax.swing.JPanel pnl = new javax.swing.JPanel(new java.awt.BorderLayout(6, 0)) {
-                @Override protected void paintComponent(java.awt.Graphics g0) {
-                    java.awt.Graphics2D g = (java.awt.Graphics2D) g0;
-                    g.setPaint(new java.awt.GradientPaint(0, 0, new java.awt.Color(0x3a, 0x3a, 0x52), 0, getHeight(), new java.awt.Color(0x16, 0x16, 0x22)));
-                    g.fillRect(0, 0, getWidth(), getHeight());
-                    g.setColor(new java.awt.Color(0xc8, 0xc8, 0xd8)); g.drawLine(0, 0, getWidth() - 1, 0); g.drawLine(0, 0, 0, getHeight() - 1);
-                    g.setColor(new java.awt.Color(0x0a, 0x0a, 0x12)); g.drawLine(getWidth() - 1, 0, getWidth() - 1, getHeight() - 1); g.drawLine(0, getHeight() - 1, getWidth() - 1, getHeight() - 1);
-                }
-            };
-            pnl.setBorder(javax.swing.BorderFactory.createEmptyBorder(5, 8, 5, 6));
-            // «табло» с названием трека — как в Winamp: чёрное, зелёные буквы
-            title = new javax.swing.JLabel("Qwidamp");
-            title.setForeground(fg);
-            title.setFont(new java.awt.Font(java.awt.Font.MONOSPACED, java.awt.Font.BOLD, 12));
-            title.setOpaque(true);
-            title.setBackground(java.awt.Color.BLACK);
-            title.setBorder(javax.swing.BorderFactory.createCompoundBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0x0a, 0x0a, 0x12)), javax.swing.BorderFactory.createEmptyBorder(3, 6, 3, 6)));
-            title.setPreferredSize(new java.awt.Dimension(190, 26));
-            javax.swing.JPanel btns = new javax.swing.JPanel(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT, 3, 0));
-            btns.setOpaque(false);
-            btns.add(btn("prev", "Предыдущий трек", () -> uiCmds.add("prev")));
-            play = btn("play", "Играть / пауза", () -> uiCmds.add("toggle"));
-            btns.add(play);
-            btns.add(btn("next", "Следующий трек", () -> uiCmds.add("next")));
-            javax.swing.JLabel x = new javax.swing.JLabel("×");
-            x.setForeground(dim);
-            x.setFont(new java.awt.Font(java.awt.Font.SANS_SERIF, java.awt.Font.BOLD, 14));
-            x.setToolTipText("Убрать мини-панель (вернуть — в меню значка у часов). Правый щелчок по панели — меню");
-            x.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 6, 0, 0));
-            x.addMouseListener(new java.awt.event.MouseAdapter() { @Override public void mouseClicked(java.awt.event.MouseEvent e) { dismissed = true; w.setVisible(false); } });
-            btns.add(x);
-            pnl.add(title, java.awt.BorderLayout.CENTER);
-            pnl.add(btns, java.awt.BorderLayout.EAST);
-            // перетаскивание за любое место; двойной щелчок по названию — открыть плеер
-            java.awt.event.MouseAdapter drag = new java.awt.event.MouseAdapter() {
-                java.awt.Point from;
-                @Override public void mousePressed(java.awt.event.MouseEvent e) { from = e.getLocationOnScreen(); from.translate(-w.getX(), -w.getY()); }
-                @Override public void mouseDragged(java.awt.event.MouseEvent e) { java.awt.Point p = e.getLocationOnScreen(); w.setLocation(p.x - from.x, p.y - from.y); }
-                @Override public void mouseReleased(java.awt.event.MouseEvent e) { if (store != null) store.put("islandPos", w.getX() + "," + w.getY()); }
-                @Override public void mouseClicked(java.awt.event.MouseEvent e) { if (e.getClickCount() == 2) new Thread(DesktopMain::showWindow).start(); }
-            };
-            pnl.addMouseListener(drag); pnl.addMouseMotionListener(drag);
-            title.addMouseListener(drag); title.addMouseMotionListener(drag);
-            // правый щелчок по мини-панели — то же меню, что у значка у часов
-            java.awt.event.MouseAdapter ctx = new java.awt.event.MouseAdapter() {
-                void popup(java.awt.event.MouseEvent e) { if (e.isPopupTrigger()) showTrayMenu(e.getXOnScreen(), e.getYOnScreen()); }
-                @Override public void mousePressed(java.awt.event.MouseEvent e) { popup(e); }
-                @Override public void mouseReleased(java.awt.event.MouseEvent e) { popup(e); }
-            };
-            pnl.addMouseListener(ctx);
-            for (java.awt.Component c : new java.awt.Component[]{title, btns, x}) c.addMouseListener(ctx);
-            for (java.awt.Component c : btns.getComponents()) c.addMouseListener(ctx);
-            w.setContentPane(pnl);
+            strip = new Strip();
+            w.setContentPane(strip);
             w.pack();
+            marquee = new javax.swing.Timer(120, e -> strip.tick());
         }
 
-        static javax.swing.JLabel btn(String kind, String tip, Runnable r) {
-            javax.swing.JLabel b = new javax.swing.JLabel(new javax.swing.ImageIcon(glyph(kind).getScaledInstance(22, 22, Image.SCALE_SMOOTH)));
-            b.setToolTipText(tip);
-            b.setCursor(java.awt.Cursor.getPredefinedCursor(java.awt.Cursor.HAND_CURSOR));
-            b.addMouseListener(new java.awt.event.MouseAdapter() { @Override public void mouseClicked(java.awt.event.MouseEvent e) { if (e.getButton() == java.awt.event.MouseEvent.BUTTON1) r.run(); } });
-            return b;
+        static String time(double sec) {
+            if (!(sec >= 0) || Double.isInfinite(sec)) return "";
+            int t = (int) sec;
+            return t >= 3600 ? String.format("%d:%02d:%02d", t / 3600, t / 60 % 60, t % 60) : String.format("%d:%02d", t / 60, t % 60);
+        }
+
+        /** Вся полоска рисуется сама — так её можно сделать тонкой, как в Winamp. */
+        static final class Strip extends javax.swing.JComponent {
+            static final int W = 330, H = 24, BAR = 5;               // высота полоски и полосы трека
+            static final java.awt.Color GREEN = new java.awt.Color(0x00, 0xff, 0x3c), DIM = new java.awt.Color(0x8a, 0x8a, 0xa2),
+                    LCD = new java.awt.Color(0x00, 0x00, 0x00), EDGE = new java.awt.Color(0x0a, 0x0a, 0x12);
+            final java.awt.Rectangle bPrev = new java.awt.Rectangle(4, 3, 15, 13), bPlay = new java.awt.Rectangle(21, 3, 15, 13),
+                    bNext = new java.awt.Rectangle(38, 3, 15, 13), lcd = new java.awt.Rectangle(57, 3, 0, 13),
+                    side = new java.awt.Rectangle(0, 3, 54, 13), close = new java.awt.Rectangle(0, 2, 12, 15),
+                    bar = new java.awt.Rectangle(4, H - BAR - 2, W - 8, BAR);
+            boolean hover;
+            int scroll, hot = 0;          // сдвиг бегущей строки; 1 — тянем полосу трека, 2 — громкость
+            double dragPos = -1;          // куда тянем по полосе трека (сек)
+            java.awt.Point from;          // перетаскивание полоски
+            final java.awt.Font font = new java.awt.Font(java.awt.Font.MONOSPACED, java.awt.Font.BOLD, 11);
+
+            Strip() {
+                setPreferredSize(new java.awt.Dimension(W, H));
+                close.x = W - 14;
+                side.x = close.x - 2 - side.width;
+                lcd.width = side.x - 4 - lcd.x;
+                setToolTipText("");
+                java.awt.event.MouseAdapter m = new java.awt.event.MouseAdapter() {
+                    @Override public void mouseEntered(java.awt.event.MouseEvent e) { hover = true; repaint(); }
+                    @Override public void mouseExited(java.awt.event.MouseEvent e) { if (hot == 0) { hover = false; repaint(); } }
+                    @Override public void mousePressed(java.awt.event.MouseEvent e) {
+                        if (popup(e) || e.getButton() != java.awt.event.MouseEvent.BUTTON1) return;
+                        java.awt.Point p = e.getPoint();
+                        if (barHit(p) && nowDur > 0) { hot = 1; dragPos = seekAt(p.x); repaint(); return; }
+                        if (hover && side.contains(p) && nowVol >= 0) { hot = 2; setVol(volAt(p.x)); return; }
+                        if (bPrev.contains(p) || bPlay.contains(p) || bNext.contains(p) || close.contains(p)) return;
+                        from = e.getLocationOnScreen(); from.translate(-w.getX(), -w.getY());
+                    }
+                    @Override public void mouseDragged(java.awt.event.MouseEvent e) {
+                        if (hot == 1) { dragPos = seekAt(e.getX()); repaint(); return; }
+                        if (hot == 2) { setVol(volAt(e.getX())); return; }
+                        if (from != null) { java.awt.Point p = e.getLocationOnScreen(); w.setLocation(p.x - from.x, p.y - from.y); }
+                    }
+                    @Override public void mouseReleased(java.awt.event.MouseEvent e) {
+                        if (popup(e)) return;
+                        if (hot == 1 && dragPos >= 0) { uiCmds.add("seek:" + String.format(Locale.ROOT, "%.1f", dragPos)); nowPos = dragPos; }
+                        hot = 0; dragPos = -1;
+                        if (from != null && store != null) store.put("islandPos", w.getX() + "," + w.getY());
+                        from = null;
+                        if (!contains(e.getPoint())) hover = false;
+                        repaint();
+                    }
+                    @Override public void mouseClicked(java.awt.event.MouseEvent e) {
+                        if (e.getButton() != java.awt.event.MouseEvent.BUTTON1) return;
+                        java.awt.Point p = e.getPoint();
+                        if (bPrev.contains(p)) uiCmds.add("prev");
+                        else if (bPlay.contains(p)) uiCmds.add("toggle");
+                        else if (bNext.contains(p)) uiCmds.add("next");
+                        else if (close.contains(p)) { dismissed = true; w.setVisible(false); marquee.stop(); }
+                        else if (e.getClickCount() == 2 && lcd.contains(p)) new Thread(DesktopMain::showWindow).start();
+                    }
+                    @Override public void mouseWheelMoved(java.awt.event.MouseWheelEvent e) {
+                        if (nowVol < 0) return;
+                        hover = true;
+                        setVol(nowVol - (int) Math.signum(e.getWheelRotation()) * 5);
+                    }
+                    boolean popup(java.awt.event.MouseEvent e) {
+                        if (!e.isPopupTrigger()) return false;
+                        showTrayMenu(e.getXOnScreen(), e.getYOnScreen());
+                        return true;
+                    }
+                };
+                addMouseListener(m); addMouseMotionListener(m); addMouseWheelListener(m);
+            }
+
+            boolean barHit(java.awt.Point p) { return p.y >= bar.y - 3 && p.x >= bar.x && p.x <= bar.x + bar.width; }
+            double seekAt(int x) { return Math.max(0, Math.min(1, (x - bar.x) / (double) bar.width)) * nowDur; }
+            int volAt(int x) { int vx = side.x + 14, vw = side.width - 16; return (int) Math.round(Math.max(0, Math.min(1, (x - vx) / (double) vw)) * 100); }
+            void setVol(int v) {
+                v = Math.max(0, Math.min(100, v));
+                if (v == nowVol) return;
+                nowVol = v;
+                uiCmds.removeIf(c -> c.startsWith("vol:")); // в очереди — только последняя громкость
+                uiCmds.add("vol:" + v);
+                repaint();
+            }
+
+            void tick() {
+                java.awt.FontMetrics fm = getFontMetrics(font);
+                int tw = fm.stringWidth(text());
+                if (tw <= lcd.width - 8) { if (scroll != 0) { scroll = 0; repaint(); } return; }
+                scroll = (scroll + 1) % (tw + 40);
+                repaint(lcd);
+            }
+
+            String text() { return nowTrack.isEmpty() ? "Qwidamp" : nowTrack; }
+
+            @Override public String getToolTipText(java.awt.event.MouseEvent e) {
+                java.awt.Point p = e.getPoint();
+                if (bPrev.contains(p)) return "Предыдущий трек";
+                if (bPlay.contains(p)) return "PLAYING".equals(nowState) ? "Пауза" : "Играть";
+                if (bNext.contains(p)) return "Следующий трек";
+                if (close.contains(p)) return "Убрать мини-панель (вернуть — в меню значка у часов)";
+                if (barHit(p) && nowDur > 0) return "Перемотка: " + time(seekAt(p.x)) + " из " + time(nowDur);
+                if (side.contains(p) && nowVol >= 0) return "Громкость " + nowVol + "% — колесо мыши или щелчок";
+                return nowTrack.isEmpty() ? "Двойной щелчок — открыть Qwidamp; правый — меню" : nowTrack;
+            }
+
+            void button(java.awt.Graphics2D g, java.awt.Rectangle r, String kind) {
+                g.setPaint(new java.awt.GradientPaint(0, r.y, new java.awt.Color(0x4a, 0x4a, 0x62), 0, r.y + r.height, new java.awt.Color(0x1e, 0x1e, 0x2c)));
+                g.fillRect(r.x, r.y, r.width, r.height);
+                g.setColor(new java.awt.Color(0x9a, 0x9a, 0xb2)); g.drawLine(r.x, r.y, r.x + r.width - 1, r.y); g.drawLine(r.x, r.y, r.x, r.y + r.height - 1);
+                g.setColor(EDGE); g.drawLine(r.x + r.width - 1, r.y, r.x + r.width - 1, r.y + r.height - 1); g.drawLine(r.x, r.y + r.height - 1, r.x + r.width - 1, r.y + r.height - 1);
+                g.setColor(new java.awt.Color(0xd8, 0xd8, 0xe8));
+                int cx = r.x + r.width / 2, cy = r.y + r.height / 2;
+                java.awt.geom.Path2D p = new java.awt.geom.Path2D.Double();
+                switch (kind) {
+                    case "prev": g.fillRect(cx - 4, cy - 3, 2, 7); p.moveTo(cx + 3, cy - 3); p.lineTo(cx + 3, cy + 4); p.lineTo(cx - 2, cy + 0.5); p.closePath(); g.fill(p); break;
+                    case "next": g.fillRect(cx + 3, cy - 3, 2, 7); p.moveTo(cx - 3, cy - 3); p.lineTo(cx - 3, cy + 4); p.lineTo(cx + 2, cy + 0.5); p.closePath(); g.fill(p); break;
+                    case "pause": g.fillRect(cx - 3, cy - 3, 2, 7); g.fillRect(cx + 1, cy - 3, 2, 7); break;
+                    default: p.moveTo(cx - 2, cy - 3); p.lineTo(cx - 2, cy + 4); p.lineTo(cx + 3, cy + 0.5); p.closePath(); g.fill(p);
+                }
+            }
+
+            @Override protected void paintComponent(java.awt.Graphics g0) {
+                java.awt.Graphics2D g = (java.awt.Graphics2D) g0.create();
+                g.setRenderingHint(java.awt.RenderingHints.KEY_TEXT_ANTIALIASING, java.awt.RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+                int Wd = getWidth(), Hd = getHeight();
+                // корпус — как заголовок окна Winamp
+                g.setPaint(new java.awt.GradientPaint(0, 0, new java.awt.Color(0x3a, 0x3a, 0x52), 0, Hd, new java.awt.Color(0x16, 0x16, 0x22)));
+                g.fillRect(0, 0, Wd, Hd);
+                g.setColor(new java.awt.Color(0xc8, 0xc8, 0xd8)); g.drawLine(0, 0, Wd - 1, 0); g.drawLine(0, 0, 0, Hd - 1);
+                g.setColor(EDGE); g.drawLine(Wd - 1, 0, Wd - 1, Hd - 1); g.drawLine(0, Hd - 1, Wd - 1, Hd - 1);
+                boolean playing = "PLAYING".equals(nowState);
+                button(g, bPrev, "prev"); button(g, bPlay, playing ? "pause" : "play"); button(g, bNext, "next");
+                // табло с бегущей строкой
+                g.setColor(LCD); g.fillRect(lcd.x, lcd.y, lcd.width, lcd.height);
+                g.setColor(EDGE); g.drawRect(lcd.x, lcd.y, lcd.width - 1, lcd.height - 1);
+                g.setFont(font);
+                java.awt.FontMetrics fm = g.getFontMetrics();
+                java.awt.Shape clip = g.getClip();
+                g.clipRect(lcd.x + 2, lcd.y, lcd.width - 4, lcd.height);
+                g.setColor(nowTrack.isEmpty() ? DIM : GREEN);
+                String t = text();
+                int ty = lcd.y + (lcd.height + fm.getAscent() - fm.getDescent()) / 2;
+                int tw = fm.stringWidth(t);
+                g.drawString(t, lcd.x + 4 - scroll, ty);
+                if (scroll > 0) g.drawString(t, lcd.x + 4 - scroll + tw + 40, ty);
+                g.setClip(clip);
+                // справа: время, а при наведении — громкость
+                g.setColor(LCD); g.fillRect(side.x, side.y, side.width, side.height);
+                g.setColor(EDGE); g.drawRect(side.x, side.y, side.width - 1, side.height - 1);
+                if (hover && nowVol >= 0) {
+                    int vx = side.x + 14, vw = side.width - 16, vy = side.y + 4, vh = side.height - 8;
+                    // значок динамика
+                    g.setColor(GREEN);
+                    int sx = side.x + 3, sy = side.y + side.height / 2;
+                    g.fillRect(sx, sy - 2, 3, 4);
+                    java.awt.geom.Path2D sp = new java.awt.geom.Path2D.Double();
+                    sp.moveTo(sx + 2, sy - 2); sp.lineTo(sx + 7, sy - 5); sp.lineTo(sx + 7, sy + 5); sp.lineTo(sx + 2, sy + 2); sp.closePath(); g.fill(sp);
+                    g.setColor(new java.awt.Color(0x1b, 0x1b, 0x26)); g.fillRect(vx, vy, vw, vh);
+                    int fw = (int) Math.round(vw * nowVol / 100.0);
+                    g.setPaint(new java.awt.GradientPaint(vx, 0, new java.awt.Color(0x00, 0xb0, 0x30), vx + vw, 0, new java.awt.Color(0xe0, 0x40, 0x20)));
+                    g.fillRect(vx, vy, fw, vh);
+                } else {
+                    double pos = dragPos >= 0 ? dragPos : nowPos;
+                    String tm = time(pos);
+                    g.setColor(GREEN);
+                    g.drawString(tm, side.x + side.width - 4 - fm.stringWidth(tm), ty);
+                }
+                // × — убрать
+                g.setColor(DIM);
+                g.drawLine(close.x + 3, close.y + 4, close.x + 8, close.y + 9); g.drawLine(close.x + 8, close.y + 4, close.x + 3, close.y + 9);
+                // полоса трека
+                g.setColor(LCD); g.fillRect(bar.x, bar.y, bar.width, bar.height);
+                if (nowDur > 0) {
+                    double pos = dragPos >= 0 ? dragPos : nowPos;
+                    int fw = (int) Math.round(bar.width * Math.max(0, Math.min(1, pos / nowDur)));
+                    g.setColor(new java.awt.Color(0x00, 0xc8, 0x30)); g.fillRect(bar.x, bar.y + 1, fw, bar.height - 2);
+                    g.setColor(new java.awt.Color(0xd8, 0xd8, 0xe8)); g.fillRect(Math.min(bar.x + bar.width - 3, bar.x + fw - 1), bar.y, 3, bar.height); // бегунок
+                }
+                g.dispose();
+            }
         }
     }
 
@@ -1033,6 +1170,9 @@ public final class DesktopMain {
                 t.start();
                 return null;
             }
+            case "openMusicDir": // папка со скачанной музыкой (Jamendo)
+                try { File d = musicDir(); d.mkdirs(); Desktop.getDesktop().open(d); } catch (Exception e) { return "{\"error\":\"не открылась папка\"}"; }
+                return null;
             case "ping":
                 lastPing = System.currentTimeMillis();
                 return null;
@@ -1048,6 +1188,13 @@ public final class DesktopMain {
             }
             case "trayCmd": // для проверки при сборке: как будто нажали пункт меню у значка
                 if (arg.matches("toggle|play|pause|next|prev|stop|like|donate|settings")) uiCmds.add(arg);
+                return null;
+            case "pos": // позиция,длина,громкость — раз в секунду из окна (для мини-панели)
+                try {
+                    String[] q = arg.split(",");
+                    nowPos = Double.parseDouble(q[0]); nowDur = Double.parseDouble(q[1]); nowVol = Integer.parseInt(q[2]);
+                    EventQueue.invokeLater(Island::progress);
+                } catch (Exception ignored) { }
                 return null;
             case "state":
                 nowState = arg;
@@ -1137,7 +1284,9 @@ public final class DesktopMain {
                 File d = musicDir();
                 d.mkdirs();
                 fetch(u, new File(d, name.isEmpty() ? "track.mp3" : name));
+                uiCmds.add("dlok"); // окно покажет «Скачано» с кнопкой «Открыть папку»
             } catch (Exception e) {
+                uiCmds.add("dlfail");
                 Diag.add(store, "скачивание", name + ": " + e);
             }
         }, "download");

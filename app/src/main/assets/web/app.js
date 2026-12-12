@@ -1470,6 +1470,9 @@
       else if (c === "quality") setQuality(QNEXT[S.quality] || "hq");
       else if (c === "donate") showDonate();
       else if (c === "settings") switchTab("settings");
+      else if (c.startsWith("vol:")) { const v = parseInt(c.slice(4), 10); if (v >= 0 && v <= 100) wa.store.dispatch({ type: "SET_VOLUME", volume: v }); }
+      else if (c === "dlok") modal("Скачано", `<p>Трек сохранён в папку «Музыка\\Qwidamp».</p>`, [{ text: "OK" }, { text: "Открыть папку", cls: "primary", onClick: () => { native.openMusicDir(); } }]);
+      else if (c === "dlfail") toast("Не скачалось — подробности в ⚙ → «Самодиагностика»", 4000);
       else if (c.startsWith("radio:")) radioFav(parseInt(c.slice(6), 10) || 0);
       else if (c === "unimmersive") { if (S.immersive) { S.immersive = false; app.classList.remove("immersive"); requestAnimationFrame(layout); } }
     },
@@ -3071,7 +3074,8 @@
       try { renderJamTracks("«" + q + "»", await jTracks({ search: q, order: "relevance" }), back); } catch (err) { msg(esc(err.message)); }
     };
     list.innerHTML = ""; newList();
-    list.insertAdjacentHTML("beforeend", `<div class="crumbs">Свободная музыка — Creative Commons. Можно слушать и скачивать.</div>`);
+    list.insertAdjacentHTML("beforeend", `<div class="crumbs">Свободная музыка — Creative Commons. Можно слушать и скачивать.${native && native.openMusicDir ? ` <button class="btn" id="j-dir">📂 Папка загрузок</button>` : ""}</div>`);
+    if ($("#j-dir")) $("#j-dir").onclick = () => native.openMusicDir();
     const tracksFolder = (t, sub, icon, params) => folderRow(t, sub, icon, async () => {
       msg("Загрузка…");
       try { renderJamTracks(t, await jTracks(params), back); } catch (e) { msg(esc(e.message)); }
