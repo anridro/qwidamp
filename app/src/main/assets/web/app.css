@@ -302,3 +302,10 @@ body.frameless.hostwin .qw-grip { display: none; }
 .qw-plsrc { position: absolute; left: 30px; right: 30px; top: 3px; height: 11px; z-index: 3; margin: 0 auto; width: max-content; max-width: calc(100% - 60px);
   padding: 0 4px; box-sizing: border-box; background: #000; border: 1px solid #2c2c3c; color: #00e000; font: 8px/9px Arial, sans-serif;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; text-shadow: 0 0 3px #00ff3c80; }
+
+/* Поддержать: QR-коды USDT */
+.don-wallets { display: flex; flex-direction: column; gap: 10px; margin: 8px 0; }
+.don-w { display: flex; gap: 12px; align-items: center; }
+.don-w .qr { width: 112px; height: 112px; flex: none; background: #fff; }
+.don-w > div { min-width: 0; }
+.don-addr { font: 12px/1.35 monospace; word-break: break-all; color: #b9b9c9; margin: 4px 0 6px; user-select: all; }

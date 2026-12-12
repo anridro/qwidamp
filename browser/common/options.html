@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Qwidamp — настройки</title>
+<style>
+  body { background: #14141c; color: #c9c9d9; font: 14px/1.45 system-ui, sans-serif; margin: 0; padding: 24px; }
+  main { max-width: 560px; margin: 0 auto; }
+  h1 { color: #00ff3c; font-size: 20px; margin: 0 0 4px; }
+  h2 { color: #00ff3c; font-size: 15px; margin: 22px 0 8px; letter-spacing: .05em; }
+  .muted { color: #77778c; font-size: 13px; }
+  button { background: #23232f; color: #00ff3c; border: 1px solid #3a3a52; padding: 7px 12px; font: inherit; cursor: pointer; }
+  button:hover { border-color: #00ff3c; }
+  button.primary { background: #1f4d27; border-color: #00ff3c; }
+  .w { display: flex; gap: 14px; align-items: center; margin: 12px 0; }
+  .qr { width: 128px; height: 128px; flex: none; background: #fff; }
+  .addr { font: 12px/1.35 monospace; word-break: break-all; color: #b9b9c9; margin: 4px 0 6px; user-select: all; }
+  .ok { color: #00ff3c; font-size: 12px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Qwidamp</h1>
+  <p class="muted" id="ver"></p>
+  <p>Настройки плеера — в самом окне Qwidamp: кнопка ⚙.</p>
+  <p><button id="open">▶ Открыть Qwidamp</button></p>
+  <h2>♥ ПОДДЕРЖАТЬ</h2>
+  <p id="why"></p>
+  <p><button class="primary" id="boosty">♥ Поддержать на Boosty</button></p>
+  <p class="muted">Или переводом USDT — наведите камеру кошелька на QR-код или скопируйте адрес:</p>
+  <div id="wallets"></div>
+  <p class="muted">Отправляйте только USDT и только в той сети, чей адрес выбрали, — иначе перевод потеряется.</p>
+</main>
+<script src="options.js"></script>
+</body>
+</html>

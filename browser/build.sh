@@ -28,7 +28,7 @@ s, n = re.subn(r'<script type="module">.*?</script>', '<script src="hls.js"></sc
 assert n == 1, "не нашёл встроенный скрипт в index.html"
 open(sys.argv[2], "w", encoding="utf-8").write(s)
 PY
-  cp "$ROOT/browser/common/"*.js "$ROOT/browser/common/player.html" "$D/"
+  cp "$ROOT/browser/common/"*.js "$ROOT/browser/common/player.html" "$ROOT/browser/common/options.html" "$D/"
   sed -i "s/__QWIDAMP_VERSION__/$VER/" "$D/backend.js"
   for S in 16 32 48 128; do cp "$ROOT/browser/icons/icon$S.png" "$D/"; done
   # браузеры принимают в manifest.json только цифры: бета 1.11.0-beta.3 → 1.11.0.3 (полная версия — в backend.js)

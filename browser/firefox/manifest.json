@@ -17,6 +17,7 @@
       "32": "icon32.png"
     }
   },
+  "options_ui": { "page": "options.html", "open_in_tab": true },
   "background": {
     "scripts": [
       "bg.js"

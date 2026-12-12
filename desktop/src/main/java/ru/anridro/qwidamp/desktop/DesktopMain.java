@@ -802,6 +802,7 @@ public final class DesktopMain {
                 m.add(check("Мини-панель у часов", islandOn(), on -> { store.put("island", on ? "1" : "0"); Island.update(); }));
                 m.add(item("Папка со скачанной музыкой", null, () -> { try { File d = musicDir(); d.mkdirs(); Desktop.getDesktop().open(d); } catch (Exception ignored) { } }));
                 m.addSeparator();
+                m.add(item("♥ Поддержать Qwidamp…", icon16("like"), () -> { uiCmds.add("donate"); new Thread(DesktopMain::showWindow).start(); }));
                 m.add(item("Выход", null, DesktopMain::exit));
                 // меню из значка у часов: невидимое окно-владелец, чтобы меню закрывалось щелчком мимо
                 javax.swing.JDialog owner = new javax.swing.JDialog();
@@ -1035,7 +1036,7 @@ public final class DesktopMain {
                 return c == null ? null : "{\"cmd\":\"" + c + "\"}";
             }
             case "trayCmd": // для проверки при сборке: как будто нажали пункт меню у значка
-                if (arg.matches("toggle|play|pause|next|prev|stop|like")) uiCmds.add(arg);
+                if (arg.matches("toggle|play|pause|next|prev|stop|like|donate")) uiCmds.add(arg);
                 return null;
             case "state":
                 nowState = arg;

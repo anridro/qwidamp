@@ -20,4 +20,6 @@ async function openPlayer() {
 }
 
 action.onClicked.addListener(() => { openPlayer(); });
+// кнопка «Открыть Qwidamp» на странице настроек расширения
+ext.runtime.onMessage.addListener(m => { if (m && m.qwOpenPlayer) openPlayer(); });
 ext.runtime.onInstalled.addListener(d => { if (d.reason === "install") openPlayer(); });
