@@ -309,3 +309,5 @@ body.frameless.hostwin .qw-grip { display: none; }
 .don-w .qr { width: 112px; height: 112px; flex: none; background: #fff; }
 .don-w > div { min-width: 0; }
 .don-addr { font: 12px/1.35 monospace; word-break: break-all; color: #b9b9c9; margin: 4px 0 6px; user-select: all; }
+.don-more { margin-top: 12px; padding-top: 10px; border-top: 1px solid #2b2b3d; }
+.don-more p { margin: 6px 0 0; }
