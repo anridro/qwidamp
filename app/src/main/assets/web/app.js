@@ -1801,6 +1801,10 @@
         <label><input type="radio" name="ai" value="mark"> Играть всё, но показывать значок ИИ</label>
         <label><input type="radio" name="ai" value="off"> Не проверять</label>
         ${DESKTOP ? `<h3>ОКНО</h3>
+        ${S.wv2Missing ? `<div class="wv2">
+        <p><b>Своё окно Qwidamp не запущено — нет компонента Microsoft Edge WebView2.</b> Сейчас плеер открыт в запасном окне Edge: с серым заголовком, без кнопок ⏮ ⏯ ⏭ на панели задач и без своего значка.</p>
+        <p class="muted">WebView2 — бесплатный компонент Windows от Microsoft (на нём работают Teams, Office и многие программы). С ним Qwidamp открывается в своём окне в стиле Winamp: без лишней рамки, с кнопками на панели задач, запоминает размер и место. Установка — около минуты: скачайте установщик, запустите его и перезапустите Qwidamp.</p>
+        <button class="btn primary" id="s-wv2">Скачать WebView2 с сайта Microsoft</button></div>` : ""}
         <label><input type="checkbox" id="s-tray"> Сворачивать в трей: кнопка «_» убирает окно к значку у часов, музыка играет дальше</label>
         <label><input type="checkbox" id="s-frame"> Показывать заголовок Windows (серая полоса сверху). Без него окно двигается за заголовок Winamp, двойной щелчок по нему — развернуть</label>` : ""}
         <h3>ОБНОВЛЕНИЯ</h3>
@@ -1874,6 +1878,7 @@
         if (r) $("#upd-status").textContent = "Последняя версия: " + r.latest;
       };
       bindDonate($("#s-don"));
+      if ($("#s-wv2")) $("#s-wv2").onclick = () => openExternal("https://go.microsoft.com/fwlink/p/?LinkId=2124703");
       $("#s-diag").onclick = runDiag;
       $("#s-journal").onclick = showJournal;
       $("#s-issues").onclick = e => { e.preventDefault(); openExternal("https://github.com/anridro/qwidamp/issues"); };
@@ -3310,6 +3315,7 @@
       return;
     }
     if (!FDROID && d.autoUpdate && Date.now() - (+d.updateChecked || 0) > 24 * 3600e3) setTimeout(() => checkUpdate(false), 4000);
+    S.wv2Missing = !!(DESKTOP && d.webview2Missing); // для ⚙ → «Окно»
     // Windows без WebView2: окно Edge с серым заголовком — один раз подсказываем, как получить окно без рамки
     if (DESKTOP && d.webview2Missing && localStorage.getItem("wv2Hint") !== "1") {
       localStorage.setItem("wv2Hint", "1");
