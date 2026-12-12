@@ -2657,27 +2657,41 @@
     paintStation(row, st);
     return row;
   }
+  // ⋮ у станции: свою — переименовать, сменить ссылку, удалить; встроенную — только скрыть (вернуть: ⋯ → «Скрытые станции»)
   function editStation(st) {
+    if (!st.mine) return modal(st.name, `<p class="muted">${esc(st.group)} · ${esc(st.url)}</p><p>Скрыть станцию из списка? Вернуть её можно в ⋯ → «Скрытые станции».</p>`, [
+      { text: "Отмена" },
+      { text: "Скрыть", cls: "danger", onClick: () => {
+        const e = edits(); e.hidden = [...new Set([...e.hidden, st.url])]; saveEdits(e);
+        toast("Станция скрыта — вернуть: ⋯ → «Скрытые станции»");
+        tabs.radio();
+      } }]);
     modal(st.name, `<div class="form">
       <label>Название</label><input id="es-name" value="${esc(st.name)}">
-      ${st.mine ? `<label>Ссылка</label><input id="es-url" value="${esc(st.url)}" inputmode="url">` : `<p class="muted">${esc(st.group)} · ${esc(st.url)}</p>`}</div>`, [
-      { text: st.mine ? "Удалить" : "Скрыть", cls: "danger", onClick: () => {
-        if (st.mine) saveStations(myStations().filter(x => x.url !== st.url));
-        else { const e = edits(); e.hidden = [...new Set([...e.hidden, st.url])]; saveEdits(e); }
-        toast(st.mine ? "Станция удалена" : "Станция скрыта — вернуть: ⋯ → Сбросить правки");
+      <label>Ссылка</label><input id="es-url" value="${esc(st.url)}" inputmode="url"></div>`, [
+      { text: "Удалить", cls: "danger", onClick: () => {
+        saveStations(myStations().filter(x => x.url !== st.url));
+        toast("Станция удалена");
         tabs.radio();
       } },
       { text: "Отмена" },
       { text: "Сохранить", cls: "primary", onClick: () => {
         const name = $("#es-name").value.trim() || st.name;
-        if (st.mine) {
-          const url = ($("#es-url").value || st.url).trim();
-          saveStations(myStations().map(x => x.url === st.url ? Object.assign({}, x, { name, url }) : x));
-        } else {
-          const e = edits(); e.renamed[st.url] = name; saveEdits(e);
-        }
+        const url = ($("#es-url").value || st.url).trim();
+        saveStations(myStations().map(x => x.url === st.url ? Object.assign({}, x, { name, url }) : x));
         tabs.radio();
       } }]);
+  }
+  // скрытые встроенные станции — вернуть по одной
+  function hiddenStations() {
+    const e = edits();
+    const items = e.hidden.map(u => (catalog || []).find(x => x.url === u) || { name: u, url: u, group: "" });
+    if (!items.length) return toast("Скрытых станций нет");
+    sheet("Скрытые станции — нажмите, чтобы вернуть", items.map(st => ({ label: st.name, hint: st.group, onClick: () => {
+      const e2 = edits(); e2.hidden = e2.hidden.filter(u => u !== st.url); saveEdits(e2);
+      toast("«" + st.name + "» снова в списке");
+      tabs.radio();
+    } })));
   }
   function addStationDialog() {
     modal("Добавить радиостанцию", `<div class="form">
@@ -2730,14 +2744,10 @@
   }
   function radioMenu() {
     const e = edits();
-    modal("Радио — каталог", `<p class="muted">Встроенный каталог: ${(catalog || []).length} станций. Скрыто: ${e.hidden.length}, переименовано: ${Object.keys(e.renamed).length}, в избранном: ${e.fav.length}. Своих: ${myStations().length}.</p>`, [
+    modal("Радио — каталог", `<p class="muted">Встроенный каталог: ${(catalog || []).length} станций. Скрыто: ${e.hidden.length}, в избранном: ${e.fav.length}. Своих: ${myStations().length}.</p>`, [
       { text: "Импорт .m3u", onClick: () => { importDialog(); return true; } },
       { text: "Экспорт", onClick: () => { exportM3U(); } },
-      { text: "Сбросить правки", cls: "danger", onClick: () => {
-        modal("Сбросить правки каталога?", "Вернутся скрытые станции и исходные названия. Избранное и «Мои станции» сохранятся.", [{ text: "Отмена" }, { text: "Сбросить", cls: "danger", onClick: () => {
-          const e2 = edits(); saveEdits({ hidden: [], renamed: {}, fav: e2.fav }); toast("Правки сброшены"); tabs.radio(); } }]);
-        return true;
-      } },
+      { text: `Скрытые станции (${e.hidden.length})`, onClick: () => { setTimeout(hiddenStations, 0); } },
       { text: "Закрыть" }]);
   }
   function showStations(title, items, back) {
