@@ -3107,43 +3107,117 @@
     albums.forEach(al => folderRow(al.title, ((al.artists || []).map(a => a.name).join(", ")) + (al.year ? " · " + al.year : ""), "💿",
       () => openAlbum(al, () => showAlbums(title, albums, back)).catch(e => msg(esc(e.message))), ymCover(al)));
   }
+  // Подборки — как на главной Яндекс Музыки: все блоки витрины (landing3) + каталог «Настроения / Занятия / Эпохи…» (metatags).
+  // Незнакомые блоки пропускаем: Яндекс меняет витрину, а лишнего пункта лучше не показать, чем показать сломанный.
+  const LANDING_BLOCKS = "personalplaylists,play_contexts,promotions,new-releases,new-playlists,mixes,playlists,albums,artists,chart";
+  const BLOCK_TITLES = { "personal-playlists": "Для вас", "play-contexts": "Вы недавно слушали", promotions: "Рекомендуем", "new-releases": "Новое",
+    "new-playlists": "Новое", mixes: "Настроения и жанры", playlists: "Плейлисты", albums: "Альбомы", artists: "Исполнители", chart: "Чарт" };
+  // ссылка music.yandex.ru/… → что открыть
+  function openYmUrl(url, title, back) {
+    const u = String(url || "");
+    let m;
+    if ((m = u.match(/\/album\/(\d+)/))) return openAlbum({ id: m[1], title }, back).catch(e => msg(esc(e.message)));
+    if ((m = u.match(/\/users\/([^/]+)\/playlists\/(\d+)/))) return openPlaylist({ uid: m[1], kind: m[2], title }).then(() => { $("#h-back").onclick = back; }).catch(e => msg(esc(e.message)));
+    if ((m = u.match(/\/artist\/(\d+)/))) return openArtist({ id: m[1], name: title }, back);
+    if ((m = u.match(/\/tag\/([^/?]+)/))) return openTag(m[1], title, back);
+    toast("Эту подборку Qwidamp пока не умеет открывать");
+  }
+  async function openTag(tag, title, back) {
+    msg("Загрузка…");
+    try {
+      const r = await api(`tags/${encodeURIComponent(tag)}/playlist-ids`);
+      showPlaylists(title, await playlistsByIds((r && r.ids) || []), back);
+    } catch (e) { msg(esc(e.message)); }
+  }
   async function picksRoot() {
     setHead(`<span class="grow">Подборки Яндекс Музыки</span>`);
     msg("Загрузка…");
     const back = () => switchTab("picks");
-    const [feed, mixes] = await Promise.all([api("feed").catch(() => null), api("landing3?blocks=mixes").catch(() => null)]);
+    const [feed, land, meta] = await Promise.all([api("feed").catch(() => null), api("landing3?blocks=" + LANDING_BLOCKS).catch(() => null), api("metatags").catch(() => null)]);
+    if (S.tab !== "picks") return;
     list.innerHTML = ""; newList();
+    const sect = t => list.insertAdjacentHTML("beforeend", `<div class="crumbs">${esc(t)}</div>`);
+    const seen = new Set(); // одинаковое из разных блоков — один раз
+    const once = k => { if (seen.has(k)) return false; seen.add(k); return true; };
+    const plRow = (p, icon) => {
+      if (!p || !p.kind || !once("pl:" + ((p.owner && p.owner.uid) || p.uid) + ":" + p.kind)) return;
+      folderRow(p.title, p.description || (p.trackCount ? p.trackCount + " треков" : "") + (p.owner && p.owner.name && p.owner.login !== "yamusic-daily" ? " · " + p.owner.name : ""), icon,
+        () => openPlaylist(p).then(() => { $("#h-back").onclick = back; }).catch(e => msg(esc(e.message))), ymCover(p));
+    };
+    const alRow = al => { if (al && al.id && once("al:" + al.id)) folderRow(al.title, ((al.artists || []).map(a => a.name).join(", ")) + (al.year ? " · " + al.year : ""), "💿", () => openAlbum(al, back).catch(e => msg(esc(e.message))), ymCover(al)); };
+    // «Для вас» — дневной плейлист, премьера, тайник…
     const gen = ((feed && feed.generatedPlaylists) || []).filter(g => g.ready && g.data).map(g => g.data);
-    if (gen.length) {
-      list.insertAdjacentHTML("beforeend", `<div class="crumbs">Для вас</div>`);
-      gen.forEach(p => folderRow(p.title, p.description || (p.trackCount ? p.trackCount + " треков" : ""), "✨", () => openPlaylist(p).then(() => { $("#h-back").onclick = back; }), ymCover(p)));
+    if (gen.length) { sect("Для вас"); gen.forEach(p => plRow(p, "✨")); }
+    let newShown = false;
+    const addNew = () => {
+      newShown = true;
+      sect("Новое");
+      folderRow("Новые релизы", "свежие альбомы и синглы", "🆕", async () => {
+        msg("Загрузка…");
+        const r = await api("landing3/new-releases");
+        const ids = ((r && r.newReleases) || []).slice(0, 60);
+        showAlbums("Новые релизы", (ids.length ? await api("albums", { form: { "album-ids": ids.join(",") } }) : []) || [], back);
+      });
+      folderRow("Новые плейлисты", "от редакции Яндекс Музыки", "📝", async () => {
+        msg("Загрузка…");
+        const r = await api("landing3/new-playlists");
+        showPlaylists("Новые плейлисты", await playlistsByIds((r && r.newPlaylists) || []), back);
+      });
+    };
+    for (const bl of (land && land.blocks) || []) {
+      const ents = (bl.entities || []).map(e => ({ type: e.type, d: e.data })).filter(e => e.d);
+      const title = bl.title || BLOCK_TITLES[bl.type] || "";
+      const before = list.children.length;
+      if (bl.type === "personal-playlists") {
+        if (!gen.length) sect(title);
+        ents.forEach(e => plRow(e.d.data || e.d, "✨"));
+      } else if (bl.type === "play-contexts") {
+        sect(title);
+        ents.forEach(({ d }) => {
+          const ci = String(d.contextItem || ""), name = (d.payload && d.payload.title) || d.title || "";
+          if (d.context === "album" && /^\d+$/.test(ci)) once("al:" + ci) && folderRow(name || "Альбом", "альбом", "💿", () => openAlbum({ id: ci, title: name }, back).catch(e => msg(esc(e.message))), d.payload && ymCover(d.payload));
+          else if (d.context === "playlist" && ci.includes(":")) { const [uid, kind] = ci.split(":"); once("pl:" + uid + ":" + kind) && folderRow(name || "Плейлист", "плейлист", "🎶", () => openPlaylist({ uid, kind, title: name }).then(() => { $("#h-back").onclick = back; }).catch(e => msg(esc(e.message))), d.payload && ymCover(d.payload)); }
+          else if (d.context === "artist" && /^\d+$/.test(ci)) once("ar:" + ci) && folderRow(name || "Исполнитель", "исполнитель", "🎤", () => openArtist({ id: ci, name }, back), d.payload && ymCover(d.payload));
+        });
+      } else if (bl.type === "promotions") {
+        sect(title);
+        ents.forEach(({ d }) => d.url && once("u:" + d.url) && folderRow(d.title || d.heading || "Подборка", d.subtitle || d.heading || "", "⭐", () => openYmUrl(d.url, d.title || d.heading || "", back),
+          d.imageUri ? "https://" + d.imageUri.replace("%%", "100x100") : null));
+      } else if (bl.type === "new-releases" || bl.type === "new-playlists") {
+        if (!newShown) addNew();
+      } else if (bl.type === "mixes") {
+        sect(title);
+        ents.forEach(({ d }) => { const tag = (String(d.url || "").match(/\/tag\/([^/?]+)/) || [])[1]; if (tag && once("tag:" + tag)) folderRow(d.title, "подборка плейлистов", "🎭", () => openTag(tag, d.title, back), d.backgroundImageUri ? "https://" + d.backgroundImageUri.replace("%%", "100x100") : null); });
+      } else if (bl.type === "playlists") {
+        sect(title); ents.forEach(({ d }) => plRow(d, "🎶"));
+      } else if (bl.type === "albums") {
+        sect(title); ents.forEach(({ d }) => alRow(d));
+      } else if (bl.type === "artists") {
+        sect(title);
+        ents.forEach(({ d }) => { const ar = d.artist || d; if (ar && ar.id && once("ar:" + ar.id)) folderRow(ar.name, (ar.genres || []).slice(0, 2).join(", "), "🎤", () => openArtist(ar, back), ymCover(ar)); });
+      }
+      // пустой раздел — без заголовка
+      if (list.children.length === before + 1 && list.lastElementChild.classList.contains("crumbs")) list.lastElementChild.remove();
     }
-    list.insertAdjacentHTML("beforeend", `<div class="crumbs">Новое</div>`);
-    folderRow("Новые релизы", "свежие альбомы и синглы", "🆕", async () => {
-      msg("Загрузка…");
-      const r = await api("landing3/new-releases");
-      const ids = ((r && r.newReleases) || []).slice(0, 60);
-      const albums = ids.length ? await api("albums", { form: { "album-ids": ids.join(",") } }) : [];
-      showAlbums("Новые релизы", albums || [], back);
-    });
-    folderRow("Новые плейлисты", "от редакции Яндекс Музыки", "📝", async () => {
-      msg("Загрузка…");
-      const r = await api("landing3/new-playlists");
-      showPlaylists("Новые плейлисты", await playlistsByIds((r && r.newPlaylists) || []), back);
-    });
-    const ents = [].concat(...(((mixes && mixes.blocks) || []).map(b => b.entities || []))).map(e => e.data).filter(d => d && d.url);
-    if (ents.length) {
-      list.insertAdjacentHTML("beforeend", `<div class="crumbs">Настроения и жанры</div>`);
-      ents.forEach(d => {
-        const tag = (d.url.match(/\/tag\/([^/?]+)/) || [])[1];
-        if (!tag) return;
-        folderRow(d.title, "подборка плейлистов", "🎭", async () => {
-          msg("Загрузка…");
-          const r = await api(`tags/${encodeURIComponent(tag)}/playlist-ids`);
-          showPlaylists(d.title, await playlistsByIds((r && r.ids) || []), back);
-        }, d.backgroundImageUri ? "https://" + d.backgroundImageUri.replace("%%", "100x100") : null);
+    if (!newShown) addNew();
+    // Каталог как в Яндексе: Настроения, Занятия, Эпохи, Жанры… — каждая ветка открывает список, а пункт — плейлисты
+    const trees = ((meta && meta.trees) || []).filter(t => t && (t.leaves || []).length);
+    if (trees.length) {
+      sect("Каталог");
+      trees.forEach(tr => {
+        const tt = (tr.title && (tr.title.fullTitle || tr.title.title)) || tr.title || "Подборки";
+        folderRow(String(tt), tr.leaves.length + " подборок", "🗂", () => {
+          list.innerHTML = ""; newList();
+          setHead(`<button class="btn" id="h-back">‹</button><span class="grow">${esc(String(tt))}</span>`);
+          $("#h-back").onclick = back;
+          tr.leaves.forEach(lf => {
+            const lt = (lf.title && (lf.title.title || lf.title.fullTitle)) || lf.title || lf.tag;
+            if (lf.tag) folderRow(String(lt), "подборка плейлистов", "🎭", () => openTag(lf.tag, String(lt), () => picksRoot()));
+          });
+        });
       });
     }
+    if (!list.children.length) msg("Яндекс не вернул подборки — попробуйте позже");
   }
 
   // ---------------------------------------------------------------- Jamendo (свободная музыка, Creative Commons)
