@@ -1800,6 +1800,8 @@
         <h3>ПОДДЕРЖАТЬ</h3>
         <p class="muted">Qwidamp бесплатный и без рекламы. Если он вам нравится — поддержите развитие.</p>
         <button class="btn" id="s-donate">♥ Поддержать автора на Boosty</button>
+        <button class="btn" id="s-usdt">Скопировать адрес USDT (ERC20)</button>
+        <p class="muted" style="word-break:break-all">USDT, сеть Ethereum (ERC20): 0xa881797747289d781ef745b22053cbe34f732e60<br>Только USDT и только в сети ERC20 — перевод в другой сети потеряется.</p>
         <h3>САМОДИАГНОСТИКА</h3>
         <p id="s-log">Журнал ошибок: …</p>
         <button class="btn" id="s-diag">Самодиагностика и отчёт об ошибке</button>
@@ -1865,6 +1867,7 @@
         if (r) $("#upd-status").textContent = "Последняя версия: " + r.latest;
       };
       $("#s-donate").onclick = () => openExternal("https://boosty.to/anridro");
+      $("#s-usdt").onclick = () => { copyText("0xa881797747289d781ef745b22053cbe34f732e60"); toast("Адрес USDT (ERC20) скопирован"); };
       $("#s-diag").onclick = runDiag;
       $("#s-journal").onclick = showJournal;
       $("#s-issues").onclick = e => { e.preventDefault(); openExternal("https://github.com/anridro/qwidamp/issues"); };
