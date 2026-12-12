@@ -1810,8 +1810,6 @@
         <label><input type="checkbox" id="s-beta"> Получать бета-версии — новое раньше всех, но возможны ошибки (для тестирования)</label>
         <button class="btn" id="s-upd">Проверить обновления</button>
         <p id="upd-status" class="muted"></p>`}
-        <h3>ПОДДЕРЖАТЬ</h3>
-        <div id="s-don">${donateHtml()}</div>
         <h3>САМОДИАГНОСТИКА</h3>
         <p id="s-log">Журнал ошибок: …</p>
         <button class="btn" id="s-diag">Самодиагностика и отчёт об ошибке</button>
@@ -1822,12 +1820,11 @@
         <button class="btn" id="s-skin">Загрузить скин…</button>
         <button class="btn" id="s-skin-reset">Стандартный</button>
         <button class="btn" id="s-museum">Открыть skins.webamp.org</button>
-        <h3>ОКНА</h3>
-        <button class="btn" id="s-eq">Эквалайзер вкл/выкл</button>
-        <button class="btn" id="s-milk">Визуализация Milkdrop</button>
         <h3>О ПРОГРАММЕ</h3>
         <p>Qwidamp — неофициальный клиент Яндекс Музыки. Интерфейс — Webamp (captbaritone/webamp, MIT).
         Протокол API — по MarshalX/yandex-music-api и acherkashin/yandex-music-open-api. Не связан с Яндексом.</p>
+        <h3>ПОДДЕРЖАТЬ</h3>
+        <div id="s-don">${donateHtml()}</div>
       </div>`;
       if (S.uid) {
         Promise.race([api("account/status"), new Promise((_, rej) => setTimeout(() => rej(new Error("Яндекс не ответил")), 10000))]).then(acc => {
@@ -1883,8 +1880,6 @@
       $("#s-skin").onclick = () => $("#skinfile").click();
       $("#s-skin-reset").onclick = async () => { await fetch("/api/skin", { method: "DELETE" }); location.reload(); };
       $("#s-museum").onclick = () => openExternal("https://skins.webamp.org/");
-      $("#s-eq").onclick = () => { wa.store.dispatch({ type: "TOGGLE_WINDOW", windowId: "equalizer" }); setMode("player"); };
-      $("#s-milk").onclick = () => setMode("viz");
     },
   };
 
