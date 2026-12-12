@@ -3038,8 +3038,22 @@
     return r;
   }
   function installUpdate(r) {
-    if (r.apkUrl && native && native.installUpdate) native.installUpdate(r.apkUrl, r.latest);
-    else openExternal(r.apkUrl || r.pageUrl);
+    if (r.apkUrl && native && native.installUpdate && !DESKTOP) return protectHint(() => native.installUpdate(r.apkUrl, r.latest));
+    openExternal(r.apkUrl || r.pageUrl);
+  }
+  // Перед установкой APK объясняем предупреждения Google Play Защиты — чтобы не пугались и знали, куда нажать
+  function protectHint(go) {
+    modal("Сейчас откроется установщик Android", `<p>Android может предупредить, что приложение <b>«небезопасное»</b> или <b>«заблокировано Play Защитой»</b>. Это обычное предупреждение для программ не из Google Play — Qwidamp не делает ничего вредного, его код открыт на GitHub.</p>
+      <p class="muted">Почему так: приложение ставится не из Google Play, его пока установило мало людей, и оно умеет обновлять себя само — по этим признакам Google помечает его «на всякий случай».</p>
+      <table class="finfo">
+        <tr><td>«Запрещена установка из этого источника»</td><td><b>Настройки</b> → включите <b>«Разрешить из этого источника»</b> → назад → <b>Установить</b></td></tr>
+        <tr><td>«Заблокировано Play Защитой»</td><td><b>Подробнее</b> (⌄) → <b>Всё равно установить</b></td></tr>
+        <tr><td>«Отправить на проверку?»</td><td><b>Не отправлять</b> (или «Отправить» — не мешает)</td></tr>
+        <tr><td>«Может быть вредоносным. Удалить?»</td><td><b>Не удалять</b></td></tr>
+        <tr><td>Кнопка «Обновить» / «Установить»</td><td>нажмите — настройки, вход и станции сохранятся</td></tr>
+      </table>`, [
+      { text: "Отмена" },
+      { text: "Понятно, установить", cls: "primary", onClick: () => { go(); } }]);
   }
 
   // ---------------------------------------------------------------- самодиагностика
