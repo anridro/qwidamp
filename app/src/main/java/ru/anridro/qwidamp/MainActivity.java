@@ -319,6 +319,17 @@ public class MainActivity extends Activity {
             } catch (Exception ignored) { }
         }
 
+        /** «Поделиться» треком — системное окно Android (мессенджеры, почта…). */
+        @JavascriptInterface
+        public void share(String text) {
+            a.runOnUiThread(() -> {
+                try {
+                    Intent i = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text == null ? "" : text);
+                    a.startActivity(Intent.createChooser(i, "Поделиться треком"));
+                } catch (Exception ignored) { }
+            });
+        }
+
         /** Избранные станции (до 4 названий) — для виджета «Радио». */
         @JavascriptInterface
         public void onFavs(String json) {

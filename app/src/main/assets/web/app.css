@@ -113,7 +113,7 @@ button { font: inherit; color: inherit; }
   height: 24px; padding: 0 6px; font: bold 11px/1 "Arial Narrow", Arial, sans-serif; letter-spacing: .5px; text-transform: uppercase;
   color: #20202c; background: linear-gradient(#d6d6e4, #a2a2b8 60%, #8a8aa2); border: 2px solid; border-color: #f0f0fa #4a4a60 #3a3a50 #e4e4f0;
   border-radius: 1px; white-space: nowrap; overflow: hidden; text-shadow: 0 1px 0 #e8e8f2; }
-#modebar button:not(#qbtn):not(#likebtn)::before { content: ""; flex: none; width: 6px; height: 6px; background: #0b3a12; border: 1px solid #1a1a24; }
+#modebar button:not(#qbtn):not(#likebtn):not(#morebtn)::before { content: ""; flex: none; width: 6px; height: 6px; background: #0b3a12; border: 1px solid #1a1a24; }
 #modebar button.on { background: linear-gradient(#8a8aa2, #a8a8be); border-color: #3a3a50 #e4e4f0 #f0f0fa #4a4a60; color: #000; }
 #modebar button.on::before { background: #00ff3c; box-shadow: 0 0 5px #00ff3c; }
 #modebar button:active { border-color: #3a3a50 #e4e4f0 #f0f0fa #4a4a60; }
@@ -311,3 +311,7 @@ body.frameless.hostwin .qw-grip { display: none; }
 .don-addr { font: 12px/1.35 monospace; word-break: break-all; color: #b9b9c9; margin: 4px 0 6px; user-select: all; }
 .don-more { margin-top: 12px; padding-top: 10px; border-top: 1px solid #2b2b3d; }
 .don-more p { margin: 6px 0 0; }
+#modebar #morebtn { flex: none; width: 22px; min-width: 22px; height: 22px; padding: 0; background: #000; color: #8a8aa2; font: bold 15px/1 sans-serif;
+  border: 2px solid; border-color: #1a1a24 #7a7a96 #7a7a96 #1a1a24; text-shadow: none; }
+.row.flash { animation: rowflash 2.5s ease-out; }
+@keyframes rowflash { 0%, 40% { background: #1f4d27; } 100% { background: transparent; } }

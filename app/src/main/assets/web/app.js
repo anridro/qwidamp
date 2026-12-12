@@ -1261,10 +1261,16 @@
     })();
   }
   let lastTrackKey = null, lastStatus = null;
+  setInterval(() => {
+    if (!S.repeatOne || wa.getMediaStatus() !== "PLAYING") return;
+    const m = state().media;
+    if (isFinite(m.length) && m.length > 2 && m.length - (m.timeElapsed || 0) < 0.7) wa.seekToTime(0);
+  }, 250);
   wa.onTrackDidChange(() => {
     const t = currentYm();
     const key = currentUrl();
     if (key === lastTrackKey) return;
+    if (lastTrackKey && S.repeatOne) { S.repeatOne = false; toast("Повтор трека выключен — играет другой трек"); }
     lastTrackKey = key;
     S.lastRealQ = null;
     markPlaying();
@@ -2029,24 +2035,66 @@
       if (cur && String(cur.id) === String(t.id)) wa.nextTrack();
     } catch (e) { toast(e.message); }
   }
+  // Меню трека — как в Яндекс Музыке: волна по треку, повтор, очередь, звук, плейлист, поделиться, переходы.
+  // ctx.playing — меню играющего трека (кнопка ⋮ рядом с ♥ внизу).
+  function trackLink(t) { const al = albumIdOf(t); return al ? `https://music.yandex.ru/album/${al}/track/${t.id}` : `https://music.yandex.ru/track/${t.id}`; }
+  function shareTrack(t) {
+    const text = titleOf(t) + (artistsOf(t) ? " — " + artistsOf(t) : "") + "\n" + trackLink(t);
+    if (native && native.share) return native.share(text);
+    if (navigator.share) return navigator.share({ title: titleOf(t), text, url: trackLink(t) }).catch(() => { });
+    copyText(text); toast("Ссылка скопирована");
+  }
   function trackMenu(t, ctx = {}) {
     if (!t || !t.id) return;
     const liked = S.likes.has(String(t.id)), al = albumIdOf(t);
     const self = () => trackMenu(t, ctx);
+    const back = () => { const tab = S.tab; return () => switchTab(tab); };
+    const goLib = () => { if (S.mode !== "lib") setMode("lib"); };
+    const eqOpen = !!(waState().windows.genWindows.equalizer || {}).open;
     sheet(titleOf(t) + (artistsOf(t) ? " — " + artistsOf(t) : ""), [
-      { label: "Играть следующим", onClick: () => insertNext([t]) },
-      { label: "Добавить в очередь", onClick: async () => { await appendToQueue([t]); toast("В очереди: " + titleOf(t)); } },
-      { label: "Добавить в плейлист…", keep: true, onClick: () => playlistPicker([t], self) },
+      { label: "Моя волна по треку", hint: "похожая музыка", onClick: () => { if (!needLogin()) waveStart("track:" + t.id, "Волна по треку «" + titleOf(t) + "»"); } },
+      "-",
+      ctx.playing ? { label: "Повторять трек", checked: !!S.repeatOne, onClick: () => { S.repeatOne = !S.repeatOne; toast(S.repeatOne ? "Трек будет повторяться" : "Повтор трека выключен"); } } : null,
+      ctx.playing ? { label: "Открыть очередь", hint: "плейлист Winamp", onClick: () => setMode("player") } : null,
+      { label: "Настройки звука", sub: () => [
+        ...["nq", "hq", "lossless"].map(q => ({ label: "Качество: " + QLABEL[q], checked: S.quality === q, onClick: () => setQuality(q) })),
+        "-",
+        { label: "Эквалайзер", checked: eqOpen, onClick: () => { if (S.mode !== "player") setMode("player"); waDispatch({ type: "TOGGLE_WINDOW", windowId: "equalizer" }); setTimeout(layout, 50); } },
+      ] },
+      "-",
+      ctx.playing ? null : { label: "Играть следующим", onClick: () => insertNext([t]) },
+      ctx.playing ? null : { label: "Добавить в очередь", onClick: async () => { await appendToQueue([t]); toast("В очереди: " + titleOf(t)); } },
+      { label: "Добавить в плейлист", keep: true, onClick: () => playlistPicker([t], self) },
+      { label: "Поделиться", sub: [
+        { label: "Скопировать ссылку", onClick: () => { copyText(trackLink(t)); toast("Ссылка скопирована"); } },
+        { label: "Отправить…", hint: "в мессенджер, почту", onClick: () => shareTrack(t) },
+      ] },
       "-",
       { label: liked ? "Убрать из «Мне нравится»" : "Мне нравится ♥", onClick: () => { if (!needLogin()) toggleLike(t); } },
       { label: "Не рекомендовать", hint: "дизлайк", onClick: () => dislike(t) },
       ctx.own && ctx.playlist ? { label: "Удалить из этого плейлиста", danger: true, onClick: async () => { try { await removeFromPlaylist(ctx.playlist, ctx.index, t, ctx.reload); } catch (e) { toast(e.message); } } } : null,
       "-",
-      ...(t.artists || []).filter(a => a && a.id && !a.various).slice(0, 4).map(a => ({ label: "Перейти к исполнителю: " + a.name, onClick: () => { const tab = S.tab; openArtist(a, () => switchTab(tab)); } })),
-      al ? { label: "Открыть альбом", onClick: () => { const tab = S.tab; openAlbum({ id: al, title: (t.albums && t.albums[0] && t.albums[0].title) || "" }, () => switchTab(tab)); } } : null,
-      { label: "Скопировать ссылку", onClick: () => { copyText(al ? `https://music.yandex.ru/album/${al}/track/${t.id}` : `https://music.yandex.ru/track/${t.id}`); toast("Ссылка скопирована"); } },
+      al ? { label: "Перейти к треку", hint: "в альбоме", onClick: async () => { goLib(); const b = back(); await openAlbum({ id: al, title: (t.albums && t.albums[0] && t.albums[0].title) || "" }, b); flashTrack(t.id); } } : null,
+      al ? { label: "Перейти к альбому", onClick: () => { goLib(); openAlbum({ id: al, title: (t.albums && t.albums[0] && t.albums[0].title) || "" }, back()); } } : null,
+      ...(t.artists || []).filter(a => a && a.id && !a.various).slice(0, 4).map((a, i, arr) => ({ label: arr.length > 1 ? "Перейти к исполнителю: " + a.name : "Перейти к исполнителю", onClick: () => { goLib(); openArtist(a, back()); } })),
     ]);
   }
+  // «Перейти к треку»: строка трека в альбоме — по центру и подсвечена
+  function flashTrack(id) {
+    const row = list.querySelector(`.row[data-id="${CSS.escape(String(id))}"]`);
+    if (!row) return;
+    noteUser();
+    row.scrollIntoView({ block: "center" });
+    row.classList.add("flash");
+    setTimeout(() => row.classList.remove("flash"), 2500);
+  }
+  // ⋮ внизу рядом с ♥ — меню играющего трека
+  $("#morebtn").onclick = async () => {
+    let t = currentYm();
+    if (!t) return toast("Меню трека — для музыки из Яндекса");
+    if (!t.artists) { try { const r = await api("tracks/" + t.id); if (r && r[0]) t = r[0]; } catch (e) { } }
+    trackMenu(t, { playing: true });
+  };
 
   $("#searchform").onsubmit = async e => {
     e.preventDefault();
