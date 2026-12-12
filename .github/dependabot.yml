@@ -1,0 +1,13 @@
+# Dependabot: автоматически предлагает обновления зависимостей
+# При выходе уязвимой версии GitHub откроет PR с обновлением.
+version: 2
+updates:
+  - package-ecosystem: "gradle" # Gradle (build.gradle, libs.versions.toml)
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+  - package-ecosystem: "github-actions" # версии действий в build.yml и radio-check.yml
+    directory: "/"
+    schedule:
+      interval: "weekly"
