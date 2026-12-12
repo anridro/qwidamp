@@ -2052,6 +2052,7 @@
     const goLib = () => { if (S.mode !== "lib") setMode("lib"); };
     const eqOpen = !!(waState().windows.genWindows.equalizer || {}).open;
     sheet(titleOf(t) + (artistsOf(t) ? " — " + artistsOf(t) : ""), [
+      { label: "Текст песни", hint: ctx.playing ? "с прокруткой" : "", onClick: () => showLyrics(t, !!ctx.playing) },
       { label: "Моя волна по треку", hint: "похожая музыка", onClick: () => { if (!needLogin()) waveStart("track:" + t.id, "Волна по треку «" + titleOf(t) + "»"); } },
       "-",
       ctx.playing ? { label: "Повторять трек", checked: !!S.repeatOne, onClick: () => { S.repeatOne = !S.repeatOne; toast(S.repeatOne ? "Трек будет повторяться" : "Повтор трека выключен"); } } : null,
@@ -2078,6 +2079,47 @@
       al ? { label: "Перейти к альбому", onClick: () => { goLib(); openAlbum({ id: al, title: (t.albums && t.albums[0] && t.albums[0].title) || "" }, back()); } } : null,
       ...(t.artists || []).filter(a => a && a.id && !a.various).slice(0, 4).map((a, i, arr) => ({ label: arr.length > 1 ? "Перейти к исполнителю: " + a.name : "Перейти к исполнителю", onClick: () => { goLib(); openArtist(a, back()); } })),
     ]);
+  }
+  // ---- текст песни (из Яндекс Музыки). У играющего трека — синхронный (LRC): строка подсвечивается, щелчок — перемотка
+  async function showLyrics(t, playing) {
+    const title = titleOf(t) + (artistsOf(t) ? " — " + artistsOf(t) : "");
+    const li = t.lyricsInfo;
+    if (li && !li.hasAvailableTextLyrics && !li.hasAvailableSyncLyrics) return toast("У этого трека в Яндекс Музыке нет текста");
+    modal(title, `<div class="lyrics"><p class="muted">Загружаю текст…</p></div>`, [{ text: "Закрыть" }]);
+    const box = $("#modal .lyrics");
+    const get = f => fetch("/api/lyrics?" + new URLSearchParams({ id: String(t.id), format: f })).then(r => r.json()).catch(e => ({ error: e.message }));
+    let r = playing && (!li || li.hasAvailableSyncLyrics) ? await get("LRC") : null;
+    if (!r || r.none || r.error || !r.text) r = await get("TEXT");
+    if (!box.isConnected || $("#modal").hidden) return;
+    if (r.error) { box.innerHTML = `<p class="err">${esc(r.error)}</p>`; return; }
+    if (r.none || !r.text || !r.text.trim()) { box.innerHTML = `<p class="muted">У этого трека в Яндекс Музыке нет текста.</p>`; return; }
+    if (r.format !== "LRC") { box.innerHTML = `<div class="ly-text">${esc(r.text.trim())}</div><p class="muted ly-src">Текст: Яндекс Музыка</p>`; return; }
+    // [мм:сс.сс] строка
+    const lines = [];
+    r.text.split(/\r?\n/).forEach(l => {
+      const m = l.match(/^\[(\d+):(\d+(?:\.\d+)?)\]\s*(.*)$/);
+      if (m) lines.push({ at: +m[1] * 60 + +m[2], text: m[3] });
+    });
+    if (!lines.length) { box.innerHTML = `<div class="ly-text">${esc(r.text.trim())}</div>`; return; }
+    box.innerHTML = lines.map((l, i) => `<div class="ly" data-i="${i}">${esc(l.text) || "♪"}</div>`).join("") + `<p class="muted ly-src">Текст: Яндекс Музыка · щёлкните строку — перемотка</p>`;
+    box.querySelectorAll(".ly").forEach(el => el.onclick = () => wa.seekToTime(lines[+el.dataset.i].at));
+    const key = currentUrl();
+    let cur = -1, userAt = 0;
+    box.addEventListener("wheel", () => { userAt = Date.now(); }, { passive: true });
+    box.addEventListener("touchmove", () => { userAt = Date.now(); }, { passive: true });
+    const tick = () => {
+      if ($("#modal").hidden || !box.isConnected || currentUrl() !== key) return clearInterval(timer);
+      const pos = state().media.timeElapsed || 0;
+      let i = -1;
+      for (let k = 0; k < lines.length && lines[k].at <= pos + 0.15; k++) i = k;
+      if (i === cur) return;
+      const old = box.querySelector(".ly.on"); if (old) old.classList.remove("on");
+      cur = i;
+      const el = i >= 0 && box.querySelector(`.ly[data-i="${i}"]`);
+      if (el) { el.classList.add("on"); if (Date.now() - userAt > 4000) box.scrollTo({ top: el.offsetTop - box.clientHeight / 2 + el.offsetHeight / 2, behavior: "smooth" }); }
+    };
+    const timer = setInterval(tick, 250);
+    tick();
   }
   // «Перейти к треку»: строка трека в альбоме — по центру и подсвечена
   function flashTrack(id) {

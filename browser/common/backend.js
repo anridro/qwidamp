@@ -107,6 +107,33 @@ const QB = (() => {
     return btoa(s);
   }
 
+  // ---------------------------------------------------------------- текст песни (как LocalServer.lyrics)
+  const LYRICS_SIGN_KEY = "p93jhgh689SBReK6ghtw62";
+  let lyricsWay = -1;
+  async function lyrics(rawId, format) {
+    const id = String(rawId || "").replace(/:.*$/, ""), fmt = String(format).toUpperCase() === "LRC" ? "LRC" : "TEXT";
+    if (!/^\d+$/.test(id)) return { error: "bad id" };
+    const ways = [0, 1, 2, 3, 4, 5, 6, 7];
+    if (lyricsWay >= 0) ways.unshift(...ways.splice(lyricsWay, 1));
+    let lastErr = "";
+    for (const way of ways) {
+      const ts = Math.floor(Date.now() / 1000);
+      let sign = await hmacB64(way & 1 ? DESKTOP_SIGN_KEY : LYRICS_SIGN_KEY, id + ts);
+      if (way & 2) sign = sign.slice(0, -1);
+      const r = await http("GET", `${API}/tracks/${id}/lyrics?format=${fmt}&timeStamp=${ts}&sign=${encodeURIComponent(sign)}`, { headers: authHeaders(way & 4 ? DESKTOP_CLIENT : undefined) });
+      if (r.status === 404) return { none: true };
+      if (r.status !== 200) { lastErr = "HTTP " + r.status; continue; }
+      const b = await r.json(), dl = deepFind(b, "downloadUrl");
+      if (!dl) return { none: true };
+      lyricsWay = way;
+      const t = await fetch(dl);
+      if (!t.ok) return { error: "Яндекс не отдал текст песни (HTTP " + t.status + ")" };
+      return { format: fmt, text: await t.text() };
+    }
+    log("текст песни", "трек " + id + ": " + lastErr);
+    return { error: "Яндекс не отдал текст песни (" + lastErr + ")" };
+  }
+
   // ---------------------------------------------------------------- ссылки на треки
   const linkCache = new Map(), lastTrackInfo = new Map();
   function quality() {
@@ -371,6 +398,7 @@ const QB = (() => {
     const q = new URLSearchParams(query || "");
     const f = form(body);
     switch (path) {
+      case "/api/lyrics": return j(await lyrics(q.get("id"), q.get("format")));
       case "/api/status": return j({ loggedIn: !!get("token") });
       case "/api/login/start": {
         let dev = get("device_id");

@@ -315,3 +315,10 @@ body.frameless.hostwin .qw-grip { display: none; }
   border: 2px solid; border-color: #1a1a24 #7a7a96 #7a7a96 #1a1a24; text-shadow: none; }
 .row.flash { animation: rowflash 2.5s ease-out; }
 @keyframes rowflash { 0%, 40% { background: #1f4d27; } 100% { background: transparent; } }
+/* текст песни */
+#modal .lyrics { max-height: 62vh; overflow-y: auto; position: relative; padding-right: 4px; }
+#modal .lyrics .ly-text { white-space: pre-wrap; line-height: 1.55; color: #d8d8e8; }
+#modal .lyrics .ly { padding: 3px 4px; line-height: 1.4; color: #8a8aa2; cursor: pointer; transition: color .2s; }
+#modal .lyrics .ly:hover { color: #c8c8d8; }
+#modal .lyrics .ly.on { color: #00ff3c; text-shadow: 0 0 4px #00ff3c80; }
+#modal .lyrics .ly-src { margin-top: 10px; font-size: 11px; }

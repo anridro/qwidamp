@@ -305,6 +305,7 @@ public class LocalServer {
         String p = r.path;
         String json = "application/json; charset=utf-8";
         switch (p) {
+            case "/api/lyrics": lyrics(r, out); return;
             case "/api/status": {
                 String token = store.get("token");
                 send(out, 200, json, ("{\"loggedIn\":" + (token != null && !token.isEmpty()) + "}").getBytes(), null);
@@ -499,6 +500,48 @@ public class LocalServer {
             return;
         }
         send(out, 404, json, "{\"error\":\"unknown\"}".getBytes(), null);
+    }
+
+    // ------------------------------------------------------------------ текст песни
+    // /tracks/{id}/lyrics?format=TEXT|LRC с подписью (как в MarshalX/yandex-music-api): HMAC-SHA256(id + timeStamp).
+    // Яндекс менял ключ и вид подписи, поэтому пробуем варианты и запоминаем сработавший.
+    static final String LYRICS_SIGN_KEY = "p93jhgh689SBReK6ghtw62";
+    private volatile int lyricsWay = -1;
+
+    private void lyrics(Req r, OutputStream out) throws IOException {
+        String json = "application/json; charset=utf-8";
+        String id = nz(r.param("id"), "").replaceFirst(":.*$", "");
+        String fmt = "LRC".equalsIgnoreCase(r.param("format")) ? "LRC" : "TEXT";
+        if (!id.matches("\\d+")) { send(out, 400, json, "{\"error\":\"bad id\"}".getBytes(), null); return; }
+        String[] keys = {LYRICS_SIGN_KEY, DESKTOP_SIGN_KEY};
+        String lastErr = "";
+        java.util.List<Integer> ways = new java.util.ArrayList<>();
+        for (int k = 0; k < 8; k++) ways.add(k);
+        if (lyricsWay >= 0) { ways.remove(Integer.valueOf(lyricsWay)); ways.add(0, lyricsWay); } // сработавший — первым
+        for (int way : ways) {
+            String key = keys[way & 1];
+            boolean strip = (way & 2) != 0, desktop = (way & 4) != 0;
+            long ts = System.currentTimeMillis() / 1000;
+            String sign = hmacB64(key, id + ts);
+            if (strip) sign = sign.substring(0, sign.length() - 1);
+            String url = apiBase + "/tracks/" + id + "/lyrics?format=" + fmt + "&timeStamp=" + ts + "&sign=" + enc(sign);
+            Resp res;
+            try { res = http("GET", url, null, null, authHeaders(desktop ? DESKTOP_CLIENT : null), null); }
+            catch (IOException e) { send(out, 502, json, ("{\"error\":" + quote("Нет связи с Яндекс Музыкой: " + e.getMessage()) + "}").getBytes(StandardCharsets.UTF_8), null); return; }
+            String body = new String(res.body, StandardCharsets.UTF_8);
+            if (res.code == 404) { send(out, 200, json, "{\"none\":true}".getBytes(), null); return; } // у трека нет текста
+            if (res.code != 200) { lastErr = "HTTP " + res.code + " " + (body.length() > 200 ? body.substring(0, 200) : body); continue; }
+            String dl = jsonStr(body, "downloadUrl");
+            if (dl == null) { send(out, 200, json, "{\"none\":true}".getBytes(), null); return; }
+            lyricsWay = way;
+            Resp t = http("GET", dl, null, null, new HashMap<>(), null);
+            if (t.code != 200) { lastErr = "текст: HTTP " + t.code; break; }
+            String text = new String(t.body, StandardCharsets.UTF_8);
+            send(out, 200, json, ("{\"format\":\"" + fmt + "\",\"text\":" + quote(text) + "}").getBytes(StandardCharsets.UTF_8), null);
+            return;
+        }
+        Diag.add(store, "текст песни", "трек " + id + ": " + lastErr);
+        send(out, 502, json, ("{\"error\":" + quote("Яндекс не отдал текст песни (" + lastErr + ")") + "}").getBytes(StandardCharsets.UTF_8), null);
     }
 
     // ------------------------------------------------------------------ метки ИИ
