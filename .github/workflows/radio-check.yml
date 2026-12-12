@@ -1,0 +1,26 @@
+name: Проверка радио
+# Запуск вручную: проверяет, играют ли станции встроенного каталога. Ничего не собирает и не выпускает.
+on:
+  workflow_dispatch:
+    inputs:
+      group:
+        description: "Группа (пусто — все)"
+        default: "PC Radio"
+        required: false
+      extra:
+        description: "Доп. список для проверки (файл .m3u в репозитории)"
+        default: "tools/promodj.m3u"
+        required: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Проверить станции
+        run: |
+          args=("${{ github.event.inputs.group }}")
+          [ -n "${{ github.event.inputs.extra }}" ] && args+=(--extra "${{ github.event.inputs.extra }}")
+          python3 tools/radio_check.py "${args[@]}" | tee report.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: { name: radio-report, path: report.md }
