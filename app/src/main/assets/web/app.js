@@ -2046,12 +2046,29 @@
     } catch (err) { msg(esc(err.message)); }
   };
 
+  // Активная вкладка — посередине полосы (с учётом закреплённой ⚙), чтобы её было видно;
+  // то же после поворота телефона и при возврате в медиатеку. Заодно — активный жанр в строке жанров.
+  function focusTab(smooth) {
+    const t = $("#tabs"), btn = t && t.querySelector("button.on");
+    if (!btn || !t.clientWidth) return;
+    const gear = t.querySelector('button[data-tab="settings"]'), gw = gear && btn !== gear ? gear.offsetWidth : 0;
+    const at = (box, el) => box.scrollLeft + el.getBoundingClientRect().left - box.getBoundingClientRect().left; // позиция внутри прокрутки
+    const left = at(t, btn) - (t.clientWidth - gw - btn.offsetWidth) / 2;
+    t.scrollTo({ left: Math.max(0, left), behavior: smooth ? "smooth" : "auto" });
+    const g = list.querySelector(".genre-list"), gon = g && g.querySelector("button.on");
+    if (gon) g.scrollLeft = at(g, gon) - g.clientWidth / 2 + gon.offsetWidth / 2;
+  }
+  let focusT = null;
+  const refocus = () => { clearTimeout(focusT); focusT = setTimeout(() => focusTab(true), 250); };
+  addEventListener("resize", refocus);
+  addEventListener("orientationchange", refocus);
+  if (screen.orientation) screen.orientation.addEventListener("change", refocus);
+  new ResizeObserver(refocus).observe($("#tabs"));
   async function switchTab(name) {
     S.tab = name;
     document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === name));
     $("#searchbar").hidden = name !== "search";
-    const btn = document.querySelector(`#tabs button[data-tab="${name}"]`);
-    if (btn && btn.scrollIntoView) btn.scrollIntoView({ block: "nearest", inline: "nearest" });
+    focusTab();
     try { await tabs[name](); } catch (e) { logError("вкладка " + name, e && (e.stack || e.message)); msg("Ошибка: " + esc(e.message)); }
   }
   document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => switchTab(b.dataset.tab));
@@ -2103,6 +2120,25 @@
     }, { passive: false });
     t.addEventListener("scroll", upd, { passive: true });
     window.addEventListener("resize", upd);
+    // поворот экрана / смена размера: прокрутить полосу так, чтобы активная вкладка была по центру видимой части
+    // (справа её не закрывает закреплённая ⚙)
+    const focusActive = (smooth) => {
+      const b = t.querySelector("button.on");
+      if (!b || b.dataset.tab === "settings") return upd();
+      const gear = t.querySelector("button[data-tab=settings]"), gw = gear ? gear.offsetWidth : 0;
+      const visible = t.clientWidth - gw;
+      const left = b.offsetLeft - t.offsetLeft - (visible - b.offsetWidth) / 2;
+      t.scrollTo({ left: Math.max(0, left), behavior: smooth ? "smooth" : "auto" });
+      upd();
+    };
+    let rotT = null, lastW = innerWidth;
+    window.addEventListener("resize", () => {
+      if (Math.abs(innerWidth - lastW) < 40) return; // клавиатура и мелкие изменения — не трогаем
+      lastW = innerWidth;
+      clearTimeout(rotT); rotT = setTimeout(() => focusActive(false), 350);
+    });
+    screen.orientation && screen.orientation.addEventListener && screen.orientation.addEventListener("change", () => setTimeout(() => focusActive(false), 400));
+    S.focusTab = focusActive;
     l.onclick = () => t.scrollBy({ left: -Math.max(120, t.clientWidth * 0.6), behavior: "smooth" });
     r.onclick = () => t.scrollBy({ left: Math.max(120, t.clientWidth * 0.6), behavior: "smooth" });
     setTimeout(upd, 300);
