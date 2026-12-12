@@ -322,3 +322,7 @@ body.frameless.hostwin .qw-grip { display: none; }
 #modal .lyrics .ly:hover { color: #c8c8d8; }
 #modal .lyrics .ly.on { color: #00ff3c; text-shadow: 0 0 4px #00ff3c80; }
 #modal .lyrics .ly-src { margin-top: 10px; font-size: 11px; }
+/* «Моя волна»: настройки одной строкой с прокруткой */
+.wave-set { align-items: center; }
+.wave-set .ws-lab { flex: none; color: #6a6a82; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; padding: 0 2px 0 4px; }
+.wave-set .ws-sep { flex: none; width: 1px; height: 18px; background: #333348; margin: 0 4px; }

@@ -16,7 +16,8 @@
     tab: "wave", mode: "lib",
     queue: [],           // треки Яндекса в том же порядке, что и плейлист Webamp
     source: null,        // откуда текущая очередь: {kind:'wave'|'list', ...}
-    wave: { batchId: null, loading: false, mood: localStorage.getItem("waveMood") || "all", station: "user:onyourwave", name: "Моя волна" },
+    wave: { batchId: null, loading: false, mood: localStorage.getItem("waveMood") || "all",
+      activity: localStorage.getItem("waveAct") || "", diversity: localStorage.getItem("waveDiv") || "default", language: localStorage.getItem("waveLang") || "any", station: "user:onyourwave", name: "Моя волна" },
     shown: [],           // треки текущего списка на экране
     aiMode: localStorage.getItem("aiMode") || "skip", // off | mark | skipSure | skip
     ai: new Map(),       // id трека → "full" | "partial" | "maybe" | "" (без метки)
@@ -1602,20 +1603,47 @@
     $("#h-add").onclick = () => { appendToQueue(tracks); toast("Добавлено в плейлист Winamp"); };
   }
 
+  // ---------------------------------------------------------------- настройки «Моей волны» — как в Яндекс Музыке
+  const WAVE_SET = [
+    { key: "activity", label: "Занятие", items: [["", "Любое"], ["activity:wake-up", "Просыпаюсь"], ["activity:road-trip", "В дороге"], ["activity:work-background", "Работаю"], ["activity:workout", "Тренируюсь"], ["activity:fall-asleep", "Засыпаю"]] },
+    { key: "diversity", label: "Характер", items: [["default", "Любой"], ["favorite", "Любимое"], ["discover", "Незнакомое"], ["popular", "Популярное"]] },
+    { key: "mood", label: "Настроение", items: [["all", "Любое"], ["active", "Бодрое"], ["fun", "Весёлое"], ["calm", "Спокойное"], ["sad", "Грустное"]] },
+    { key: "language", label: "Язык", items: [["any", "Любой"], ["russian", "Русский"], ["not-russian", "Иностранный"], ["without-words", "Без слов"]] },
+  ];
+  const WAVE_STORE = { activity: "waveAct", diversity: "waveDiv", mood: "waveMood", language: "waveLang" };
+  // строка с прокруткой вбок: стрелки по краям, колесо мыши
+  function hscrollBind(box) {
+    const wrap = box.parentElement, hl = wrap.querySelector(".hs-l"), hr = wrap.querySelector(".hs-r");
+    const upd = () => { hl.disabled = box.scrollLeft < 4; hr.disabled = box.scrollLeft + box.clientWidth >= box.scrollWidth - 4; };
+    hl.onclick = () => box.scrollBy({ left: -box.clientWidth * 0.7, behavior: "smooth" });
+    hr.onclick = () => box.scrollBy({ left: box.clientWidth * 0.7, behavior: "smooth" });
+    box.addEventListener("scroll", upd, { passive: true });
+    box.addEventListener("wheel", e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { box.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
+    upd(); setTimeout(upd, 300);
+  }
+
   // ---------------------------------------------------------------- вкладки
   const tabs = {
     async wave() {
       setHead("");
-      const moods = [["all", "Любое"], ["active", "Бодрое"], ["fun", "Весёлое"], ["calm", "Спокойное"], ["sad", "Грустное"]];
       list.innerHTML = ""; newList();
-      list.insertAdjacentHTML("beforeend", `<div class="wave-start"><button class="wave-btn${S.source && S.source.kind === "wave" && S.wave.station === WAVE ? " on" : ""}" id="wave-go">▶ Моя волна</button>
-        <div class="wave-moods">${moods.map(([k, n]) => `<button data-m="${k}" class="${S.wave.mood === k ? "on" : ""}">${n}</button>`).join("")}</div></div>`);
+      const on = S.source && S.source.kind === "wave" && (S.wave.station === WAVE || String(S.wave.station).startsWith("activity:"));
+      const chips = WAVE_SET.map(g => `<span class="ws-lab">${g.label}</span>` +
+        g.items.map(([k, n]) => `<button data-g="${g.key}" data-v="${k}" class="${S.wave[g.key] === k ? "on" : ""}">${n}</button>`).join("")).join(`<span class="ws-sep"></span>`);
+      list.insertAdjacentHTML("beforeend", `<div class="wave-start"><button class="wave-btn${on ? " on" : ""}" id="wave-go">▶ Моя волна</button>
+        <div class="hscroll"><button class="hs-arr hs-l" aria-label="Назад">‹</button><div class="genre-list wave-set">${chips}</div><button class="hs-arr hs-r" aria-label="Дальше">›</button></div></div>`);
       $("#wave-go").onclick = () => waveStart();
-      list.querySelectorAll(".wave-moods button").forEach(b => b.onclick = () => {
-        S.wave.mood = b.dataset.m; localStorage.setItem("waveMood", b.dataset.m);
-        list.querySelectorAll(".wave-moods button").forEach(x => x.classList.toggle("on", x === b));
-        if (S.source && S.source.kind === "wave" && S.wave.station === WAVE) waveStart();
+      const box = list.querySelector(".wave-set");
+      hscrollBind(box);
+      box.querySelectorAll("button").forEach(b => b.onclick = () => {
+        const g = b.dataset.g, v = b.dataset.v;
+        S.wave[g] = v; localStorage.setItem(WAVE_STORE[g], v);
+        box.querySelectorAll(`button[data-g="${g}"]`).forEach(x => x.classList.toggle("on", x === b));
+        b.scrollIntoView({ inline: "nearest", block: "nearest", behavior: "smooth" });
+        if (S.source && S.source.kind === "wave" && (S.wave.station === WAVE || String(S.wave.station).startsWith("activity:"))) waveStart();
       });
+      const first = box.querySelector("button.on[data-g='activity']:not([data-v=''])") || null;
+      if (first) first.scrollIntoView({ inline: "center", block: "nearest" });
       waveList(true);
     },
     async genres() {
@@ -2286,13 +2314,15 @@
   // station — «user:onyourwave» (Моя волна) или жанровая станция «genre:rock» и т. п.
   async function waveStart(station, name) {
     if (typeof station !== "string") station = null;
+    // «Моя волна» с выбранным занятием — это отдельная волна Яндекса (activity:…)
+    if (!station && S.wave.activity) { station = S.wave.activity; name = "Моя волна · " + ((WAVE_SET[0].items.find(x => x[0] === S.wave.activity) || [])[1] || "занятие"); }
     S.wave.station = station || WAVE;
     S.wave.name = station ? (name || station) : "Моя волна";
     S.wave.batchId = null;
     try {
       toast("Запускаю «" + S.wave.name + "»…");
       if (S.wave.station === WAVE) try {
-        await api(`rotor/station/${WAVE}/settings3`, { json: { moodEnergy: S.wave.mood, diversity: "default", language: "any" } });
+        await api(`rotor/station/${WAVE}/settings3`, { json: { moodEnergy: S.wave.mood, diversity: S.wave.diversity || "default", language: S.wave.language || "any" } });
       } catch (e) { /* настройки не обязательны */ }
       let tracks = await waveBatch();
       for (let tries = 0; aiSkipping() && tracks.length && tries < 3; tries++) {
