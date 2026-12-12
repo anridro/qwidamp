@@ -7,3 +7,5 @@
 <p><b>Extras:</b> genre-based auto EQ, sleep timer, file info, home screen widgets, notification and headset controls, a car head unit layout for wide screens.</p>
 
 <p>Qwidamp is not affiliated with Yandex or Winamp. It talks to Yandex Music services directly, hence the Non-Free Network Services anti-feature.</p>
+
+<p>This build is compiled by F-Droid from source and updated through F-Droid. The GitHub release has a self-updater and beta versions; the two are signed with different keys, so switching between them requires uninstalling the app.</p>
