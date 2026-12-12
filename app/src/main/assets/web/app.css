@@ -45,7 +45,7 @@ button { font: inherit; color: inherit; }
 #tabbar #tabs-r { border-right: 0; border-left: 1px solid #14141c; }
 #tabbar .tarr[hidden] { display: none; }
 #tabbar .tarr:active { filter: brightness(1.4); }
-#tabs { display: flex; flex: 1 1 auto; min-width: 0; overflow-x: auto; scroll-behavior: smooth; background: linear-gradient(#3a3a52, #23232f);
+#tabs { display: flex; flex: 1 1 auto; min-width: 0; overflow-x: auto; background: linear-gradient(#3a3a52, #23232f);
   border-bottom: 1px solid #000; scrollbar-width: none; }
 #tabs::-webkit-scrollbar { display: none; }
 #tabs button { flex: 1 0 auto; background: none; border: 0; padding: 5px 10px; color: #b9b9c9;

@@ -668,6 +668,7 @@
     if (m !== "viz") $("#presets").hidden = true;
     else setTimeout(syncVizButtons, 300);
     if (m !== "lib") $("#wa-wrap").style.height = "";
+    else refocus();
     layout();
     requestAnimationFrame(() => { layout(); centerWinampPlaylist(); requestAnimationFrame(centerPlaying); });
   }
@@ -1339,7 +1340,7 @@
       list.scrollTop = y / g.room * g.max;
     };
     tr.addEventListener("pointerdown", e => {
-      e.preventDefault(); e.stopPropagation();
+      e.preventDefault(); e.stopPropagation(); noteUser();
       const tb = th.getBoundingClientRect();
       // за бегунок — держим за то место, где взяли; по дорожке — центр бегунка прыгает под палец
       const grab = e.clientY >= tb.top && e.clientY <= tb.bottom ? e.clientY - tb.top : tb.height / 2;
@@ -1542,14 +1543,18 @@
     }
   }
   // ---- играющий трек всегда виден: по центру списка медиатеки и плейлиста Winamp
-  // Если пользователь сам листает список — не мешаем 5 секунд.
+  // Если пользователь сам листает список — не мешаем 30 секунд: успеть прочитать и выбрать.
+  const FOLLOW_PAUSE = 30000;
   let userScrollAt = 0;
   // пользователя узнаём по свайпу/колесу (не по scroll — его вызывает и наша плавная прокрутка, и не по нажатию на трек)
   const noteUser = () => { userScrollAt = Date.now(); };
   ["touchmove", "wheel"].forEach(ev => list.addEventListener(ev, noteUser, { passive: true }));
+  // полоса прокрутки Windows (щелчок правее содержимого) и клавиши листания — тоже пользователь
+  list.addEventListener("pointerdown", e => { if (e.offsetX >= list.clientWidth) noteUser(); }, { passive: true });
+  addEventListener("keydown", e => { if (/^(PageUp|PageDown|ArrowUp|ArrowDown|Home|End)$/.test(e.key) && !/^(INPUT|TEXTAREA)$/.test((e.target && e.target.tagName) || "")) noteUser(); });
   function centerPlaying() {
     const row = list.querySelector(".row.playing");
-    if (!row || Date.now() - userScrollAt < 5000) return;
+    if (!row || Date.now() - userScrollAt < FOLLOW_PAUSE) return;
     // трек уже на экране — список не двигаем (иначе на «Волне» и «Жанрах» уезжают кнопки)
     const pin = list.querySelector(".wave-start"), off = pin ? pin.offsetHeight : 0; // закреплённые кнопки «Волны»/«Жанров»
     const rt = row.offsetTop - list.scrollTop;
@@ -2056,11 +2061,13 @@
     } catch (err) { msg(esc(err.message)); }
   };
 
-  // Активная вкладка — посередине полосы (с учётом закреплённой ⚙), чтобы её было видно;
-  // то же после поворота телефона и при возврате в медиатеку. Заодно — активный жанр в строке жанров.
+  // Активная вкладка — посередине полосы (с учётом закреплённой ⚙), чтобы её было видно; заодно активный жанр.
+  // Только после поворота телефона / заметной смены ширины окна и при возврате в медиатеку, с паузой 1,5 с —
+  // и не трогаем полосу, если её листали последние 20 с (пусть стоит там, куда её сдвинули).
+  let tabsUserAt = 0;
   function focusTab(smooth) {
     const t = $("#tabs"), btn = t && t.querySelector("button.on");
-    if (!btn || !t.clientWidth) return;
+    if (!btn || !t.clientWidth || Date.now() - tabsUserAt < 20000) return;
     const gear = t.querySelector('button[data-tab="settings"]'), gw = gear && btn !== gear ? gear.offsetWidth : 0;
     const at = (box, el) => box.scrollLeft + el.getBoundingClientRect().left - box.getBoundingClientRect().left; // позиция внутри прокрутки
     const left = at(t, btn) - (t.clientWidth - gw - btn.offsetWidth) / 2;
@@ -2068,17 +2075,28 @@
     const g = list.querySelector(".genre-list"), gon = g && g.querySelector("button.on");
     if (gon) g.scrollLeft = at(g, gon) - g.clientWidth / 2 + gon.offsetWidth / 2;
   }
-  let focusT = null;
-  const refocus = () => { clearTimeout(focusT); focusT = setTimeout(() => focusTab(true), 250); };
-  addEventListener("resize", refocus);
-  addEventListener("orientationchange", refocus);
-  if (screen.orientation) screen.orientation.addEventListener("change", refocus);
-  new ResizeObserver(refocus).observe($("#tabs"));
+  // нажатая вкладка: только докрутить, если она видна не целиком (без прыжка в центр)
+  function revealTab() {
+    const t = $("#tabs"), btn = t && t.querySelector("button.on");
+    if (!btn || !t.clientWidth) return;
+    const gear = t.querySelector('button[data-tab="settings"]'), gw = gear && btn !== gear ? gear.offsetWidth : 0;
+    const tr = t.getBoundingClientRect(), br = btn.getBoundingClientRect();
+    if (br.left < tr.left) t.scrollBy({ left: br.left - tr.left - 8, behavior: "smooth" });
+    else if (br.right > tr.right - gw) t.scrollBy({ left: br.right - (tr.right - gw) + 8, behavior: "smooth" });
+  }
+  let focusT = null, lastTabsW = innerWidth;
+  const refocus = (delay = 1500) => { clearTimeout(focusT); focusT = setTimeout(() => focusTab(true), delay); };
+  addEventListener("resize", () => {
+    if (Math.abs(innerWidth - lastTabsW) < 40) return; // клавиатура, мелкие изменения — не трогаем
+    lastTabsW = innerWidth; refocus();
+  });
+  if (screen.orientation) screen.orientation.addEventListener("change", () => refocus());
+  else addEventListener("orientationchange", () => refocus());
   async function switchTab(name) {
     S.tab = name;
     document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === name));
     $("#searchbar").hidden = name !== "search";
-    focusTab();
+    revealTab();
     try { await tabs[name](); } catch (e) { logError("вкладка " + name, e && (e.stack || e.message)); msg("Ошибка: " + esc(e.message)); }
   }
   document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => switchTab(b.dataset.tab));
@@ -2122,33 +2140,34 @@
       l.hidden = !more || t.scrollLeft <= 2;
       r.hidden = !more || t.scrollLeft >= t.scrollWidth - t.clientWidth - 2;
     };
+    const touched = () => { tabsUserAt = Date.now(); };
+    // колесо и тачпад: ровно на сколько прокрутили, без рывков по 60 точек
     t.addEventListener("wheel", e => {
       const d = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
       if (!d || t.scrollWidth <= t.clientWidth) return;
-      e.preventDefault();
-      t.scrollBy({ left: d > 0 ? Math.max(60, d) : Math.min(-60, d), behavior: "smooth" });
+      e.preventDefault(); touched();
+      t.scrollLeft += e.deltaMode === 1 ? d * 30 : d;
     }, { passive: false });
+    t.addEventListener("touchstart", touched, { passive: true });
+    t.addEventListener("touchmove", touched, { passive: true });
+    // мышью полосу можно тянуть, как пальцем; если тянули — это не нажатие на вкладку
+    let drag = null;
+    t.addEventListener("pointerdown", e => {
+      if (e.pointerType !== "mouse" || e.button !== 0) return;
+      drag = { x: e.clientX, left: t.scrollLeft, moved: false };
+    });
+    addEventListener("pointermove", e => {
+      if (!drag) return;
+      const dx = e.clientX - drag.x;
+      if (!drag.moved && Math.abs(dx) < 6) return;
+      drag.moved = true; touched();
+      t.style.scrollBehavior = "auto";
+      t.scrollLeft = drag.left - dx;
+    });
+    addEventListener("pointerup", () => { if (drag && drag.moved) setTimeout(() => { drag = null; t.style.scrollBehavior = ""; }, 0); else drag = null; });
+    t.addEventListener("click", e => { if (drag && drag.moved) { e.stopPropagation(); e.preventDefault(); } }, true);
     t.addEventListener("scroll", upd, { passive: true });
     window.addEventListener("resize", upd);
-    // поворот экрана / смена размера: прокрутить полосу так, чтобы активная вкладка была по центру видимой части
-    // (справа её не закрывает закреплённая ⚙)
-    const focusActive = (smooth) => {
-      const b = t.querySelector("button.on");
-      if (!b || b.dataset.tab === "settings") return upd();
-      const gear = t.querySelector("button[data-tab=settings]"), gw = gear ? gear.offsetWidth : 0;
-      const visible = t.clientWidth - gw;
-      const left = b.offsetLeft - t.offsetLeft - (visible - b.offsetWidth) / 2;
-      t.scrollTo({ left: Math.max(0, left), behavior: smooth ? "smooth" : "auto" });
-      upd();
-    };
-    let rotT = null, lastW = innerWidth;
-    window.addEventListener("resize", () => {
-      if (Math.abs(innerWidth - lastW) < 40) return; // клавиатура и мелкие изменения — не трогаем
-      lastW = innerWidth;
-      clearTimeout(rotT); rotT = setTimeout(() => focusActive(false), 350);
-    });
-    screen.orientation && screen.orientation.addEventListener && screen.orientation.addEventListener("change", () => setTimeout(() => focusActive(false), 400));
-    S.focusTab = focusActive;
     l.onclick = () => t.scrollBy({ left: -Math.max(120, t.clientWidth * 0.6), behavior: "smooth" });
     r.onclick = () => t.scrollBy({ left: Math.max(120, t.clientWidth * 0.6), behavior: "smooth" });
     setTimeout(upd, 300);
