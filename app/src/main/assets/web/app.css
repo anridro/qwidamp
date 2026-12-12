@@ -283,14 +283,6 @@ body.frameless.hostwin .qw-grip { display: none; }
 @media (max-width: 440px) { #modebar { gap: 3px; padding-left: 4px; padding-right: 4px; } #modebar button { gap: 4px; padding: 0 3px; letter-spacing: 0; }
   #modebar #sleepbtn, #modebar #likebtn { width: 26px; min-width: 26px; } #modebar #sleepbtn.on { font-size: 10px; } }
 @media (max-width: 380px) { #modebar button::before { display: none !important; } }
-/* «Откуда играет» — табло над вкладками медиатеки */
-#srcbar { flex: none; display: flex; align-items: center; gap: 6px; padding: 3px 8px; background: #000; border-bottom: 1px solid #2b2b3d;
-  font: 11px/1.3 monospace; color: #00e000; cursor: pointer; min-width: 0; }
-#srcbar[hidden] { display: none; }
-#app:not(.mode-player) #srcbar, #app.land #srcbar { display: none; }
-#srcbar .lb { flex: none; font: bold 9px/1 Arial, sans-serif; letter-spacing: 1px; color: #6a8a6a; }
-#srcbar .st { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-shadow: 0 0 4px #00ff3c60; }
-#srcbar .i { flex: none; color: #8c8cae; font-size: 13px; }
 .finfo { width: 100%; border-collapse: collapse; font-size: 13px; }
 .finfo td { padding: 5px 6px; border-bottom: 1px solid #2a2a3a; vertical-align: top; word-break: break-all; }
 .finfo td:first-child { color: #8c8cae; white-space: nowrap; width: 1%; word-break: normal; }
@@ -304,3 +296,9 @@ body.frameless.hostwin .qw-grip { display: none; }
   background: linear-gradient(90deg, #3d7a48, #5fae6c 50%, #3d7a48); transition: width .12s; will-change: transform; }
 .fs-track:hover .fs-thumb, .fs-track.drag .fs-thumb { width: 16px; background: linear-gradient(90deg, #2fc456, #00ff3c 50%, #2fc456); }
 #list .row, #app.land #list .row { padding-right: 24px; } /* место под полосу, чтобы ⋮ не попадал на неё */
+/* источник воспроизведения в заголовке окна плейлиста */
+#playlist-window .playlist-top.has-src { position: relative; }
+#playlist-window .playlist-top.has-src .playlist-top-title { visibility: hidden; }
+.qw-plsrc { position: absolute; left: 30px; right: 30px; top: 3px; height: 11px; z-index: 3; margin: 0 auto; width: max-content; max-width: calc(100% - 60px);
+  padding: 0 4px; box-sizing: border-box; background: #000; border: 1px solid #2c2c3c; color: #00e000; font: 8px/9px Arial, sans-serif;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; text-shadow: 0 0 3px #00ff3c80; }

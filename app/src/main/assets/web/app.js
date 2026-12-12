@@ -1373,11 +1373,26 @@
     if (src.kind === "saved") return "Сохранённый плейлист «" + src.from + "»";
     return DESKTOP ? "Файл с компьютера" : "Файл с устройства";
   }
-  function srcPaint() {
-    const b = $("#srcbar"); if (!b) return;
+  // Источник показываем на табло Winamp (бегущая строка) — только на вертикальном экране:
+  // на альбомном и так видна медиатека. Длинный текст прокручиваем сами, как Winamp.
+  let srcMsgTimer = null, srcMsgText = null;
+  function srcPaint(force) {
     const l = srcLabel();
-    b.hidden = !l;
-    $("#srcbar .st").textContent = l;
+    if (!l || S.land || (!force && wa.getMediaStatus() !== "PLAYING")) return;
+    const full = "ИЗ: " + l.toUpperCase(), W = 30;
+    clearInterval(srcMsgTimer);
+    const show = t => { srcMsgText = t; wa.store.dispatch({ type: "SET_USER_MESSAGE", message: t }); };
+    const done = () => { clearInterval(srcMsgTimer); if (state().userInput.userMessage === srcMsgText) wa.store.dispatch({ type: "UNSET_USER_MESSAGE" }); };
+    show(full.slice(0, W));
+    if (full.length <= W) { srcMsgTimer = setTimeout(done, 5000); return; }
+    let pos = 0, hold = 8; // постоять в начале, потом ехать, в конце постоять и убрать
+    srcMsgTimer = setInterval(() => {
+      if (state().userInput.userMessage !== srcMsgText) return clearInterval(srcMsgTimer); // пользователь крутит громкость и т. п.
+      if (hold > 0) return hold--;
+      if (pos < full.length - W) return show(full.slice(++pos, pos + W));
+      if (hold === 0) { hold = -12; return; }
+      if (++hold >= 0) done();
+    }, 220);
   }
   function fileInfo() {
     const st = state(), id = st.playlist.currentTrack, tr = id != null ? st.tracks[id] : null;
@@ -1402,8 +1417,22 @@
       row(k === "nas" ? "Путь" : "Адрес", where) + row("Ссылка", link) + `</table>`,
       [link ? { text: "Скопировать ссылку", onClick: () => { copyText(link); toast("Ссылка скопирована"); } } : null, { text: "Закрыть", cls: "primary" }].filter(Boolean));
   }
-  $("#srcbar").onclick = fileInfo;
-  wa.onTrackDidChange(() => setTimeout(srcPaint, 50));
+  // …и постоянно — в заголовке окна плейлиста (вместо «WINAMP PLAYLIST») в режиме «Плеер» на вертикальном экране
+  function srcTitle() {
+    const top = document.querySelector("#playlist-window .playlist-top");
+    if (!top) return;
+    let el = top.querySelector(".qw-plsrc");
+    const l = S.land ? "" : srcLabel();
+    if (!l) { if (el) el.remove(); top.classList.remove("has-src"); return; }
+    if (!el) { el = document.createElement("div"); el.className = "qw-plsrc"; top.appendChild(el); }
+    el.textContent = l;
+    el.title = "Откуда играет — нажмите, чтобы открыть сведения о файле";
+    el.onpointerdown = e => e.stopPropagation(); // не перетаскивать окно
+    el.onclick = e => { e.stopPropagation(); fileInfo(); };
+    top.classList.add("has-src");
+  }
+  wa.onTrackDidChange(() => { setTimeout(() => srcPaint(true), 1500); setTimeout(srcTitle, 100); });
+  setInterval(srcTitle, 2000); // окно плейлиста может перерисоваться (смена скина, размера)
   document.addEventListener("keydown", e => { if (e.altKey && e.key === "3") { e.preventDefault(); fileInfo(); } });
 
   // Что играло последним — чтобы ▶ на виджете/руле или автозапуск могли продолжить
