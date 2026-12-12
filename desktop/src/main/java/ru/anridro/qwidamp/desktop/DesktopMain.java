@@ -766,8 +766,9 @@ public final class DesktopMain {
 
     static String cut(String s, int n) { return s.length() <= n ? s : s.substring(0, n - 1) + "…"; }
 
-    static boolean trayButtonsOn() { return store == null || !"0".equals(store.get("trayButtons")); }
-    static boolean islandOn() { return store == null || !"0".equals(store.get("island")); }
+    // по умолчанию выключены — включаются в меню значка у часов
+    static boolean trayButtonsOn() { return store != null && "1".equals(store.get("trayButtons")); }
+    static boolean islandOn() { return store != null && "1".equals(store.get("island")); }
 
     static javax.swing.ImageIcon icon16(String kind) {
         return new javax.swing.ImageIcon(glyph(kind).getScaledInstance(18, 18, Image.SCALE_SMOOTH));
@@ -797,6 +798,7 @@ public final class DesktopMain {
                 m.add(like);
                 m.addSeparator();
                 m.add(item(windowHidden() ? "Показать окно" : "Спрятать в трей", null, () -> new Thread(() -> { if (windowHidden()) showWindow(); else hideToTray(false); }).start()));
+                m.add(item("Настройки…", null, () -> { uiCmds.add("settings"); new Thread(DesktopMain::showWindow).start(); }));
                 m.add(check("Сворачивать в трей", trayMinimizeOn(), on -> store.put("trayMinimize", on ? "1" : "0")));
                 m.add(check("Кнопки ⏮ ⏯ ⏭ у часов", trayButtonsOn(), on -> { store.put("trayButtons", on ? "1" : "0"); setTrayButtons(on); }));
                 m.add(check("Мини-панель у часов", islandOn(), on -> { store.put("island", on ? "1" : "0"); Island.update(); }));
@@ -943,7 +945,7 @@ public final class DesktopMain {
             javax.swing.JLabel x = new javax.swing.JLabel("×");
             x.setForeground(dim);
             x.setFont(new java.awt.Font(java.awt.Font.SANS_SERIF, java.awt.Font.BOLD, 14));
-            x.setToolTipText("Убрать мини-панель (вернуть — в меню значка у часов)");
+            x.setToolTipText("Убрать мини-панель (вернуть — в меню значка у часов). Правый щелчок по панели — меню");
             x.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 6, 0, 0));
             x.addMouseListener(new java.awt.event.MouseAdapter() { @Override public void mouseClicked(java.awt.event.MouseEvent e) { dismissed = true; w.setVisible(false); } });
             btns.add(x);
@@ -959,6 +961,15 @@ public final class DesktopMain {
             };
             pnl.addMouseListener(drag); pnl.addMouseMotionListener(drag);
             title.addMouseListener(drag); title.addMouseMotionListener(drag);
+            // правый щелчок по мини-панели — то же меню, что у значка у часов
+            java.awt.event.MouseAdapter ctx = new java.awt.event.MouseAdapter() {
+                void popup(java.awt.event.MouseEvent e) { if (e.isPopupTrigger()) showTrayMenu(e.getXOnScreen(), e.getYOnScreen()); }
+                @Override public void mousePressed(java.awt.event.MouseEvent e) { popup(e); }
+                @Override public void mouseReleased(java.awt.event.MouseEvent e) { popup(e); }
+            };
+            pnl.addMouseListener(ctx);
+            for (java.awt.Component c : new java.awt.Component[]{title, btns, x}) c.addMouseListener(ctx);
+            for (java.awt.Component c : btns.getComponents()) c.addMouseListener(ctx);
             w.setContentPane(pnl);
             w.pack();
         }
@@ -1036,7 +1047,7 @@ public final class DesktopMain {
                 return c == null ? null : "{\"cmd\":\"" + c + "\"}";
             }
             case "trayCmd": // для проверки при сборке: как будто нажали пункт меню у значка
-                if (arg.matches("toggle|play|pause|next|prev|stop|like|donate")) uiCmds.add(arg);
+                if (arg.matches("toggle|play|pause|next|prev|stop|like|donate|settings")) uiCmds.add(arg);
                 return null;
             case "state":
                 nowState = arg;

@@ -1468,6 +1468,7 @@
       else if (c === "like") { const t = currentYm(); if (t && t.title && S.uid) toggleLike(t); else toast("♥ — только для треков Яндекса"); }
       else if (c === "quality") setQuality(QNEXT[S.quality] || "hq");
       else if (c === "donate") showDonate();
+      else if (c === "settings") switchTab("settings");
       else if (c.startsWith("radio:")) radioFav(parseInt(c.slice(6), 10) || 0);
       else if (c === "unimmersive") { if (S.immersive) { S.immersive = false; app.classList.remove("immersive"); requestAnimationFrame(layout); } }
     },
