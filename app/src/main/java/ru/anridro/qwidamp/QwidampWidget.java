@@ -16,7 +16,9 @@ import android.widget.RemoteViews;
  *  «Кнопки»  (Mini)      — только ♥ ⏮ ⏯ ⏹ ⏭ и «Моя волна»;
  *  «Полный»  (Full)      — обложка, название, источник и качество, время, прогресс, все кнопки;
  *  «Winamp»  (Classic)   — чёрное табло с зелёными цифрами и кнопками как в Winamp 2;
- *  «Обложка» (Cover)     — обложка 2×2 с кнопкой ▶/⏸ посередине.
+ *  «Обложка» (Cover)     — обложка 2×2 с кнопкой ▶/⏸ посередине;
+ *  «Радио»   (Radio)     — четыре станции из «★ Избранного», ⏯ и ⏭;
+ *  «Для авто» (Car)      — крупное название и большие кнопки ⏮ ⏯ ⏭ (магнитола, Teyes CC3).
  * Если приложение закрыто, кнопки открывают его и сразу выполняют команду.
  */
 public class QwidampWidget extends AppWidgetProvider {
@@ -26,6 +28,8 @@ public class QwidampWidget extends AppWidgetProvider {
     public static class Full extends QwidampWidget { }
     public static class Classic extends QwidampWidget { }
     public static class Cover extends QwidampWidget { }
+    public static class Radio extends QwidampWidget { }
+    public static class Car extends QwidampWidget { }
 
     @Override
     public void onUpdate(Context c, AppWidgetManager m, int[] ids) {
@@ -41,7 +45,8 @@ public class QwidampWidget extends AppWidgetProvider {
         }
     }
 
-    private static final String[] CMDS = {"prev", "toggle", "next", "stop", "like", "wave", "quality", "play", "pause"};
+    private static final String[] CMDS = {"prev", "toggle", "next", "stop", "like", "wave", "quality", "play", "pause",
+            "radio:0", "radio:1", "radio:2", "radio:3"};
 
     private static PendingIntent button(Context c, String cmd) {
         int code = 1;
@@ -54,7 +59,7 @@ public class QwidampWidget extends AppWidgetProvider {
         return PendingIntent.getActivity(c, 100 + code, i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
     }
 
-    private static final Class<?>[] KINDS = {QwidampWidget.class, Mini.class, Full.class, Classic.class, Cover.class};
+    private static final Class<?>[] KINDS = {QwidampWidget.class, Mini.class, Full.class, Classic.class, Cover.class, Radio.class, Car.class};
 
     static void updateAll(Context ctx) {
         updateKinds(ctx, KINDS);
@@ -89,10 +94,48 @@ public class QwidampWidget extends AppWidgetProvider {
         return (s / 60) + ":" + (s % 60 < 10 ? "0" : "") + (s % 60);
     }
 
+    /** Названия избранных станций для виджета «Радио» (присылает интерфейс). */
+    static String[] radioFavs(Context c) {
+        String[] out = new String[4];
+        try {
+            org.json.JSONArray a = new org.json.JSONArray(c.getSharedPreferences("qwidamp", Context.MODE_PRIVATE).getString("radioFavs", "[]"));
+            for (int k = 0; k < 4 && k < a.length(); k++) out[k] = a.optString(k, null);
+        } catch (Exception ignored) { }
+        return out;
+    }
+
+    private static final int[] STATION_IDS = {R.id.w_r1, R.id.w_r2, R.id.w_r3, R.id.w_r4};
+
+    private static RemoteViews buildRadio(Context c) {
+        RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_radio);
+        boolean running = MainActivity.alive();
+        boolean playing = running && PlaybackService.playing;
+        boolean radio = running && "Радио".equals(PlaybackService.source);
+        v.setTextViewText(R.id.w_title, radio ? PlaybackService.artist.isEmpty() ? "★ Радио" : PlaybackService.artist : "★ Радио");
+        v.setTextViewText(R.id.w_artist, radio ? PlaybackService.title : "Выберите станцию");
+        v.setImageViewResource(R.id.w_play, playing ? R.drawable.ic_pause : R.drawable.ic_play);
+        v.setOnClickPendingIntent(R.id.w_play, button(c, "toggle"));
+        v.setOnClickPendingIntent(R.id.w_next, button(c, "next"));
+        v.setOnClickPendingIntent(R.id.w_text, PendingIntent.getActivity(c, 51, new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
+        String[] favs = radioFavs(c);
+        boolean any = false;
+        for (int k = 0; k < 4; k++) {
+            String name = favs[k];
+            any |= name != null && !name.isEmpty();
+            v.setTextViewText(STATION_IDS[k], name == null || name.isEmpty() ? "—" : name);
+            v.setOnClickPendingIntent(STATION_IDS[k], button(c, "radio:" + k));
+        }
+        if (!any) v.setTextViewText(STATION_IDS[0], "★ — отметьте станции во вкладке «Радио»");
+        return v;
+    }
+
     private static RemoteViews build(Context c, Class<?> kind) {
+        if (kind == Radio.class) return buildRadio(c);
+        boolean car = kind == Car.class;
         boolean mini = kind == Mini.class, full = kind == Full.class, classic = kind == Classic.class, coverOnly = kind == Cover.class;
         int layout = mini ? R.layout.widget_mini : full ? R.layout.widget_full : classic ? R.layout.widget_classic
-                : coverOnly ? R.layout.widget_cover : R.layout.widget;
+                : coverOnly ? R.layout.widget_cover : car ? R.layout.widget_car : R.layout.widget;
         RemoteViews v = new RemoteViews(c.getPackageName(), layout);
         boolean running = MainActivity.alive();
         boolean playing = running && PlaybackService.playing;

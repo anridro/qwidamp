@@ -505,14 +505,20 @@ public class LocalServer {
     // Значения: "full" — полностью ИИ, "partial" — частично, "maybe" — «возможно» (детектор Яндекса),
     // "" — метки нет, "?" — узнать не удалось (не кешируем).
     private final Map<String, String> aiCache = new ConcurrentHashMap<>();
-    private static final Pattern AI_RE = Pattern.compile("\\{[^{}]*\"title\"\\s*:\\s*\"(?:Использование ИИ|AI usage)\"[^{}]*\"value\"\\s*:\\s*\"([^\"]*)\"");
+    // объект карточки с заголовком «Использование ИИ»; порядок полей в JSON не важен
+    private static final Pattern AI_OBJ_RE = Pattern.compile("\\{[^{}]*\"title\"\\s*:\\s*\"(?:Использование ИИ|Использование ии|AI usage|AI Usage)\"[^{}]*\\}");
+    private static final Pattern AI_VAL_RE = Pattern.compile("\"value\"\\s*:\\s*\"([^\"]*)\"");
 
     static String aiLevel(String credits) {
         String body = unescapeJson(credits);
         if (!body.contains("\"credits\"")) return "?";
-        Matcher m = AI_RE.matcher(body);
+        Matcher o = AI_OBJ_RE.matcher(body);
+        if (!o.find()) return "";
+        Matcher m = AI_VAL_RE.matcher(o.group());
         if (!m.find()) return "";
-        String v = m.group(1).toLowerCase(Locale.ROOT);
+        String v = m.group(1).toLowerCase(Locale.ROOT).trim();
+        // «Не использовался», «Нет», «None» — метки ИИ нет
+        if (v.isEmpty() || v.startsWith("не ") || v.equals("нет") || v.startsWith("no") || v.contains("not used") || v.contains("without")) return "";
         if (v.contains("возможно") || v.contains("maybe") || v.contains("possibly")) return "maybe";
         if (v.contains("частично") || v.contains("partial")) return "partial";
         return "full";
@@ -571,7 +577,7 @@ public class LocalServer {
 
     // кеш переживает перезапуск: «id=уровень;…» (только треки с меткой и без — уровни короткие)
     private void loadAiCache() {
-        String s = store.get("aiCache");
+        String s = store.get("aiCache2");
         if (s == null) return;
         for (String part : s.split(";")) {
             int i = part.indexOf('=');
@@ -586,7 +592,7 @@ public class LocalServer {
             if (++n > 8000) break;
             sb.append(e.getKey()).append('=').append(e.getValue()).append(';');
         }
-        store.put("aiCache", sb.toString());
+        store.put("aiCache2", sb.toString());
     }
 
     private Map<String, String> authHeaders(String client) {

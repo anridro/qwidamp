@@ -191,6 +191,7 @@ public class PlaybackService extends MediaBrowserService {
                 .putString(MediaMetadata.METADATA_KEY_ARTIST, artist)
                 .putString(MediaMetadata.METADATA_KEY_DISPLAY_SUBTITLE, artist);
         if (durationMs > 0) md.putLong(MediaMetadata.METADATA_KEY_DURATION, durationMs);
+        if (source != null && !source.isEmpty()) md.putString(MediaMetadata.METADATA_KEY_ALBUM, source);
         if (cover != null) {
             md.putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, cover);
             md.putBitmap(MediaMetadata.METADATA_KEY_ART, cover);
@@ -204,7 +205,35 @@ public class PlaybackService extends MediaBrowserService {
                         | (durationMs > 0 ? PlaybackState.ACTION_SEEK_TO : 0))
                 .setState(playing ? PlaybackState.STATE_PLAYING : PlaybackState.STATE_PAUSED, pos, playing ? 1f : 0f)
                 .build());
+        legacyBroadcast();
         QwidampWidget.updateAll(this);
+    }
+
+    /**
+     * Старые «музыкальные» широковещательные сообщения (как у стандартного плеера Android).
+     * Их слушают лаунчеры и виджеты многих магнитол (в т.ч. на Teyes), скробблеры и часы,
+     * которые не читают медиасессию. Шлём только при смене трека или паузе — не на каждую секунду.
+     */
+    private String lastLegacy = null;
+    private void legacyBroadcast() {
+        String key = title + "\u0001" + artist + "\u0001" + playing + "\u0001" + durationMs;
+        if (key.equals(lastLegacy)) return;
+        boolean trackChanged = lastLegacy == null || !lastLegacy.startsWith(title + "\u0001" + artist + "\u0001");
+        lastLegacy = key;
+        try {
+            for (String action : trackChanged
+                    ? new String[]{"com.android.music.metachanged", "com.android.music.playstatechanged"}
+                    : new String[]{"com.android.music.playstatechanged"}) {
+                Intent i = new Intent(action)
+                        .putExtra("track", title).putExtra("artist", artist)
+                        .putExtra("album", source == null ? "" : source)
+                        .putExtra("playing", playing).putExtra("isPlaying", playing)
+                        .putExtra("duration", durationMs > 0 ? durationMs : 0L)
+                        .putExtra("position", Math.max(0L, positionMs))
+                        .putExtra("package", getPackageName());
+                sendBroadcast(i);
+            }
+        } catch (Exception ignored) { }
     }
 
     private void refresh() {

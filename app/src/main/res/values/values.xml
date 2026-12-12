@@ -6,10 +6,24 @@
   <string name="widget_desc_full">Полный: обложка, название, время, прогресс, качество и все кнопки</string>
   <string name="widget_desc_classic">В стиле Winamp: зелёное табло со временем и кнопки ⏮ ▶ ⏸ ⏹ ⏭</string>
   <string name="widget_desc_cover">Обложка 2×2 с кнопкой ▶/⏸</string>
+  <string name="widget_desc_radio">Радио: четыре станции из «★ Избранного» — нажал и играет</string>
+  <string name="widget_desc_car">Для авто: крупное название и большие кнопки ⏮ ⏯ ⏭</string>
   <color name="icon_bg">#FF1B1B26</color>
   <style name="AppTheme" parent="android:Theme.Material.NoActionBar">
     <item name="android:windowBackground">@color/icon_bg</item>
     <item name="android:statusBarColor">#FF14141C</item>
     <item name="android:navigationBarColor">#FF23232F</item>
+  </style>
+  <style name="WidgetStation">
+    <item name="android:layout_width">0dp</item>
+    <item name="android:layout_height">match_parent</item>
+    <item name="android:layout_weight">1</item>
+    <item name="android:gravity">center</item>
+    <item name="android:padding">4dp</item>
+    <item name="android:maxLines">2</item>
+    <item name="android:ellipsize">end</item>
+    <item name="android:textSize">12sp</item>
+    <item name="android:textColor">#FF00FF3C</item>
+    <item name="android:background">@drawable/widget_chip_bg</item>
   </style>
 </resources>

@@ -1465,6 +1465,7 @@
       else if (c === "wave") { if (S.uid) waveStart(); else resumeLast(); }
       else if (c === "like") { const t = currentYm(); if (t && t.title && S.uid) toggleLike(t); else toast("♥ — только для треков Яндекса"); }
       else if (c === "quality") setQuality(QNEXT[S.quality] || "hq");
+      else if (c.startsWith("radio:")) radioFav(parseInt(c.slice(6), 10) || 0);
       else if (c === "unimmersive") { if (S.immersive) { S.immersive = false; app.classList.remove("immersive"); requestAnimationFrame(layout); } }
     },
   };
@@ -2487,7 +2488,21 @@
   // ---- встроенный каталог (stations.m3u) + правки пользователя
   // Правки: hidden — скрытые встроенные, renamed — новые названия, fav — избранное. Свои станции — в "stations".
   const edits = () => { try { return Object.assign({ hidden: [], renamed: {}, fav: [] }, JSON.parse(localStorage.getItem("radioEdits") || "{}")); } catch (e) { return { hidden: [], renamed: {}, fav: [] }; } };
-  const saveEdits = e => localStorage.setItem("radioEdits", JSON.stringify(e));
+  const saveEdits = e => { localStorage.setItem("radioEdits", JSON.stringify(e)); pushFavs(); };
+  // избранные станции по порядку добавления
+  const favStations = () => { const all = allStations(); return edits().fav.map(u => all.find(st => st.url === u)).filter(Boolean); };
+  // названия первых четырёх — виджету «Радио» на Android
+  function pushFavs() {
+    if (!native || !native.onFavs) return;
+    try { native.onFavs(JSON.stringify(favStations().slice(0, 4).map(st => st.name))); } catch (e) { }
+  }
+  // кнопка станции на виджете «Радио»
+  async function radioFav(i) {
+    await loadCatalog();
+    const st = favStations()[i];
+    if (!st) return toast("Отметьте ★ станции во вкладке «Радио» — они появятся на виджете");
+    playStation(st);
+  }
   function parseM3U(text, defGroup) {
     const out = [];
     let cur = null;
@@ -3187,6 +3202,7 @@
     afterStart();
   }
   async function afterStart() {
+    if (native && native.onFavs) setTimeout(() => loadCatalog().then(pushFavs).catch(() => { }), 3000);
     if (localStorage.getItem("autoplay") === "1" && !wa.getPlaylistTracks().length) setTimeout(resumeLast, 1200);
     const d = await fetch("/api/diag/info").then(x => x.json()).catch(() => null);
     if (!d) return;

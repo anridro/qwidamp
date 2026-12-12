@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Для авто: крупный текст и большие кнопки, удобно нажимать на ходу -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="@drawable/widget_bg" android:padding="10dp">
+  <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+      android:orientation="horizontal" android:gravity="center_vertical">
+    <ImageView android:id="@+id/w_cover" android:layout_width="72dp" android:layout_height="72dp"
+        android:scaleType="centerCrop" android:background="#FF1B1B26" android:contentDescription="Обложка"/>
+    <LinearLayout android:id="@+id/w_text" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+        android:orientation="vertical" android:paddingStart="12dp">
+      <TextView android:id="@+id/w_title" android:layout_width="match_parent" android:layout_height="wrap_content"
+          android:textColor="#FF00FF3C" android:textSize="22sp" android:textStyle="bold" android:maxLines="2" android:ellipsize="end" android:text="Qwidamp"/>
+      <TextView android:id="@+id/w_artist" android:layout_width="match_parent" android:layout_height="wrap_content"
+          android:textColor="#FFB9B9C9" android:textSize="18sp" android:singleLine="true" android:ellipsize="end"/>
+    </LinearLayout>
+  </LinearLayout>
+  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+      android:orientation="horizontal" android:gravity="center" android:layout_marginTop="6dp">
+    <ImageButton android:id="@+id/w_prev" android:layout_width="0dp" android:layout_weight="1" android:layout_height="64dp"
+        android:src="@drawable/ic_prev" android:scaleType="fitCenter" android:padding="10dp"
+        android:background="@android:color/transparent" android:contentDescription="Назад"/>
+    <ImageButton android:id="@+id/w_play" android:layout_width="72dp" android:layout_height="72dp"
+        android:src="@drawable/ic_play" android:scaleType="fitCenter" android:padding="14dp"
+        android:background="@drawable/widget_play_bg" android:contentDescription="Играть или пауза"/>
+    <ImageButton android:id="@+id/w_next" android:layout_width="0dp" android:layout_weight="1" android:layout_height="64dp"
+        android:src="@drawable/ic_next" android:scaleType="fitCenter" android:padding="10dp"
+        android:background="@android:color/transparent" android:contentDescription="Вперёд"/>
+  </LinearLayout>
+</LinearLayout>

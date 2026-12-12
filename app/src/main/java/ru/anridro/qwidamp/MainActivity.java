@@ -319,6 +319,13 @@ public class MainActivity extends Activity {
             } catch (Exception ignored) { }
         }
 
+        /** Избранные станции (до 4 названий) — для виджета «Радио». */
+        @JavascriptInterface
+        public void onFavs(String json) {
+            a.getSharedPreferences("qwidamp", MODE_PRIVATE).edit().putString("radioFavs", json == null ? "[]" : json).apply();
+            QwidampWidget.updateAll(a);
+        }
+
         @JavascriptInterface
         public void onState(String state) {
             PlaybackService.updateState(a, state);

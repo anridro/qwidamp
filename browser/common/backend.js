@@ -175,7 +175,7 @@ const QB = (() => {
 
   // ---------------------------------------------------------------- метки ИИ
   async function aiLevel(id) {
-    const cache = get("aiCache") || {};
+    const cache = get("aiCache2") || {};
     if (id in cache) return cache[id];
     let lvl = "?";
     try {
@@ -185,15 +185,19 @@ const QB = (() => {
         const cr = (b.result && b.result.credits) || [];
         const ai = cr.find(x => /Использование ИИ|AI usage/i.test(x.title || ""));
         if (!ai) lvl = "";
-        else { const v = (ai.value || "").toLowerCase(); lvl = /возможно|maybe|possibly/.test(v) ? "maybe" : /частично|partial/.test(v) ? "partial" : "full"; }
+        else {
+          const v = (ai.value || "").toLowerCase().trim();
+          // «Не использовался», «Нет», «None» — метки ИИ нет
+          lvl = !v || /^не |^нет$|^no|not used|without/.test(v) ? "" : /возможно|maybe|possibly/.test(v) ? "maybe" : /частично|partial/.test(v) ? "partial" : "full";
+        }
       }
     } catch (e) { }
     if (lvl !== "?") {
-      const c2 = get("aiCache") || {};
+      const c2 = get("aiCache2") || {};
       const keys = Object.keys(c2);
       if (keys.length > 8000) keys.slice(0, 2000).forEach(k => delete c2[k]);
       c2[id] = lvl;
-      put("aiCache", c2);
+      put("aiCache2", c2);
     }
     return lvl;
   }
