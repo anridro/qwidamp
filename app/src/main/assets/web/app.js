@@ -2557,7 +2557,8 @@
 
   // ---- встроенный каталог (stations.m3u) + правки пользователя
   // Правки: hidden — скрытые встроенные, renamed — новые названия, fav — избранное. Свои станции — в "stations".
-  const edits = () => { try { return Object.assign({ hidden: [], renamed: {}, fav: [] }, JSON.parse(localStorage.getItem("radioEdits") || "{}")); } catch (e) { return { hidden: [], renamed: {}, fav: [] }; } };
+  // removed — удалённые встроенные станции (насовсем, в «Скрытые» не попадают)
+  const edits = () => { try { return Object.assign({ hidden: [], removed: [], renamed: {}, fav: [] }, JSON.parse(localStorage.getItem("radioEdits") || "{}")); } catch (e) { return { hidden: [], removed: [], renamed: {}, fav: [] }; } };
   const saveEdits = e => { localStorage.setItem("radioEdits", JSON.stringify(e)); pushFavs(); };
   // избранные станции по порядку добавления
   const favStations = () => { const all = allStations(); return edits().fav.map(u => all.find(st => st.url === u)).filter(Boolean); };
@@ -2603,7 +2604,7 @@
   function allStations() {
     const e = edits(), hid = new Set(e.hidden);
     const built = (catalog || [])
-      .filter(x => !hid.has(x.url)).map(x => Object.assign({}, x, { name: e.renamed[x.url] || x.name, builtin: true }));
+      .filter(x => !hid.has(x.url) && !e.removed.includes(x.url)).map(x => Object.assign({}, x, { name: e.renamed[x.url] || x.name, builtin: true }));
     const mine = myStations().map(x => Object.assign({ group: "Мои станции" }, x, { mine: true }));
     return [...mine, ...built];
   }
@@ -2659,7 +2660,18 @@
   }
   // ⋮ у станции: свою — переименовать, сменить ссылку, удалить; встроенную — только скрыть (вернуть: ⋯ → «Скрытые станции»)
   function editStation(st) {
-    if (!st.mine) return modal(st.name, `<p class="muted">${esc(st.group)} · ${esc(st.url)}</p><p>Скрыть станцию из списка? Вернуть её можно в ⋯ → «Скрытые станции».</p>`, [
+    if (!st.mine) return modal(st.name, `<p class="muted">${esc(st.group)} · ${esc(st.url)}</p><p>«Скрыть» — убрать из списка, вернуть можно в ⋯ → «Скрытые станции». «Удалить» — насовсем, без возврата.</p>`, [
+      { text: "Удалить", cls: "danger", onClick: () => {
+        modal("Удалить «" + st.name + "»?", "<p>Станция исчезнет из списка насовсем — вернуть её будет нельзя. Если может пригодиться — лучше «Скрыть».</p>", [
+          { text: "Отмена" },
+          { text: "Удалить", cls: "danger", onClick: () => {
+            const e = edits(); e.removed = [...new Set([...e.removed, st.url])]; e.hidden = e.hidden.filter(u => u !== st.url);
+            e.fav = e.fav.filter(u => u !== st.url); saveEdits(e);
+            toast("Станция удалена");
+            tabs.radio();
+          } }]);
+        return true;
+      } },
       { text: "Отмена" },
       { text: "Скрыть", cls: "danger", onClick: () => {
         const e = edits(); e.hidden = [...new Set([...e.hidden, st.url])]; saveEdits(e);
