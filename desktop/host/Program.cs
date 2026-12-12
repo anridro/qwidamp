@@ -33,7 +33,13 @@ namespace Qwidamp
             }
             if (url == null) return 2;
             try { CoreWebView2Environment.GetAvailableBrowserVersionString(); }
-            catch { return 3; } // WebView2 нет — Qwidamp откроет окно Edge
+            catch (Exception e)
+            {
+                // WebView2 нет (или не загрузился) — Qwidamp откроет окно Edge; причину — в самодиагностику
+                Console.WriteLine("error WebView2: " + e.GetType().Name + ": " + e.Message);
+                Console.Out.Flush();
+                return 3;
+            }
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             Application.Run(new HostForm(url, data, geom, frame));

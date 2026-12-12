@@ -745,12 +745,32 @@ public class LocalServer {
                 byte[] buf = new byte[65536];
                 int n;
                 long sent = 0;
+                // откуда и докуда просило окно: при обрыве докачиваем с того же места, окно ничего не замечает
+                long base = 0, end = -1;
+                Matcher rm = range == null ? null : Pattern.compile("bytes=(\\d+)-(\\d*)").matcher(range);
+                if (rm != null && rm.find()) { base = Long.parseLong(rm.group(1)); if (!rm.group(2).isEmpty()) end = Long.parseLong(rm.group(2)); }
+                int resumes = 0;
                 try {
                     while (true) {
                         try { n = in.read(buf); }
                         catch (IOException e) { // оборвалась загрузка с Яндекса (окно, закрывшее поток само при перемотке, сюда не попадает)
-                            Diag.add(store, "поток", "трек " + trackId + ": загрузка с Яндекса прервалась после " + (sent / 1024) + " КБ — " + e.getClass().getSimpleName() + ": " + e.getMessage());
-                            throw e;
+                            String why = e.getClass().getSimpleName() + ": " + e.getMessage();
+                            if (code >= 400 || resumes >= 6) {
+                                Diag.add(store, "поток", "трек " + trackId + ": загрузка с Яндекса прервалась после " + (sent / 1024) + " КБ — " + why);
+                                throw e;
+                            }
+                            resumes++;
+                            try { in.close(); } catch (IOException ignored) { }
+                            c.disconnect();
+                            HttpURLConnection c2 = resume(trackId, link, base + sent, end, resumes);
+                            if (c2 == null) {
+                                Diag.add(store, "поток", "трек " + trackId + ": загрузка с Яндекса прервалась после " + (sent / 1024) + " КБ и не докачалась — " + why);
+                                throw e;
+                            }
+                            if (resumes == 1) Diag.add(store, "поток", "трек " + trackId + ": обрыв после " + (sent / 1024) + " КБ (" + why + ") — докачиваю с того же места");
+                            c = c2;
+                            in = c.getInputStream();
+                            continue;
                         }
                         if (n <= 0) break;
                         out.write(buf, 0, n);
@@ -766,6 +786,27 @@ public class LocalServer {
         }
         Diag.add(store, "поток", "трек " + trackId + ": сервер Яндекса не отдал файл" + (lastErr != null ? " (" + lastErr + ")" : ""));
         send(out, 502, "text/plain", "stream failed".getBytes(), null);
+    }
+
+    /** Докачка после обрыва: тот же файл с нужного байта (при необходимости — со свежей ссылкой). link[0] обновляется. */
+    private HttpURLConnection resume(String trackId, String[] link, long from, long end, int n) {
+        for (int k = 0; k < 3; k++) {
+            try { Thread.sleep(300L * n + 500L * k); } catch (InterruptedException e) { return null; }
+            try {
+                Map<String, String> h = new HashMap<>();
+                h.put("Range", "bytes=" + from + "-" + (end >= 0 ? String.valueOf(end) : ""));
+                h.put("Connection", "close");
+                HttpURLConnection c = get(link[0], h, 45000);
+                int code = c.getResponseCode();
+                String cr = nz(c.getHeaderField("Content-Range"), "");
+                if (code == 206 && cr.startsWith("bytes " + from + "-")) return c;
+                c.disconnect();
+                if (code == 403 || code == 404 || code == 410) { String[] l2 = resolve(trackId, true); if (l2 != null) link[0] = l2[0]; }
+            } catch (IOException e) {
+                try { String[] l2 = resolve(trackId, true); if (l2 != null) link[0] = l2[0]; } catch (IOException ignored) { }
+            }
+        }
+        return null;
     }
 
     // ------------------------------------------------------------------ NAS (сетевая папка)
@@ -1212,8 +1253,18 @@ public class LocalServer {
         HttpURLConnection c;
         int code;
         try {
-            c = get(url, h, 30000);
-            code = c.getResponseCode();
+            try {
+                c = get(url, h, 30000);
+                code = c.getResponseCode();
+            } catch (javax.net.ssl.SSLException e) {
+                // некоторые серверы (hostingradio.ru…) рвут защищённое соединение с Java — пробуем тот же поток по http
+                if (!url.regionMatches(true, 0, "https://", 0, 8)) throw e;
+                String plain = "http://" + url.substring(8);
+                c = get(plain, h, 30000);
+                code = c.getResponseCode();
+                if (code >= 400) throw e;
+                url = plain;
+            }
             if (code < 400 && isPlaylist(url, c.getContentType())) {
                 String s = resolvePlaylist(url, c.getContentType(), readAll(c.getInputStream()));
                 c.disconnect();
@@ -1330,7 +1381,9 @@ public class LocalServer {
             sb.append("API (account/status): ОШИБКА: ").append(e).append(" (").append(System.currentTimeMillis() - t).append(" мс)\n");
         }
         sb.append("Сервер входа (oauth.yandex.ru): ").append(probe("GET", oauthBase + "/", null)).append('\n');
-        sb.append("Обложки (avatars.yandex.net): ").append(probe("GET", "https://avatars.yandex.net/get-music-content/", null)).append('\n');
+        // корень сервера обложек отвечает 404 — значит, сервер доступен
+        String cov = probe("GET", "https://avatars.yandex.net/get-music-content/", null);
+        sb.append("Обложки (avatars.yandex.net): ").append(cov.matches("HTTP 4\\d\\d,.*") ? "ok (сервер отвечает)" + cov.replaceFirst("^HTTP 4\\d\\d", "") : cov).append('\n');
         if (trackId != null && trackId.matches("[0-9a-zA-Z:_\\-]+")) {
             t = System.currentTimeMillis();
             try {
