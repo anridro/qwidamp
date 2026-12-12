@@ -9,7 +9,7 @@ on:
         required: false
       extra:
         description: "Доп. список для проверки (файл .m3u в репозитории)"
-        default: "tools/promodj.m3u"
+        default: ""
         required: false
 jobs:
   check:
