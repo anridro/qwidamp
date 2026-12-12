@@ -3109,9 +3109,14 @@
   }
   // Подборки — как на главной Яндекс Музыки: все блоки витрины (landing3) + каталог «Настроения / Занятия / Эпохи…» (metatags).
   // Незнакомые блоки пропускаем: Яндекс меняет витрину, а лишнего пункта лучше не показать, чем показать сломанный.
-  const LANDING_BLOCKS = "personalplaylists,play_contexts,promotions,new-releases,new-playlists,mixes,playlists,albums,artists,chart";
+  const LANDING_BLOCKS = "personalplaylists,play_contexts,promotions,new-releases,new-playlists,mixes,playlists,albums,artists,chart,podcasts,non-music_main_podcasts";
   const BLOCK_TITLES = { "personal-playlists": "Для вас", "play-contexts": "Вы недавно слушали", promotions: "Рекомендуем", "new-releases": "Новое",
-    "new-playlists": "Новое", mixes: "Настроения и жанры", playlists: "Плейлисты", albums: "Альбомы", artists: "Исполнители", chart: "Чарт" };
+    "new-playlists": "Новое", mixes: "Настроения и жанры", playlists: "Плейлисты", albums: "Альбомы", artists: "Исполнители", chart: "Чарт", podcasts: "Подкасты", "non-music_main_podcasts": "Подкасты" };
+  // ♥ альбомы пользователя; podcasts=true — только подкасты, false — только музыка
+  async function likedAlbums(podcasts) {
+    const r = await api(`users/${S.uid}/likes/albums?rich=true`);
+    return ((r || []).map(x => x.album || x).filter(a => a && a.id && ((a.type === "podcast" || a.metaType === "podcast") === podcasts)));
+  }
   // ссылка music.yandex.ru/… → что открыть
   function openYmUrl(url, title, back) {
     const u = String(url || "");
@@ -3148,6 +3153,18 @@
     // «Для вас» — дневной плейлист, премьера, тайник…
     const gen = ((feed && feed.generatedPlaylists) || []).filter(g => g.ready && g.data).map(g => g.data);
     if (gen.length) { sect("Для вас"); gen.forEach(p => plRow(p, "✨")); }
+    // моё: ♥ альбомы и подкасты
+    if (S.uid) {
+      sect("Моё");
+      folderRow("Любимые альбомы", "альбомы с ♥", "💿", async () => {
+        msg("Загрузка…");
+        try { const al = await likedAlbums(false); al.length ? showAlbums("Любимые альбомы · " + al.length, al, back) : msg("Пока нет альбомов с ♥ — поставьте ♥ альбому в Яндекс Музыке"); } catch (e) { msg(esc(e.message)); }
+      });
+      folderRow("Любимые подкасты", "подкасты с ♥", "🎙", async () => {
+        msg("Загрузка…");
+        try { const al = await likedAlbums(true); al.length ? showAlbums("Любимые подкасты · " + al.length, al, back) : msg("Пока нет подкастов с ♥"); } catch (e) { msg(esc(e.message)); }
+      });
+    }
     let newShown = false;
     const addNew = () => {
       newShown = true;
@@ -3192,6 +3209,9 @@
         sect(title); ents.forEach(({ d }) => plRow(d, "🎶"));
       } else if (bl.type === "albums") {
         sect(title); ents.forEach(({ d }) => alRow(d));
+      } else if (/podcast/.test(bl.type)) {
+        sect(title || "Подкасты");
+        ents.forEach(({ d }) => { const al = d.album || d; if (al && al.id && once("al:" + al.id)) folderRow(al.title, (al.shortDescription || al.description || (al.trackCount ? al.trackCount + " выпусков" : "")).slice(0, 90), "🎙", () => openAlbum(al, back).catch(e => msg(esc(e.message))), ymCover(al)); });
       } else if (bl.type === "artists") {
         sect(title);
         ents.forEach(({ d }) => { const ar = d.artist || d; if (ar && ar.id && once("ar:" + ar.id)) folderRow(ar.name, (ar.genres || []).slice(0, 2).join(", "), "🎤", () => openArtist(ar, back), ymCover(ar)); });
