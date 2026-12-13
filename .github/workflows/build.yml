@@ -32,12 +32,13 @@ jobs:
       - name: Обязательный ключ подписи релизного APK
         env:
           KEYSTORE_B64: ${{ secrets.SIGNING_KEYSTORE_B64 }}
+          SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
         run: |
-          if [ -n "$KEYSTORE_B64" ]; then
+          if [ -n "$KEYSTORE_B64" ] && [ -n "$SIGNING_PASSWORD" ]; then
             echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
             echo "SIGNING_KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> $GITHUB_ENV
           else
-            echo "::error::Секрет SIGNING_KEYSTORE_B64 не задан — публикация APK с debug-подписью запрещена"
+            echo "::error::Для release APK обязательны SIGNING_KEYSTORE_B64 и SIGNING_PASSWORD — debug-подпись запрещена"
             exit 1
           fi
 
