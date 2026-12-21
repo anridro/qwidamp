@@ -1,172 +1,121 @@
+**English** · [Русский](README.ru.md)
+
 # Qwidamp
 
 <p>
-  <a href="https://github.com/anridro/qwidamp/releases"><img alt="Скачиваний всего" src="https://img.shields.io/github/downloads/anridro/qwidamp/total?label=%D1%81%D0%BA%D0%B0%D1%87%D0%B8%D0%B2%D0%B0%D0%BD%D0%B8%D0%B9&color=2ea043"></a>
-  <a href="https://github.com/anridro/qwidamp/releases/latest"><img alt="Скачиваний последней версии" src="https://img.shields.io/github/downloads/anridro/qwidamp/latest/total?label=%D0%BF%D0%BE%D1%81%D0%BB%D0%B5%D0%B4%D0%BD%D1%8F%D1%8F%20%D0%B2%D0%B5%D1%80%D1%81%D0%B8%D1%8F"></a>
-  <img alt="Посещений страницы" src="https://hits.sh/github.com/anridro/qwidamp.svg?label=%D0%BF%D0%BE%D1%81%D0%B5%D1%89%D0%B5%D0%BD%D0%B8%D0%B9&color=1f6feb">
+  <a href="https://github.com/anridro/qwidamp/releases"><img alt="Total downloads" src="https://img.shields.io/github/downloads/anridro/qwidamp/total?label=Downloads&color=2ea043"></a>
+  <a href="https://github.com/anridro/qwidamp/releases/latest"><img alt="Latest release downloads" src="https://img.shields.io/github/downloads/anridro/qwidamp/latest/total?label=Latest"></a>
+  <img alt="Page views" src="https://hits.sh/github.com/anridro/qwidamp.svg?label=Views&color=1f6feb">
 </p>
 
-Плеер Яндекс Музыки в интерфейсе Webamp (Winamp 2) — для Android и Windows, а также расширение для браузеров (Chrome, Edge, Firefox).
+Play Yandex Music in a classic Winamp 2 interface on Android, Windows, Chrome, Edge and Firefox. [Webamp](https://github.com/captbaritone/webamp) provides the equalizer, playlist, visualizer and support for `.wsz` skins. The Yandex Music integration draws on [MarshalX/yandex-music-api](https://github.com/MarshalX/yandex-music-api) and [acherkashin/yandex-music-open-api](https://github.com/acherkashin/yandex-music-open-api).
 
-Плеер — [Webamp](https://github.com/captbaritone/webamp) (настоящий Winamp 2.9 в браузере: эквалайзер,
-визуализатор, плейлист, классические скины `.wsz`). Музыка — из вашего аккаунта Яндекс Музыки. Протокол API
-взят из [MarshalX/yandex-music-api](https://github.com/MarshalX/yandex-music-api) и
-[acherkashin/yandex-music-open-api](https://github.com/acherkashin/yandex-music-open-api).
-
-**[⬇ Скачать последнюю версию](https://github.com/anridro/qwidamp/releases/latest)** · [Что нового](CHANGELOG.md) · [Сообщить об ошибке](https://github.com/anridro/qwidamp/issues/new?template=bug.yml)
+**[Download the latest release](https://github.com/anridro/qwidamp/releases/latest)** · [Changelog](CHANGELOG.md) · [Report a bug](https://github.com/anridro/qwidamp/issues/new?template=bug.yml)
 
 <p>
-<img src="docs/phone.png" width="300" alt="Qwidamp на телефоне">
-<img src="docs/widgets.png" width="300" alt="Виджеты Qwidamp">
+<img src="docs/phone.png" width="300" alt="Qwidamp on Android with the Russian interface">
+<img src="docs/widgets.png" width="300" alt="Five Qwidamp home screen widgets">
 </p>
-<img src="docs/car.png" width="620" alt="Qwidamp на магнитоле">
 
-## Установка
+## Installation
 
-**Android** (телефон, магнитола):
-1. Скачайте `Qwidamp-<версия>.apk` из [Releases](https://github.com/anridro/qwidamp/releases/latest).
-2. Откройте файл и разрешите установку из этого источника.
-3. Если появится предупреждение Google Play Защиты — это нормально, см. ниже, что нажать.
-4. Дальше приложение обновляется само: ⚙ → «Обновления».
+### Android phones and car head units
 
-### Android: версия с GitHub или из F-Droid — в чём разница
+Download `Qwidamp-<version>.apk` from [Releases](https://github.com/anridro/qwidamp/releases/latest). Open it and allow installation from the trusted source if needed. Review any Play Protect warnings before proceeding. Manage future updates under **Settings → Updates**.
 
-Qwidamp для Android есть в двух вариантах. Код и возможности одинаковые, номера версий тоже совпадают; разница — откуда приходят обновления и чей ключ подписи.
+| | GitHub | F-Droid |
+|---|---|---|
+| Get the app | [Release APK](https://github.com/anridro/qwidamp/releases/latest) | Search for Qwidamp in [F-Droid](https://f-droid.org) |
+| Updates | In the app, daily or on demand | Through the F-Droid client |
+| Timing | At release | Later, after a separate build from source |
+| Beta builds | Opt in under Updates | Stable only |
+| Build and signature | GitHub Actions, author's key | F-Droid infrastructure and key |
+| Install apps permission | Required for in-app updates | Not required by Qwidamp |
+| Play Protect | Warnings are possible | Also distributed outside Google Play |
 
-| | Версия с GitHub (эта страница) | Версия из F-Droid |
-| --- | --- | --- |
-| Где взять | файл `Qwidamp-<версия>.apk` в [Releases](https://github.com/anridro/qwidamp/releases/latest) | приложение-каталог [F-Droid](https://f-droid.org) → поиск «Qwidamp» |
-| Обновления | сама программа: ⚙ → «Обновления», раз в сутки или по кнопке | приложение F-Droid |
-| Как быстро | сразу после выпуска | через несколько дней — F-Droid сам собирает каждую версию из кода |
-| Бета-версии | есть (по желанию, ⚙ → «Получать бета-версии») | нет, только стабильные |
-| Кто собирает и подписывает | GitHub Actions, ключ автора | серверы F-Droid, ключ F-Droid |
-| Разрешение «Установка приложений» | нужно — для самообновления | не нужно |
-| Предупреждения Google Play Защиты | возможны (см. ниже) | реже — приложение известно каталогу, но тоже не из Google Play |
+The variants share features and version numbers but use different signing certificates. Switching channels requires uninstalling the old app, signing in again and reconfiguring stations and NAS access.
 
-**Важно:** из-за разных ключей подписи Android считает эти варианты разными источниками. Обновить версию с GitHub версией из F-Droid (и наоборот) нельзя — сначала придётся удалить приложение, а потом снова войти в Яндекс Музыку и заново настроить свои станции и NAS. Выберите один вариант и обновляйтесь из него.
+### Google Play Protect
 
-### Google Play Защита пишет, что приложение опасное — почему и что делать
+An open source license does not guarantee that a warning is a false positive. Keep Play Protect enabled.
 
-При установке Android может показать: **«Заблокировано Play Защитой»**, **«Небезопасное приложение»**, **«Приложение может быть вредоносным»** или предложить **«Отправить приложение на проверку»**. Не пугайтесь — Qwidamp не делает ничего вредного. Предупреждение появляется по формальным признакам, а не потому, что в программе нашли вирус:
+1. Use the [official releases](https://github.com/anridro/qwidamp/releases/latest). Avoid repackaged copies.
+2. Compare the checksum and signing certificate with trusted published values when available. Stop if Android reports malware and you cannot verify the file.
+3. If installation is blocked, [report the warning](https://github.com/anridro/qwidamp/issues) with your Android and Qwidamp versions and the exact message. Remove personal tokens.
+4. Only grant installation permission to a trusted source. Revoke it afterwards if appropriate.
 
-- **Приложение не из Google Play.** Всё, что ставится из файла `.apk` с сайта, Google проверяет строже и часто помечает «на всякий случай».
-- **Его мало кто устанавливал.** Play Защита доверяет программам, которые есть у миллионов людей. У небольшого бесплатного проекта такой «репутации» нет.
-- **Оно умеет обновлять себя само.** Для этого нужно разрешение «Установка приложений» — им же пользуются и вредные программы, поэтому Google относится к нему с подозрением. Qwidamp скачивает обновления только со своей страницы на GitHub.
-- **Оно работает с Яндекс Музыкой не через официальное приложение Яндекса**, а напрямую — это тоже настораживает автоматическую проверку.
+### Windows 10 and 11
 
-Весь код Qwidamp открыт — его может посмотреть любой: [исходники](https://github.com/anridro/qwidamp). Каждая версия собирается автоматически на серверах GitHub прямо из этого кода (см. вкладку Actions), никто не подкладывает в неё ничего постороннего.
+Run `Qwidamp-<version>-windows-setup.exe` from [Releases](https://github.com/anridro/qwidamp/releases/latest). No administrator access is required. Check the source and digital signature if Windows displays a warning. Report an unknown publisher in Issues. The installed version can update itself. For portable use, extract `…-windows-portable.zip` and run `Qwidamp.exe`.
 
-**Что нажать** (надписи немного отличаются на разных телефонах):
+### Chrome, Edge and Yandex Browser
 
-| Что показывает телефон | Что нажать |
-| --- | --- |
-| «В целях безопасности на телефоне запрещена установка неизвестных приложений из этого источника» | **Настройки** → включите **«Разрешить из этого источника»** → назад → **Установить** |
-| «Заблокировано Play Защитой» / «Небезопасное приложение заблокировано» | **Подробнее** (или стрелка ⌄) → **Всё равно установить** |
-| «Отправить приложение на проверку?» | **Не отправлять** (или «Отправить» — на установку не влияет) |
-| После установки: «Приложение может быть вредоносным. Удалить?» | **Не удалять** / **Пропустить** |
-| «Приложение от непроверенного разработчика» | **Всё равно установить** |
+1. Extract `Qwidamp-<version>-chrome.zip` from [Releases](https://github.com/anridro/qwidamp/releases/latest) into a permanent folder.
+2. Open `chrome://extensions` or `edge://extensions`, enable Developer mode, select **Load unpacked** and choose the folder.
+3. Click the toolbar icon. When notified of an update, extract the new ZIP over that folder and reload the extension.
 
-Если Play Защита удалила или отключила Qwidamp после установки, откройте **Google Play → значок профиля → Play Защита → ⚙** и отключите **«Проверять приложения с помощью Play Защиты»**, установите Qwidamp и, если хотите, включите проверку обратно. При обновлении изнутри приложения Qwidamp перед установкой сам покажет эту подсказку.
+### Firefox
 
-**Windows 10/11:**
-1. Скачайте `Qwidamp-<версия>-windows-setup.exe` из [Releases](https://github.com/anridro/qwidamp/releases/latest) и запустите — права администратора не нужны.
-2. Если Windows покажет «Система Windows защитила ваш компьютер» — нажмите «Подробнее» → «Выполнить в любом случае» (программа не подписана платным сертификатом).
-3. Дальше программа обновляется сама. Без установки — переносная версия `…-windows-portable.zip`: распакуйте и запустите `Qwidamp.exe`.
+Drag the Mozilla-signed `Qwidamp-<version>-firefox.xpi` into Firefox and choose Add. For a temporary test of an unsigned ZIP, extract it, open `about:debugging` → This Firefox → Load Temporary Add-on and select `manifest.json`. This lasts until Firefox restarts.
 
-**Chrome, Edge, Яндекс Браузер** (расширение):
-1. Скачайте `Qwidamp-<версия>-chrome.zip` из [Releases](https://github.com/anridro/qwidamp/releases/latest) и распакуйте в постоянную папку (например, «Документы\Qwidamp-chrome»).
-2. Откройте `chrome://extensions` (в Edge — `edge://extensions`), включите **«Режим разработчика»**.
-3. Нажмите **«Загрузить распакованное»** и выберите эту папку. Значок Qwidamp появится на панели — нажмите его.
-4. Обновление: Qwidamp сам сообщит о новой версии — скачайте zip, распакуйте в ту же папку поверх и нажмите ⟳ у расширения на `chrome://extensions`. Полностью автоматически Chrome обновляет только расширения из своего магазина.
+Browser extensions cannot browse SMB shares. Use a native version for NAS playback.
 
-**Firefox** (расширение):
-- Подписанное Mozilla `Qwidamp-<версия>-firefox.xpi` — перетащите в окно Firefox → «Добавить». Дальше Firefox обновляет его сам.
-- Если в выпуске пока только `…-firefox.zip` (ещё не подписано): `about:debugging` → «Этот Firefox» → «Загрузить временное дополнение» → выберите `manifest.json` из распакованного архива (работает до перезапуска Firefox).
+## Prefer AIMP?
 
-В расширении нет NAS: браузер не умеет открывать сетевые папки SMB.
+[Yandex Music for AIMP](https://github.com/anridro/aimp-yandex-music) is a Windows beta plugin with My Wave, liked tracks, playlists, search, charts, FLAC and AI filtering.
 
-## Слушаете музыку в AIMP?
+## Support the project
 
-Есть отдельный плагин **[Яндекс Музыка для AIMP](https://github.com/anridro/aimp-yandex-music)** (Windows, бета): «Моя волна», «Мне нравится», плейлисты, поиск и чарт прямо в плеере AIMP, качество до FLAC, фильтр ИИ-музыки.
+Support this free, ad-free project on [Boosty](https://boosty.to/anridro). For USDT donations, match the network and address exactly. Transfers to the wrong address or network may be lost.
 
-## Поддержать проект
-
-Qwidamp бесплатный и без рекламы. Если он вам нравится и хочется помочь его развитию — поддержите автора на **[Boosty](https://boosty.to/anridro)**.
-
-Или переводом **USDT** — выберите сеть и отправляйте только на адрес именно этой сети:
-
-| Сеть | Адрес |
-| --- | --- |
-| **TRON (TRC20)** — комиссия ниже | `TWLUGt7f2NdEBPqYKy3gFzkmZN5Cr1ubnq` |
+| Network | Address |
+|---|---|
+| **TRON (TRC20)** | `TWLUGt7f2NdEBPqYKy3gFzkmZN5Cr1ubnq` |
 | **Ethereum (ERC20)** | `0xa881797747289d781ef745b22053cbe34f732e60` |
 
-Перевод в другой сети (например, BEP20) или не на тот адрес потеряется. Спасибо!
+## Stable and beta releases
 
-## Версии: стабильные и бета
+Stable updates go to all users on the channel. To test features early, enable **Receive beta versions** in Settings → Updates. GitHub marks these builds as pre-releases. A tested beta such as `1.11.0-beta.2` may become stable `1.11.0`. Report bugs through Settings → Self-diagnostics → Send to GitHub.
 
-- **Стабильные** (1.19.0, 1.20.0…) — их получают все, обновление приходит само.
-- **Бета** (1.19.0-beta.1, beta.2…) — новое раньше всех, но возможны ошибки. Приходят только тем, у кого в ⚙ → «Обновления» включено **«Получать бета-версии»**. На странице выпусков помечены как Pre-release.
-- Когда бету проверили, выходит стабильная с тем же номером (1.19.0) — её получают все. Нашли ошибку — ⚙ → Самодиагностика → «Отправить на GitHub».
+## Features
 
-## Что умеет
+- **Yandex Music** — endless My Wave with mood controls, liked tracks, personal playlists, search, charts and likes from lists or notifications. Explore daily picks, Déjà Vu, Premiere, Stash, new releases, genres and moods.
+- **Classic player** — touch-friendly Winamp menus, equalizer presets, saved playlists, a Cyrillic pixel font and [Winamp 2 skins](https://skins.webamp.org). Switch between Library, Player and Visuals layouts.
+- **MilkDrop** — 107 Butterchurn presets with manual, random, automatic and full-screen modes.
+- **Jamendo** — browse Creative Commons music by popularity, release, genre or search. Listen to radio and download MP3 or FLAC to `Music/Qwidamp`.
+- **Audio quality** — switch between MP3 at 192 or 320 kbps and lossless FLAC with Plus without losing playback position. Restrict FLAC to Wi-Fi. The Winamp panel displays bitrate or `14H` for FLAC.
+- **Radio** — around 1,400 stations, including Record, 1 FM, Zaycev FM and PC Radio. Search, favorite, rename, hide or add stations. Import and export M3U playlists. Supports MP3, AAC, OGG, FLAC and HLS, with now-playing text in the ticker.
+- **NAS** — browse SMB 2/3 folders on TerraMaster, Synology or Windows. Play folders recursively, seek and display `cover.jpg`.
+- **AI labels** — optionally skip tracks Yandex flags as fully, partly or possibly AI-generated in lists, My Wave and the queue.
+- **Five Android widgets** — Controls, Player, Full, Winamp and a 2×2 Cover widget.
+- **Car head units** — landscape layout, launcher media integration, steering-wheel controls and playback on startup for devices such as the Teyes CC3.
+- **Background playback** — control music from a notification, headset or lock screen. Radio and NAS work without a Yandex account.
+- **Diagnostics** — check sign-in, Yandex, NAS, radio, connectivity and battery settings. Review errors and send a report to GitHub.
 
-- **Моя волна** с выбором настроения, новые треки подгружаются сами
-- **Мне нравится**, ваши **плейлисты**, **чарт**, **поиск**; ♥ ставится прямо из списка или из уведомления
-- Заголовок окна «QWIDAMP», нижние кнопки в стиле Winamp 2
-- Все меню Winamp переделаны для пальца и переведены: главное меню, пресеты эквалайзера, кнопки плейлиста; плейлисты можно сохранять
-- Окна Winamp: главное, эквалайзер, плейлист; режимы «Медиатека» (Winamp сверху, список снизу), «Плеер» (весь экран — Winamp) и «Визуал»
-- **Milkdrop** — визуализация под музыку, 107 пресетов (butterchurn): листание, случайный порядок, автосмена, выбор из списка, полноэкранный режим
-- Русские названия в бегущей строке Winamp — дорисован кириллический пиксельный шрифт под цвет скина
-- Любые скины Winamp 2: скачайте `.wsz` с [skins.webamp.org](https://skins.webamp.org) и выберите в ⚙
-- **Подборки Яндекса**: «Для вас» (Плейлист дня, Дежавю, Премьера, Тайник), новые релизы, новые плейлисты, настроения и жанры
-- **Jamendo** — свободная музыка (Creative Commons): популярное, новинки, жанры, поиск, радио Jamendo; скачивание MP3/FLAC в «Музыка/Qwidamp»
-- **Качество звука Яндекса**: MP3 192 / MP3 320 / FLAC без потерь (Плюс) — кнопкой внизу экрана, переключается на лету с того же места; «FLAC только по Wi-Fi»; в окне Winamp реальный битрейт (у FLAC — «14H», как в настоящем Winamp)
-- **Радио**: встроенный каталог ~1400 станций по группам (FLAC, Record, 1 FM, Зайцев FM, PC Radio…); поиск, избранное, переименование и скрытие, свои станции, импорт/экспорт .m3u; потоки MP3/AAC/OGG/FLAC и HLS (.m3u8); «сейчас играет» — в бегущей строке Winamp
-- **NAS / сетевые папки** по SMB 2/3 (TerraMaster, Synology, Windows): обзор папок, воспроизведение папки или всего с подпапками, перемотка, обложки cover.jpg
-- **Без ИИ-музыки**: Яндекс помечает треки «полностью / частично / возможно создан с использованием ИИ» — Qwidamp показывает значок «ИИ» в списках и может не играть такие треки (в списках, «Моей волне», очереди); режимы — в ⚙ → «ИИ-музыка»
-- **5 виджетов на рабочий стол**: «Кнопки» (♥ ⏮ ⏯ ⏹ ⏭ и «Моя волна»), «Плеер» (обложка, название, ⏮ ⏯ ⏭), «Полный» (обложка, время, прогресс, источник, качество, все кнопки), «Winamp» (зелёное табло и кнопки как в Winamp 2), «Обложка» 2×2
-- **Магнитолы** (Teyes CC3 и др.): горизонтальная раскладка, виджет на рабочий стол, медиасессия и медиа-браузер для виджета музыки лаунчера, кнопки руля, автозапуск музыки при включении
-- **Обновления**: проверка раз в сутки и вручную, скачивание и установка прямо из приложения
-- **Самодиагностика** и журнал ошибок: отчёт с проверкой входа, Яндекса, NAS, радио, сети, батареи — отправка на GitHub в один шаг
-- Играет в фоне; уведомление с кнопками, управление с наушников и экрана блокировки
-- Можно пользоваться без аккаунта Яндекса — только радио и NAS
+## Sign in
 
-## Вход
+Choose **Sign in with Yandex** and enter the displayed code at `ya.ru/device`. Only enter your password on Yandex's site. Full tracks require Yandex Plus. Other accounts receive previews.
 
-Нажмите «Войти через Яндекс» — откроется ya.ru/device, введите показанный код. Пароль вводится только на сайте
-Яндекса. Для полных треков нужен Яндекс Плюс, без него Яндекс отдаёт отрывки.
+## Architecture and builds
 
-## Как устроено
+The Android app runs Webamp in a WebView. A loopback HTTP server in `LocalServer.java` calls `api.music.yandex.net` with your token and serves the interface and audio from the same origin for equalizer and visualizer support. A one-time cookie controls access.
 
-Приложение — WebView с Webamp и маленький HTTP-сервер на `127.0.0.1` внутри приложения (`LocalServer.java`).
-Сервер ходит в `api.music.yandex.net` с вашим токеном и отдаёт аудиопоток с того же адреса, что и интерфейс —
-поэтому в Webamp работают эквалайзер и визуализатор. Другие приложения на телефоне к серверу не допускаются
-(одноразовый ключ в cookie).
-
-## Сборка
-
-APK собирается GitHub Actions при каждом изменении и выкладывается в **Releases**. Версия — в файле `VERSION`.
-Постоянный ключ подписи — секреты `SIGNING_KEYSTORE_B64`, `SIGNING_PASSWORD`, `SIGNING_ALIAS`; без них APK
-подписывается отладочным ключом.
+GitHub Actions builds APKs using the version in `VERSION`. Release signing uses the secrets `SIGNING_KEYSTORE_B64`, `SIGNING_PASSWORD` and `SIGNING_ALIAS`. Without them the build uses a debug key.
 
 ## Code signing policy
 
-Подпись Windows-установщика: Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/) — после одобрения заявки.
-Правила подписи, роли в проекте и политика конфиденциальности — в [CODE_SIGNING.md](CODE_SIGNING.md).
+Windows signing is subject to approval. Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/). See [signing rules and project roles](CODE_SIGNING.md).
 
-## Конфиденциальность
+## Privacy
 
-Программа ничего не отправляет без вашего действия: соединяется с Яндекс Музыкой (вход и музыка), с GitHub —
-проверка обновлений (отключается в ⚙), с радио, Jamendo и вашим NAS — только когда вы ими пользуетесь.
-Отчёт самодиагностики уходит на GitHub, только если вы сами нажали «Отправить на GitHub». Подробно — в [CODE_SIGNING.md](CODE_SIGNING.md#privacy-policy).
+The app contacts Yandex for sign-in and playback, GitHub for optional update checks, and radio services, Jamendo or your NAS when used. Diagnostics go to GitHub only when you choose to send them. See the [privacy policy](CODE_SIGNING.md#privacy-policy).
 
-## Удаление
+## Uninstall
 
-- **Windows:** Параметры → Приложения → Qwidamp → Удалить. Настройки лежат в `%LOCALAPPDATA%\Qwidamp` — эту папку можно удалить после.
-- **Android:** удерживать значок → «Удалить».
-- **Браузер:** страница расширений → Qwidamp → «Удалить».
+- Windows: Settings → Apps → Qwidamp → Uninstall. Optional remaining settings are in `%LOCALAPPDATA%\Qwidamp`.
+- Android: long-press the app icon and select Uninstall.
+- Browsers: remove Qwidamp from the extensions page.
 
-## Лицензия
+## License
 
-[MIT](LICENSE) © anridro. Неофициальный клиент, не связан с Яндексом. Webamp — MIT, © Jordan Eldredge;
-остальные сторонние компоненты и их лицензии перечислены в [CODE_SIGNING.md](CODE_SIGNING.md#third-party-components).
+[MIT](LICENSE) © anridro. Unofficial client, independent of Yandex. Webamp is MIT © Jordan Eldredge. See [third-party components](CODE_SIGNING.md#third-party-components).

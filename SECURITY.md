@@ -1,17 +1,9 @@
-# Безопасность
+**English** · [Русский](SECURITY.ru.md)
 
-Спасибо, что заглянули сюда. Qwidamp — плеер с открытым кодом: каждая версия собирается GitHub Actions прямо из этого репозитория, постороннего в сборках нет.
+# Security — Qwidamp
 
-## Если нашли уязвимость
+If you find a vulnerability, keep details out of public issues, discussions and pull requests.
 
-Пожалуйста, **не открывайте issue публично**, пока уязвимость не исправлена.
-
-- Нажмите **Security → Report a vulnerability** в этом репозитории — отчёт будет виден только автору.
-- Или напишите автору любым способом, которым уже связывались по проекту.
-
-В отчёте помогут: версия Qwidamp, шаги для воспроизведения, что именно оказалось под угрозой (токен, данные NAS, доступ к файлам и т. п.).
-
-## Что важно знать об этом проекте
-
-- Токены и пароли хранятся только у пользователя (на устройстве, в браузере или в папке data контейнера) и никуда не отправляются.
-- Отчёт самодиагностики уходит на GitHub, только если вы сами нажали «Отправить на GitHub».
+1. [Submit a private report](https://github.com/anridro/qwidamp/security/advisories/new) if available. If the form is unavailable, contact the maintainer privately or ask for a private channel in Issues without disclosing the vulnerability.
+2. Include the project version, platform and OS version. Describe how to reproduce the problem and its impact. Use test data.
+3. Before sending, remove passwords, tokens, cookies, NAS addresses and personal file paths.

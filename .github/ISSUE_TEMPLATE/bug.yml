@@ -1,31 +1,29 @@
 name: Ошибка или сбой
-description: Сообщить об ошибке Qwidamp. Из приложения форма открывается уже заполненной (⚙ → Самодиагностика → «Отправить на GitHub»).
-title: "Ошибка: "
-labels: ["ошибка"]
+description: Сообщить об ошибке — Qwidamp.
+title: 'Ошибка: '
 body:
-  - type: markdown
-    attributes:
-      value: |
-        Спасибо! Отчёт виден всем. В нём нет токена Яндекса и пароля NAS, но проверьте текст перед отправкой.
-  - type: input
-    id: app
-    attributes:
-      label: Версия Qwidamp
-      description: Например «Android 1.2.0 (7)».
-    validations:
-      required: true
-  - type: textarea
-    id: what
-    attributes:
-      label: Что произошло
-      description: Что вы делали и что пошло не так. Можно одной фразой.
-    validations:
-      required: false
-  - type: textarea
-    id: log
-    attributes:
-      label: Отчёт самодиагностики
-      description: Заполняется автоматически. Если пусто — вставьте отчёт из буфера обмена.
-      render: text
-    validations:
-      required: false
+- type: markdown
+  attributes:
+    value: Отчёт будет общедоступным. Удалите из текста и снимков экрана пароли, токены, cookie, адреса NAS и пути к личным файлам. Об уязвимостях сообщайте [приватно](https://github.com/anridro/qwidamp/blob/main/SECURITY.ru.md).
+- type: input
+  id: app
+  attributes:
+    label: Версия и окружение
+    description: Укажите версию проекта, платформу и версию ОС.
+  validations:
+    required: true
+- type: textarea
+  id: what
+  attributes:
+    label: Что произошло
+    description: Как повторить ошибку? Что ожидали и что получили?
+  validations:
+    required: true
+- type: textarea
+  id: log
+  attributes:
+    label: Отчёт самодиагностики
+    description: Проверьте отчёт и оставьте только нужные строки.
+    render: text
+  validations:
+    required: false

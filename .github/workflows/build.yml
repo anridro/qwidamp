@@ -7,7 +7,7 @@ on:
   workflow_dispatch: # «выпускай» — запуск вручную создаёт выпуск с версией из файла VERSION
 
 permissions:
-  contents: write
+  contents: read
   actions: read # SignPath забирает файлы на подпись из этой сборки
 
 jobs:
@@ -29,15 +29,17 @@ jobs:
         run: |
           V=$(cat VERSION | tr -d '[:space:]'); echo "QWIDAMP_VERSION=$V" >> $GITHUB_ENV; echo "QWIDAMP_NUMVER=${V%%-*}" >> $GITHUB_ENV; case "$V" in *-*) echo "QWIDAMP_BETA=true" >> $GITHUB_ENV; echo "QWIDAMP_EXTVER=${V%%-*}.$(echo "${V#*-}" | tr -cd '0-9')" >> $GITHUB_ENV;; *) echo "QWIDAMP_BETA=false" >> $GITHUB_ENV; echo "QWIDAMP_EXTVER=$V" >> $GITHUB_ENV;; esac
 
-      - name: Ключ подписи (если задан в секретах)
+      - name: Обязательный ключ подписи релизного APK
         env:
           KEYSTORE_B64: ${{ secrets.SIGNING_KEYSTORE_B64 }}
+          SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
         run: |
-          if [ -n "$KEYSTORE_B64" ]; then
+          if [ -n "$KEYSTORE_B64" ] && [ -n "$SIGNING_PASSWORD" ]; then
             echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
             echo "SIGNING_KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> $GITHUB_ENV
           else
-            echo "::warning::Секрет SIGNING_KEYSTORE_B64 не задан — APK подписан отладочным ключом"
+            echo "::error::Для release APK обязательны SIGNING_KEYSTORE_B64 и SIGNING_PASSWORD — debug-подпись запрещена"
+            exit 1
           fi
 
       - name: Проверка webamp.mjs (npm webamp@2.3.1 + замены)
@@ -311,6 +313,9 @@ jobs:
   # выпуск — только по команде (Actions → «Сборка…» → Run workflow), а не при каждом изменении:
   # при обычном push всё собирается и проверяется, но на страницу выпусков ничего не попадает
   release:
+    permissions:
+      contents: write
+      actions: read
     if: github.event_name == 'workflow_dispatch'
     needs: [android, windows, browser]
     runs-on: ubuntu-latest

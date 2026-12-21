@@ -1,0 +1,29 @@
+name: Bug report
+description: Report a problem in Qwidamp.
+title: 'Bug: '
+body:
+- type: markdown
+  attributes:
+    value: This report will be public. Remove passwords, tokens, cookies, NAS addresses and personal file paths. Report vulnerabilities [privately](https://github.com/anridro/qwidamp/blob/main/SECURITY.md).
+- type: input
+  id: app
+  attributes:
+    label: Version and environment
+    description: Include the project version, platform and OS version.
+  validations:
+    required: true
+- type: textarea
+  id: what
+  attributes:
+    label: What happened
+    description: How can we reproduce this? What did you expect and what happened instead?
+  validations:
+    required: true
+- type: textarea
+  id: log
+  attributes:
+    label: Diagnostic report
+    description: Review the report and keep only relevant lines.
+    render: text
+  validations:
+    required: false

@@ -1,25 +1,17 @@
-# Участие в проекте
+**English** · [Русский](CONTRIBUTING.ru.md)
 
-Спасибо за интерес! Проект личный, но отчёты об ошибках и идеи очень помогают.
+# Contributing to Qwidamp
 
-## Как помочь без программирования
+Report security issues [privately](SECURITY.md).
 
-- **Сообщить об ошибке** — вкладка Issues, форма «Ошибка или сбой». Из самой программы форма открывается уже заполненной (самодиагностика).
-- **Предложить идею** — форма «Пожелание».
-- **Рассказать о проекте** — звезда и ссылка друзьям помогают больше, чем кажется.
+## Bugs and suggestions
 
-## Как помочь кодом
+Check [existing issues](https://github.com/anridro/qwidamp/issues). If there is no match, [choose a form](https://github.com/anridro/qwidamp/issues/new/choose). For a bug, include the version, platform and OS version. Include steps, expected behavior and actual results. For a feature request, explain the problem you want to solve.
 
-- Сначала опишите изменение в issue и дождитесь ответа — чтобы работа не пропала.
-- Небольшие правки (опечатки, документация, переводы) можно сразу присылать pull request'ом.
-- Большие функции берите в работу только после согласования: код проекта ещё меняется быстро.
+In Qwidamp, open Diagnostics → Send to GitHub. Review the fields before posting. This report will be public. Remove passwords, tokens, cookies, NAS addresses and personal file paths.
 
-## Стиль
+## Pull requests
 
-- Комментарии и тексты интерфейса — на русском, простыми словами, без канцелярита.
-- Один коммит — одно логическое изменение, сообщение коммита — на русском.
-- Сборка и выпуски полностью автоматизированы (GitHub Actions) — не меняйте номера версий вручную.
+Discuss larger changes in Issues first. Small fixes can go straight to a pull request. Keep each PR focused and explain how you tested it. For UI changes, include screenshots without personal information.
 
-## Лицензия
-
-Код проекта — MIT: отправляя pull request, вы соглашаетесь, что ваш код будет под ней же.
+By contributing, you agree to license your changes under the [MIT license](LICENSE).
