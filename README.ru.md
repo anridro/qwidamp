@@ -85,8 +85,8 @@ Qwidamp бесплатный и без рекламы. Если он вам нр
 
 | Сеть | Адрес |
 | --- | --- |
-| **TRON (TRC20)** — комиссия ниже | `TWLUGt7f2NdEBPqYKy3gFzkmZN5Cr1ubnq` |
-| **Ethereum (ERC20)** | `0xa881797747289d781ef745b22053cbe34f732e60` |
+| **TRON (TRC20)** — комиссия ниже | `TPWYFSkfRvgfuWxnu4uxaJnJhthtBYAEPG` |
+| **Ethereum (ERC20)** | `0x0c62fCa2812d196F8502415bE695035ac796d2B2` |
 
 Перевод в другой сети (например, BEP20) или не на тот адрес потеряется. Спасибо!
 
