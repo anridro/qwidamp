@@ -1,0 +1,11 @@
+name: Feature request
+description: Suggest an improvement to Qwidamp.
+title: 'Feature: '
+body:
+- type: textarea
+  id: idea
+  attributes:
+    label: Suggested change
+    description: Describe the problem and your proposed solution.
+  validations:
+    required: true
